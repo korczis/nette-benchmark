@@ -1,7 +1,7 @@
 {var $title = null}
 {block content}
 <section class="rounded-base border border-default bg-neutral-primary p-6 sm:p-10">
-	<p class="inline-flex items-center rounded-full bg-brand-soft px-3 py-1 text-xs font-semibold uppercase tracking-wide text-fg-brand">Benchmark replica</p>
+	<p class="inline-flex items-center rounded-full bg-brand px-3 py-1 text-xs font-semibold uppercase tracking-wide text-white">Benchmark replica</p>
 	<h1 class="mt-4 text-3xl font-extrabold tracking-tight text-heading sm:text-5xl">Software for evidence.</h1>
 	<p class="mt-4 max-w-2xl text-base text-body sm:text-lg">AI agents that prove their work, honest instruments in the browser, knowledge you can check.
 		This page renders <strong class="text-heading">{$projectCount}</strong> projects across <strong class="text-heading">{count($categories)}</strong> categories —
@@ -18,14 +18,14 @@
 		<li n:foreach="$featured as $p" class="flex flex-col rounded-base border border-default bg-neutral-primary p-5 transition hover:border-brand">
 			<div class="flex items-start justify-between gap-3">
 				<h3 class="text-lg font-semibold text-heading">{$p['name']}</h3>
-				<span class="shrink-0 rounded-full bg-brand-soft px-2.5 py-0.5 text-xs font-medium text-fg-brand">{$categories[$p['category']]['name']}</span>
+				<span class="shrink-0 rounded-full bg-brand px-2.5 py-0.5 text-xs font-medium text-white">{$categories[$p['category']]['name']}</span>
 			</div>
-			<p class="mt-2 text-sm font-medium text-body">{$p['tagline']}</p>
-			<p class="mt-2 grow text-sm text-body-subtle">{$p['summary']}</p>
+			<p class="mt-2 text-base font-medium text-body">{$p['tagline']}</p>
+			<p class="mt-2 grow text-base text-body-subtle">{$p['summary']}</p>
 			<ul class="mt-4 flex flex-wrap gap-1.5">
 				<li n:foreach="$p['stack'] as $tech" class="rounded bg-neutral-secondary px-2 py-0.5 text-xs text-body-subtle">{$tech}</li>
 			</ul>
-			<p class="mt-4 flex flex-wrap gap-x-3 gap-y-1 text-sm">
+			<p class="mt-4 space-x-3 text-sm">
 				<a class="text-fg-brand hover:underline" href="/projects/{$p['category']}">In {$categories[$p['category']]['name']}</a>
 				{if $p['url']}<a class="text-fg-brand hover:underline" href="{$p['url']}" rel="noreferrer">Live ↗</a>{/if}
 				<a class="text-fg-brand hover:underline" href="https://github.com/korczis/{$p['repo']}" rel="noreferrer">Repo ↗</a>

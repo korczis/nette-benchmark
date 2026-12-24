@@ -1,6 +1,6 @@
 {var $title = 'Projects'}
 {block content}
-<nav class="text-sm text-body-subtle" aria-label="Breadcrumb">
+<nav class="text-base text-body-subtle" aria-label="Breadcrumb">
 	<ol class="flex flex-wrap items-center gap-2">
 		<li><a class="hover:text-fg-brand hover:underline" href="/">Home</a></li>
 		<li aria-hidden="true">/</li>
@@ -18,12 +18,12 @@
 		<h2 class="text-xl font-bold text-heading"><a class="hover:text-fg-brand hover:underline" href="/projects/{$key}">{$cat['name']}</a></h2>
 		<span class="rounded-full bg-neutral-secondary px-2.5 py-0.5 text-xs font-medium text-body-subtle">{$counts[$key]}</span>
 	</div>
-	<p class="mt-2 text-sm text-body-subtle">{$cat['description']}</p>
+	<p class="mt-2 text-base text-body-subtle">{$cat['description']}</p>
 	<ul class="mt-4 overflow-hidden rounded-base border border-default bg-neutral-primary">
 		<li n:foreach="$byCategory[$key] as $p" class="flex flex-col gap-3 border-b border-default p-4 last:border-b-0 sm:flex-row sm:items-center sm:justify-between">
 			<div>
 				<h3 class="font-semibold text-heading">{$p['name']}{if $p['featured']} <span class="text-fg-brand" title="Featured" aria-label="Featured">★</span>{/if}</h3>
-				<p class="mt-0.5 text-sm text-body-subtle">{$p['tagline']}</p>
+				<p class="mt-0.5 text-base text-body-subtle">{$p['tagline']}</p>
 			</div>
 			<ul class="flex flex-wrap gap-1.5">
 				<li n:foreach="$p['stack'] as $tech" class="rounded bg-neutral-secondary px-2 py-0.5 text-xs text-body-subtle">{$tech}</li>
