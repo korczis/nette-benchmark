@@ -1,15 +1,16 @@
 #!/usr/bin/env bash
 # Reproducible head-to-head benchmark: Nette (dynamic render) vs the same pages
 # served statically (modern-static baseline). Builds both images, snapshots the
-# pages, load-tests both under identical parameters, collects static metrics, and
-# writes bench/results/results.json. Run from the repository root.
+# pages, load-tests both across a sweep of concurrency levels, collects static
+# metrics, and writes bench/results/results.json + docs/RESULTS.md. Derived output
+# only; nothing typed by hand. Run from the repository root.
 #
-#   CONC=50 DURATION=15 WARMUP=4 bench/benchmark.sh
+#   LEVELS="1 10 50 100" DURATION=15 WARMUP=4 bench/benchmark.sh
 set -euo pipefail
 cd "$(dirname "$0")/.."
 ROOT="$(pwd)"
 
-CONC="${CONC:-50}"
+LEVELS="${LEVELS:-1 10 50 100}"
 DURATION="${DURATION:-15}"
 WARMUP="${WARMUP:-4}"
 NETTE_PORT="${NETTE_PORT:-8081}"
@@ -43,22 +44,22 @@ say "Starting static container on :$STATIC_PORT"
 docker run -d --name nb-static -p "127.0.0.1:$STATIC_PORT:80" nette-bench:static >/dev/null
 for i in $(seq 1 30); do curl -fsS "http://127.0.0.1:$STATIC_PORT/healthz" >/dev/null 2>&1 && break; sleep 0.5; done
 
-run_load() {
-  local label="$1" port="$2"
+run_load() { # label port conc
   docker run --rm --network host -v "$ROOT/bench:/bench" node:22-alpine \
-    node /bench/run.mjs --base "http://127.0.0.1:$port" --label "$label" \
-    --paths "${PATHS[@]}" --conc "$CONC" --duration "$DURATION" --warmup "$WARMUP"
+    node /bench/run.mjs --base "http://127.0.0.1:$2" --label "$1" \
+    --paths "${PATHS[@]}" --conc "$3" --duration "$DURATION" --warmup "$WARMUP"
 }
 
-say "Load test: Nette (conc=$CONC, ${DURATION}s)"
-NETTE_JSON="$(run_load nette "$NETTE_PORT")"
-echo "$NETTE_JSON"
-say "Load test: static (conc=$CONC, ${DURATION}s)"
-STATIC_JSON="$(run_load static "$STATIC_PORT")"
-echo "$STATIC_JSON"
+: > bench/results/raw-nette.jsonl
+: > bench/results/raw-static.jsonl
+for c in $LEVELS; do
+  say "Load test conc=$c (${DURATION}s): Nette"
+  run_load nette "$NETTE_PORT" "$c" | tee -a bench/results/raw-nette.jsonl
+  say "Load test conc=$c (${DURATION}s): static"
+  run_load static "$STATIC_PORT" "$c" | tee -a bench/results/raw-static.jsonl
+done
 
 say "Collecting static metrics"
-# Memory of the running Nette container (RSS of all its processes), sampled under load-idle.
 NETTE_MEM_KB="$(docker exec nb-nette sh -c "awk '/VmRSS/{s+=\$2} END{print s}' /proc/[0-9]*/status 2>/dev/null" || echo 0)"
 NETTE_IMG_BYTES="$(docker image inspect nette-bench:nette -f '{{.Size}}')"
 STATIC_IMG_BYTES="$(docker image inspect nette-bench:static -f '{{.Size}}')"
@@ -72,7 +73,7 @@ HOST_INFO="$(uname -srm)"
 PHP_VER="$(docker exec nb-nette php -v | head -1 | awk '{print $2}')"
 
 node bench/report.mjs \
-  --nette "$NETTE_JSON" --static "$STATIC_JSON" \
+  --netteFile bench/results/raw-nette.jsonl --staticFile bench/results/raw-static.jsonl \
   --netteMemKb "${NETTE_MEM_KB:-0}" \
   --netteImg "$NETTE_IMG_BYTES" --staticImg "$STATIC_IMG_BYTES" \
   --appLoc "${APP_LOC:-0}" --appPhpLoc "${APP_PHP_LOC:-0}" --deps "${DEP_COUNT:-0}" \
@@ -80,4 +81,4 @@ node bench/report.mjs \
   --phpVer "$PHP_VER" --host "$HOST_INFO" \
   --headers "$HEADERS"
 
-say "Done. Results in bench/results/results.json and docs/RESULTS.md"
+say "Done. Results in bench/results/results.json, docs/RESULTS.md, docs/results-chart.svg"

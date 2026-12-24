@@ -1,76 +1,93 @@
 {
-  "generatedAt": "2026-12-24T11:15:56.550Z",
+  "generatedAt": "2026-12-24T13:50:39.055Z",
   "host": "Linux 7.3.8-proton x86_64",
   "php": "8.3.38",
-  "runtime": {
-    "nette": {
-      "label": "nette",
-      "base": "http://127.0.0.1:8081",
-      "paths": [
-        "/",
-        "/projects",
-        "/projects/ai"
-      ],
-      "concurrency": 50,
-      "durationSeconds": 15.074,
-      "requests": 20139,
-      "ok": 20139,
-      "failed": 0,
-      "rps": 1336,
-      "latencyMs": {
-        "min": 10.03,
-        "p50": 36.05,
-        "p90": 44.16,
-        "p99": 52.4,
-        "max": 81.55,
-        "mean": 37.3
+  "referenceConcurrency": 100,
+  "sweep": [
+    {
+      "concurrency": 1,
+      "nette": {
+        "rps": 288.5,
+        "p50": 3.08,
+        "p99": 7.07,
+        "failed": 0
       },
-      "bytesPerResponseMean": 9048
+      "static": {
+        "rps": 1963.8,
+        "p50": 0.36,
+        "p99": 2.54,
+        "failed": 0
+      },
+      "staticVsNetteRps": 6.81
     },
-    "static": {
-      "label": "static",
-      "base": "http://127.0.0.1:8082",
-      "paths": [
-        "/",
-        "/projects",
-        "/projects/ai"
-      ],
-      "concurrency": 50,
-      "durationSeconds": 15.03,
-      "requests": 112456,
-      "ok": 112456,
-      "failed": 0,
-      "rps": 7482,
-      "latencyMs": {
-        "min": 1.29,
-        "p50": 5.71,
-        "p90": 9.66,
-        "p99": 29.95,
-        "max": 85.21,
-        "mean": 6.65
+    {
+      "concurrency": 10,
+      "nette": {
+        "rps": 990.4,
+        "p50": 9.32,
+        "p99": 18.35,
+        "failed": 0
       },
-      "bytesPerResponseMean": 3695
+      "static": {
+        "rps": 5880.9,
+        "p50": 1.39,
+        "p99": 5.44,
+        "failed": 0
+      },
+      "staticVsNetteRps": 5.94
+    },
+    {
+      "concurrency": 50,
+      "nette": {
+        "rps": 973.2,
+        "p50": 49.6,
+        "p99": 74.32,
+        "failed": 0
+      },
+      "static": {
+        "rps": 5883.5,
+        "p50": 6.94,
+        "p99": 23.42,
+        "failed": 0
+      },
+      "staticVsNetteRps": 6.05
+    },
+    {
+      "concurrency": 100,
+      "nette": {
+        "rps": 920.9,
+        "p50": 103.37,
+        "p99": 195.21,
+        "failed": 0
+      },
+      "static": {
+        "rps": 6127.6,
+        "p50": 14.02,
+        "p99": 42.91,
+        "failed": 0
+      },
+      "staticVsNetteRps": 6.65
     }
-  },
-  "derived": {
+  ],
+  "headline": {
+    "concurrency": 100,
     "rps": {
-      "nette": 1336,
-      "static": 7482
+      "nette": 920.9,
+      "static": 6127.6
     },
     "latencyP50Ms": {
-      "nette": 36.05,
-      "static": 5.71
+      "nette": 103.37,
+      "static": 14.02
     },
     "latencyP99Ms": {
-      "nette": 52.4,
-      "static": 29.95
+      "nette": 195.21,
+      "static": 42.91
     },
-    "staticVsNetteRpsRatio": 5.6,
-    "netteRenderOverheadMsP50": 30.34
+    "staticVsNetteRpsRatio": 6.65,
+    "netteRenderOverheadMsP50": 89.35
   },
   "footprint": {
-    "netteResidentMemoryKb": 89300,
-    "netteResidentMemoryMb": 87.2,
+    "netteResidentMemoryMb": 86.3,
     "netteImageMb": 33.9,
     "staticImageMb": 27.5
   },

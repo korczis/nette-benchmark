@@ -1,6 +1,6 @@
 # Benchmark results
 
-> Generated 2026-12-24T11:15:56.550Z on `Linux 7.3.8-proton x86_64`, PHP 8.3.38.
+> Generated 2026-12-24T13:50:39.055Z on `Linux 7.3.8-proton x86_64`, PHP 8.3.38.
 > Regenerate with `bench/benchmark.sh`; this file is derived and must not be edited by hand.
 
 **What is compared.** The same three pages (home, projects index, one category),
@@ -9,26 +9,26 @@ request through its presenters and Latte templates; **static** serves the identi
 HTML snapshot through plain nginx. The gap between them is the cost of rendering
 dynamically rather than shipping a prebuilt file.
 
-## Runtime (concurrency 50, 15.074s each)
+![Throughput versus concurrency](results-chart.svg)
 
-| Metric | Nette (dynamic) | Static (nginx) |
-| --- | ---: | ---: |
-| Requests served | 20139 | 112456 |
-| Throughput (req/s) | **1336** | **7482** |
-| Latency p50 (ms) | 36.05 | 5.71 |
-| Latency p90 (ms) | 44.16 | 9.66 |
-| Latency p99 (ms) | 52.4 | 29.95 |
-| Mean latency (ms) | 37.3 | 6.65 |
-| Failed requests | 0 | 0 |
+## Throughput and latency across concurrency (1–100, 15.003s each)
 
-- Static serves **5.6×** the throughput of Nette on this hardware.
-- Dynamic rendering adds **30.34&nbsp;ms** at p50 over serving a prebuilt file.
+| Concurrency | Nette req/s | Static req/s | Static ÷ Nette | Nette p50 (ms) | Static p50 (ms) | Nette p99 (ms) | Static p99 (ms) |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 288.5 | 1963.8 | 6.81× | 3.08 | 0.36 | 7.07 | 2.54 |
+| 10 | 990.4 | 5880.9 | 5.94× | 9.32 | 1.39 | 18.35 | 5.44 |
+| 50 | 973.2 | 5883.5 | 6.05× | 49.6 | 6.94 | 74.32 | 23.42 |
+| 100 | 920.9 | 6127.6 | 6.65× | 103.37 | 14.02 | 195.21 | 42.91 |
+
+- At the highest level measured (concurrency 100), static serves **6.65×**
+  the throughput of Nette and dynamic rendering adds **89.35&nbsp;ms** at p50.
+- No failed requests at any level on either side.
 
 ## Footprint
 
 | Metric | Value |
 | --- | ---: |
-| Nette resident memory (all container processes) | 87.2&nbsp;MB |
+| Nette resident memory (all container processes) | 86.3&nbsp;MB |
 | Nette image size | 33.9&nbsp;MB |
 | Static image size | 27.5&nbsp;MB |
 
@@ -51,9 +51,9 @@ dynamically rather than shipping a prebuilt file.
 
 ## How to read this
 
-This is not "Nette is slow". A per-request framework will always serve fewer
-requests than a web server handing back a file — that is arithmetic, not a verdict.
-What the numbers bound is the *price* of dynamic rendering for this content, and
-whether that price buys anything the static build does not. For a catalogue that
-changes a few times a week, the static build wins on every axis here. The honest
-conclusion is about fit, not worth: measure, then choose per workload.
+This is not "Nette is slow". A per-request framework will always serve fewer requests
+than a web server handing back a file — that is arithmetic, not a verdict. What the
+numbers bound is the *price* of dynamic rendering for this content, and whether that
+price buys anything the static build does not. For a catalogue that changes a few times
+a week, the static build wins on every axis here. The honest conclusion is about fit,
+not worth: measure, then choose per workload.

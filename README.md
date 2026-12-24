@@ -31,8 +31,10 @@ Both sides run on **one host**, behind the **same web server (nginx)**, serving 
 The gap between them isolates the cost of rendering each request dynamically versus handing
 back a prebuilt file. `bench/run.mjs` is a dependency-free load driver (keep-alive, fixed
 concurrency and duration, latency percentiles) run inside a `node:alpine` container so it
-behaves identically on any host. `bench/benchmark.sh` orchestrates the whole run and
-`bench/report.mjs` writes [`docs/RESULTS.md`](docs/RESULTS.md) — every figure derived, none typed.
+behaves identically on any host. `bench/benchmark.sh` sweeps a set of concurrency levels
+(`LEVELS`, default `1 10 50 100`) against both sides, and `bench/report.mjs` writes
+[`docs/RESULTS.md`](docs/RESULTS.md) with a throughput-versus-concurrency table and a derived
+SVG chart (`docs/results-chart.svg`) — every figure derived, none typed.
 
 ## Run it
 
@@ -48,8 +50,8 @@ tests/smoke.sh http://127.0.0.1:8081
 # 3. Unit test the model (needs app/vendor; `composer install` via the composer image)
 docker run --rm -v "$PWD":/w -w /w php:8.3-cli php tests/CatalogueTest.php
 
-# 4. Full head-to-head benchmark (best on the deploy host)
-CONC=50 DURATION=15 bench/benchmark.sh
+# 4. Full head-to-head benchmark across a concurrency sweep (best on the deploy host)
+LEVELS="1 10 50 100" DURATION=15 bench/benchmark.sh
 ```
 
 ## Deploy
