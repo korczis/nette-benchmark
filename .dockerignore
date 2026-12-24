@@ -1,0 +1,7 @@
+**/node_modules
+app/vendor
+app/temp
+app/log
+bench/shots
+.git
+.github

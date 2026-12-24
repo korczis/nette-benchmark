@@ -8,7 +8,18 @@ COPY app/composer.json app/composer.lock* ./
 RUN composer install --no-dev --no-scripts --no-interaction --prefer-dist --optimize-autoloader \
     || composer update --no-dev --no-scripts --no-interaction --prefer-dist --optimize-autoloader
 
-# --- Stage 2: runtime: nginx + php-fpm + opcache -----------------------------
+# --- Stage 2: build the Flowbite (Tailwind 4) CSS and self-host the vendor JS --
+# Open-source npm packages from the public registry only (no private mirror in the
+# lockfile, no CDN). Scans the templates for the classes actually used.
+FROM node:22-alpine AS assets
+WORKDIR /app
+COPY app/ /app/
+WORKDIR /app/assets
+RUN npm ci --registry=https://registry.npmjs.org --no-audit --no-fund \
+    || npm install --registry=https://registry.npmjs.org --no-audit --no-fund
+RUN npm run build
+
+# --- Stage 3: runtime: nginx + php-fpm + opcache -----------------------------
 FROM php:8.3-fpm-alpine AS runtime
 RUN apk add --no-cache nginx \
     && docker-php-ext-install opcache >/dev/null
@@ -31,6 +42,8 @@ WORKDIR /var/www
 COPY app/ /var/www/app/
 COPY data/ /var/www/data/
 COPY --from=vendor /app/vendor /var/www/app/vendor
+# Built CSS + self-hosted Flowbite/Alpine JS overlay the source www/assets.
+COPY --from=assets /app/www/assets /var/www/app/www/assets
 COPY docker/nginx.conf /etc/nginx/nginx.conf
 COPY docker/entrypoint.sh /entrypoint.sh
 

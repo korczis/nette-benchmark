@@ -1,0 +1,18 @@
+// Copy the self-hosted vendor JS (Flowbite + Alpine) into www/assets.
+// Open-source packages from the public npm registry; never a CDN (owner doctrine).
+import { copyFile, mkdir } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
+import { dirname, join } from 'node:path';
+
+const here = dirname(fileURLToPath(import.meta.url));
+const out = join(here, '..', 'www', 'assets');
+await mkdir(out, { recursive: true });
+
+const files = [
+  ['flowbite/dist/flowbite.min.js', 'flowbite.min.js'],
+  ['alpinejs/dist/cdn.min.js', 'alpine.min.js'],
+];
+for (const [from, to] of files) {
+  await copyFile(join(here, 'node_modules', from), join(out, to));
+  console.log(`vendor: ${to}`);
+}

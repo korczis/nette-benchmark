@@ -1,47 +1,48 @@
-{var $title = 'Home'}
+{var $title = null}
 {block content}
-<section class="hero">
-	<p class="eyebrow">Benchmark replica</p>
-	<h1>Software for evidence.</h1>
-	<p class="lede">AI agents that prove their work, honest instruments in the browser, knowledge you can check.
-		This page renders {$projectCount} projects across {count($categories)} categories — the same catalogue
-		the static hub shows, served here dynamically by Nette.</p>
-	<p class="actions">
-		<a class="btn btn--primary" href="/projects">Browse projects</a>
-		<a class="btn" href="https://korczis.github.io" rel="noreferrer">The real hub</a>
-	</p>
+<section class="rounded-base border border-default bg-neutral-primary p-6 sm:p-10">
+	<p class="inline-flex items-center rounded-full bg-brand-soft px-3 py-1 text-xs font-semibold uppercase tracking-wide text-fg-brand">Benchmark replica</p>
+	<h1 class="mt-4 text-3xl font-extrabold tracking-tight text-heading sm:text-5xl">Software for evidence.</h1>
+	<p class="mt-4 max-w-2xl text-base text-body sm:text-lg">AI agents that prove their work, honest instruments in the browser, knowledge you can check.
+		This page renders <strong class="text-heading">{$projectCount}</strong> projects across <strong class="text-heading">{count($categories)}</strong> categories —
+		the same catalogue the static hub shows, served here dynamically by Nette.</p>
+	<div class="mt-6 flex flex-wrap gap-3">
+		<a href="/projects" class="inline-flex min-h-11 items-center rounded-base bg-brand px-5 font-medium text-white hover:bg-brand-strong focus:outline-none focus:ring-4 focus:ring-brand-soft">Browse projects</a>
+		<a href="https://korczis.github.io" rel="noreferrer" class="inline-flex min-h-11 items-center rounded-base border border-default bg-neutral-primary px-5 font-medium text-body hover:bg-neutral-secondary">The real hub ↗</a>
+	</div>
 </section>
 
-<section aria-labelledby="featured-h">
-	<h2 id="featured-h">Featured work</h2>
-	<ul class="cards">
-		<li n:foreach="$featured as $p" class="card">
-			<div class="card__head">
-				<h3>{$p['name']}</h3>
-				<span class="pill pill--{$p['category']}">{$categories[$p['category']]['name']}</span>
+<section aria-labelledby="featured-h" class="mt-12">
+	<h2 id="featured-h" class="text-xl font-bold text-heading">Featured work</h2>
+	<ul class="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+		<li n:foreach="$featured as $p" class="flex flex-col rounded-base border border-default bg-neutral-primary p-5 transition hover:border-brand">
+			<div class="flex items-start justify-between gap-3">
+				<h3 class="text-lg font-semibold text-heading">{$p['name']}</h3>
+				<span class="shrink-0 rounded-full bg-brand-soft px-2.5 py-0.5 text-xs font-medium text-fg-brand">{$categories[$p['category']]['name']}</span>
 			</div>
-			<p class="card__tag">{$p['tagline']}</p>
-			<p class="card__sum">{$p['summary']}</p>
-			<ul class="chips">
-				<li n:foreach="$p['stack'] as $tech" class="chip">{$tech}</li>
+			<p class="mt-2 text-sm font-medium text-body">{$p['tagline']}</p>
+			<p class="mt-2 grow text-sm text-body-subtle">{$p['summary']}</p>
+			<ul class="mt-4 flex flex-wrap gap-1.5">
+				<li n:foreach="$p['stack'] as $tech" class="rounded bg-neutral-secondary px-2 py-0.5 text-xs text-body-subtle">{$tech}</li>
 			</ul>
-			<p class="card__links">
-				<a href="/projects/{$p['category']}">In {$categories[$p['category']]['name']}</a>
-				{if $p['url']}· <a href="{$p['url']}" rel="noreferrer">Live ↗</a>{/if}
-				· <a href="https://github.com/korczis/{$p['repo']}" rel="noreferrer">Repo ↗</a>
+			<p class="mt-4 flex flex-wrap gap-x-3 gap-y-1 text-sm">
+				<a class="text-fg-brand hover:underline" href="/projects/{$p['category']}">In {$categories[$p['category']]['name']}</a>
+				{if $p['url']}<a class="text-fg-brand hover:underline" href="{$p['url']}" rel="noreferrer">Live ↗</a>{/if}
+				<a class="text-fg-brand hover:underline" href="https://github.com/korczis/{$p['repo']}" rel="noreferrer">Repo ↗</a>
 			</p>
 		</li>
 	</ul>
 </section>
 
-<section aria-labelledby="cats-h" class="counts">
-	<h2 id="cats-h">By category</h2>
-	<ul class="counts__grid">
+<section aria-labelledby="cats-h" class="mt-12">
+	<h2 id="cats-h" class="text-xl font-bold text-heading">By category</h2>
+	<ul class="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
 		<li n:foreach="$categories as $key => $cat">
-			<a href="/projects/{$key}">
-				<span class="counts__n">{$counts[$key]}</span>
-				<span class="counts__name">{$cat['name']}</span>
+			<a href="/projects/{$key}" class="flex min-h-20 flex-col justify-center rounded-base border border-default bg-neutral-primary p-4 transition hover:border-brand">
+				<span class="text-2xl font-extrabold text-heading">{$counts[$key]}</span>
+				<span class="mt-1 text-sm text-body-subtle">{$cat['name']}</span>
 			</a>
 		</li>
 	</ul>
 </section>
+{/block}

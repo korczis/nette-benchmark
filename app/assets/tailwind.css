@@ -1,0 +1,30 @@
+/* Flowbite Pro UI for the Nette benchmark app.
+   Tailwind 4 + the open-source Flowbite 4 plugin and its default semantic theme.
+   No Flowbite Pro source files are shipped; only compiled utility CSS. */
+@import "tailwindcss";
+@plugin "flowbite/plugin";
+@import "flowbite/src/themes/default";
+
+/* Class-based dark mode (Flowbite sets .dark on <html>), not prefers-color-scheme. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Scan the templates and front controller for class names. */
+@source "../src/**/*.latte";
+@source "../www/**/*.php";
+
+/* Brand accent for the benchmark (a calm indigo); maps onto Flowbite's brand tokens. */
+@theme {
+  --color-brand-50: #eef2ff;
+  --color-brand-100: #e0e7ff;
+  --color-brand-200: #c7d2fe;
+  --color-brand-300: #a5b4fc;
+  --color-brand-400: #818cf8;
+  --color-brand-500: #6366f1;
+  --color-brand-600: #4f46e5;
+  --color-brand-700: #4338ca;
+  --color-brand-800: #3730a3;
+  --color-brand-900: #312e81;
+}
+
+/* Prevent a flash of unstyled Alpine content before it initialises. */
+[x-cloak] { display: none !important; }

@@ -24,6 +24,10 @@ final class ProjectsPresenter extends BasePresenter
             $this->catalogue->categories(),
         );
         $this->template->projectCount = count($this->catalogue->projects());
+        $this->template->breadcrumbs = [
+            ['name' => 'Home', 'path' => '/'],
+            ['name' => 'Projects', 'path' => '/projects'],
+        ];
     }
 
     public function renderCategory(string $category): void
@@ -36,5 +40,10 @@ final class ProjectsPresenter extends BasePresenter
         $this->template->projects = $this->catalogue->byCategory($category);
         $this->template->categories = $this->catalogue->categories();
         $this->template->counts = $this->catalogue->counts();
+        $this->template->breadcrumbs = [
+            ['name' => 'Home', 'path' => '/'],
+            ['name' => 'Projects', 'path' => '/projects'],
+            ['name' => $cat['name'], 'path' => '/projects/' . $cat['key']],
+        ];
     }
 }

@@ -1,41 +1,46 @@
 {var $title = $category['name']}
 {var $metaDescription = $category['description']}
 {block content}
-<nav class="crumbs" aria-label="Breadcrumb">
-	<a href="/">Home</a> <span aria-hidden="true">/</span>
-	<a href="/projects">Projects</a> <span aria-hidden="true">/</span>
-	<span>{$category['name']}</span>
+<nav class="text-sm text-body-subtle" aria-label="Breadcrumb">
+	<ol class="flex flex-wrap items-center gap-2">
+		<li><a class="hover:text-fg-brand hover:underline" href="/">Home</a></li>
+		<li aria-hidden="true">/</li>
+		<li><a class="hover:text-fg-brand hover:underline" href="/projects">Projects</a></li>
+		<li aria-hidden="true">/</li>
+		<li class="text-body">{$category['name']}</li>
+	</ol>
 </nav>
 
-<header class="page-head">
-	<p class="eyebrow">Category</p>
-	<h1>{$category['name']}</h1>
-	<p class="lede">{$category['description']}</p>
-	<p class="count-line">{count($projects)} project{if count($projects) !== 1}s{/if} in this category.</p>
+<header class="mt-4">
+	<p class="inline-flex items-center rounded-full bg-brand-soft px-3 py-1 text-xs font-semibold uppercase tracking-wide text-fg-brand">Category</p>
+	<h1 class="mt-3 text-3xl font-extrabold tracking-tight text-heading">{$category['name']}</h1>
+	<p class="mt-3 max-w-2xl text-base text-body">{$category['description']}</p>
+	<p class="mt-2 text-sm text-body-subtle">{count($projects)} project{if count($projects) !== 1}s{/if} in this category.</p>
 </header>
 
-<ul class="cards">
-	<li n:foreach="$projects as $p" class="card">
-		<div class="card__head">
-			<h2>{$p['name']}{if $p['featured']} <span class="star" title="Featured">★</span>{/if}</h2>
-		</div>
-		<p class="card__tag">{$p['tagline']}</p>
-		<p class="card__sum">{$p['summary']}</p>
-		<ul class="chips">
-			<li n:foreach="$p['stack'] as $tech" class="chip">{$tech}</li>
+<ul class="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+	<li n:foreach="$projects as $p" class="flex flex-col rounded-base border border-default bg-neutral-primary p-5 transition hover:border-brand">
+		<h2 class="text-lg font-semibold text-heading">{$p['name']}{if $p['featured']} <span class="text-fg-brand" title="Featured" aria-label="Featured">★</span>{/if}</h2>
+		<p class="mt-2 text-sm font-medium text-body">{$p['tagline']}</p>
+		<p class="mt-2 grow text-sm text-body-subtle">{$p['summary']}</p>
+		<ul class="mt-4 flex flex-wrap gap-1.5">
+			<li n:foreach="$p['stack'] as $tech" class="rounded bg-neutral-secondary px-2 py-0.5 text-xs text-body-subtle">{$tech}</li>
 		</ul>
-		<p class="card__links">
-			{if $p['url']}<a href="{$p['url']}" rel="noreferrer">Live ↗</a> · {/if}
-			<a href="https://github.com/korczis/{$p['repo']}" rel="noreferrer">Repository ↗</a>
+		<p class="mt-4 flex flex-wrap gap-x-3 gap-y-1 text-sm">
+			{if $p['url']}<a class="text-fg-brand hover:underline" href="{$p['url']}" rel="noreferrer">Live ↗</a>{/if}
+			<a class="text-fg-brand hover:underline" href="https://github.com/korczis/{$p['repo']}" rel="noreferrer">Repository ↗</a>
 		</p>
 	</li>
 </ul>
 
-<nav class="sibs" aria-label="Other categories">
-	<h2>Other categories</h2>
-	<ul>
+<nav class="mt-12 border-t border-default pt-6" aria-label="Other categories">
+	<h2 class="text-sm font-semibold uppercase tracking-wide text-body-subtle">Other categories</h2>
+	<ul class="mt-4 flex flex-wrap gap-2">
 		<li n:foreach="$categories as $k => $c" n:if="$k !== $category['key'] && $counts[$k] > 0">
-			<a href="/projects/{$k}">{$c['name']} <span class="sibs__n">{$counts[$k]}</span></a>
+			<a href="/projects/{$k}" class="inline-flex min-h-11 items-center gap-2 rounded-base border border-default bg-neutral-primary px-3 text-sm text-body hover:border-brand hover:text-fg-brand">
+				{$c['name']} <span class="rounded-full bg-neutral-secondary px-1.5 text-xs text-body-subtle">{$counts[$k]}</span>
+			</a>
 		</li>
 	</ul>
 </nav>
+{/block}

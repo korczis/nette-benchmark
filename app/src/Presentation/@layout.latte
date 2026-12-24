@@ -1,40 +1,150 @@
+{varType string $canonical}
+{varType string $siteUrl}
+{varType ?string $title}
+{varType ?string $metaDescription}
+{varType string $navSection}
+{varType array $breadcrumbs}
+{var $pageTitle = ($title ? $title . ' · ' : '') . 'Nette benchmark · korczis'}
+{var $desc = $metaDescription ?? 'A representative subset of korczis.github.io, reimplemented on Nette, served for a measured, reproducible framework comparison.'}
 <!doctype html>
-<html lang="en">
+<html lang="en" class="scroll-smooth">
 <head>
 	<meta charset="utf-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
-	<title>{ifset $title}{$title} · {/ifset}Nette benchmark · korczis</title>
-	<meta name="description" content="{ifset $metaDescription}{$metaDescription}{else}A representative subset of korczis.github.io, reimplemented on Nette, for a measured framework comparison.{/ifset}">
+	<title>{$pageTitle}</title>
+	<meta name="description" content="{$desc}">
+	<link rel="canonical" href="{$canonical}">
 	<meta name="robots" content="index,follow">
-	<meta property="og:type" content="website">
-	<meta property="og:title" content="{ifset $title}{$title}{else}Nette benchmark{/ifset}">
 	<meta name="color-scheme" content="light dark">
-	<link rel="stylesheet" href="/assets/app.css">
+	<meta name="theme-color" content="#4f46e5">
+
+	<meta property="og:type" content="website">
+	<meta property="og:site_name" content="Nette benchmark">
+	<meta property="og:title" content="{$title ?? 'Nette benchmark'}">
+	<meta property="og:description" content="{$desc}">
+	<meta property="og:url" content="{$canonical}">
+	<meta property="og:image" content="{$siteUrl}/assets/og.png">
+	<meta name="twitter:card" content="summary_large_image">
+	<meta name="twitter:title" content="{$title ?? 'Nette benchmark'}">
+	<meta name="twitter:description" content="{$desc}">
+	<meta name="twitter:image" content="{$siteUrl}/assets/og.png">
+
 	<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚗️</text></svg>">
+	<link rel="stylesheet" href="/assets/app.css">
+
+	{* Set the theme before first paint to avoid a flash. *}
+	<script>
+		(function () {
+			try {
+				var t = localStorage.getItem('color-theme');
+				if (t === 'dark' || (!t && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+					document.documentElement.classList.add('dark');
+				}
+			} catch (e) {}
+		})();
+	</script>
+
+	{* JSON-LD: the site plus this page's breadcrumb trail, both derived. *}
+	<script type="application/ld+json" n:syntax="off">{
+		"@context": "https://schema.org",
+		"@graph": [
+			{
+				"@type": "WebSite",
+				"name": "Nette benchmark",
+				"url": "{$siteUrl}/",
+				"description": {$desc|escapeJs}
+			},
+			{
+				"@type": "BreadcrumbList",
+				"itemListElement": [
+					{foreach $breadcrumbs as $i => $c}{"@type":"ListItem","position":{$i+1},"name":{$c['name']|escapeJs},"item":"{$siteUrl}{$c['path']}"}{sep},{/sep}{/foreach}
+				]
+			}
+		]
+	}</script>
 </head>
-<body>
-	<a class="skip" href="#main">Skip to content</a>
-	<header class="nav">
-		<div class="wrap nav__inner">
-			<a class="brand" href="/">korczis <span class="brand__tag">· Nette replica</span></a>
-			<nav aria-label="Primary">
-				<a href="/" n:class="$navSection === 'Home' ? 'is-active'">Home</a>
-				<a href="/projects" n:class="$navSection === 'Projects' ? 'is-active'">Projects</a>
-				<a href="https://github.com/korczis" rel="noreferrer">GitHub</a>
-			</nav>
-		</div>
-	</header>
+<body class="min-h-screen bg-neutral-primary-soft text-body antialiased">
+<a class="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:m-3 focus:rounded-base focus:bg-brand focus:px-4 focus:py-2 focus:text-white" href="#main">Skip to content</a>
 
-	<main id="main" class="wrap">
-		{include content}
-	</main>
+{* Flowbite Pro marketing navbar: fixed, collapses under lg, 44px targets. *}
+<header class="sticky top-0 z-40 border-b border-default bg-neutral-primary/90 backdrop-blur-sm" x-data="{ open: false }">
+	<nav class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3" aria-label="Primary">
+		<a href="/" class="flex items-center gap-2 text-lg font-semibold text-heading">
+			<span aria-hidden="true" class="grid size-9 place-items-center rounded-base bg-brand text-white">⚗️</span>
+			<span>korczis <span class="font-normal text-body-subtle">· Nette replica</span></span>
+		</a>
 
-	<footer class="foot">
-		<div class="wrap">
-			<p>Reimplementation of a subset of <a href="https://korczis.github.io" rel="noreferrer">korczis.github.io</a> on
-				<a href="https://nette.org" rel="noreferrer">Nette</a> {$netteVersion}, PHP {$phpVersion}.
-				Content derived from the hub's own catalogue — this is a benchmark, not the live hub.</p>
+		<button type="button" @click="open = !open" :aria-expanded="open ? 'true' : 'false'"
+			class="inline-flex size-11 items-center justify-center rounded-base text-body-subtle hover:bg-neutral-secondary lg:hidden"
+			aria-controls="nav-menu" aria-label="Toggle navigation">
+			<svg class="size-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+		</button>
+
+		<div id="nav-menu" x-cloak :class="open ? 'flex' : 'hidden'"
+			class="absolute inset-x-0 top-full flex-col gap-1 border-b border-default bg-neutral-primary p-4 lg:static lg:flex lg:w-auto lg:flex-row lg:items-center lg:gap-2 lg:border-0 lg:bg-transparent lg:p-0">
+			<a href="/" @click="open = false" n:class="'flex min-h-11 items-center rounded-base px-3 text-sm font-medium', $navSection === 'Home' ? 'bg-brand-soft text-fg-brand' : 'text-body hover:bg-neutral-secondary'">Home</a>
+			<a href="/projects" @click="open = false" n:class="'flex min-h-11 items-center rounded-base px-3 text-sm font-medium', $navSection === 'Projects' ? 'bg-brand-soft text-fg-brand' : 'text-body hover:bg-neutral-secondary'">Projects</a>
+			<a href="https://korczis.github.io" rel="noreferrer" @click="open = false" class="flex min-h-11 items-center rounded-base px-3 text-sm font-medium text-body hover:bg-neutral-secondary">The hub ↗</a>
+			<a href="https://github.com/korczis/nette-benchmark" rel="noreferrer" @click="open = false" class="flex min-h-11 items-center rounded-base px-3 text-sm font-medium text-body hover:bg-neutral-secondary">Source ↗</a>
+			<button type="button" @click="toggleTheme()" aria-label="Toggle dark mode"
+				class="flex min-h-11 items-center gap-2 rounded-base px-3 text-sm font-medium text-body hover:bg-neutral-secondary">
+				<svg class="size-5 dark:hidden" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true"><path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"/></svg>
+				<svg class="hidden size-5 dark:block" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 000 2h1z"/></svg>
+				<span class="lg:sr-only">Theme</span>
+			</button>
 		</div>
-	</footer>
+	</nav>
+</header>
+
+<main id="main" class="mx-auto max-w-6xl px-4 py-8 sm:py-12">
+	{include content}
+</main>
+
+{* Flowbite Pro sitemap footer. *}
+<footer class="mt-16 border-t border-default bg-neutral-primary">
+	<div class="mx-auto grid max-w-6xl gap-8 px-4 py-10 sm:grid-cols-2 lg:grid-cols-4">
+		<div class="sm:col-span-2 lg:col-span-1">
+			<p class="flex items-center gap-2 text-base font-semibold text-heading"><span aria-hidden="true">⚗️</span> Nette benchmark</p>
+			<p class="mt-3 text-sm text-body-subtle">A subset of <a class="text-fg-brand hover:underline" href="https://korczis.github.io" rel="noreferrer">korczis.github.io</a>, reimplemented on Nette and measured against an identical static baseline.</p>
+		</div>
+		<nav aria-label="Pages">
+			<p class="text-xs font-semibold uppercase tracking-wide text-body-subtle">Pages</p>
+			<ul class="mt-3 space-y-2 text-sm">
+				<li><a class="text-body hover:text-fg-brand hover:underline" href="/">Home</a></li>
+				<li><a class="text-body hover:text-fg-brand hover:underline" href="/projects">Projects</a></li>
+				<li><a class="text-body hover:text-fg-brand hover:underline" href="/llms.txt">llms.txt</a></li>
+			</ul>
+		</nav>
+		<nav aria-label="Project">
+			<p class="text-xs font-semibold uppercase tracking-wide text-body-subtle">Project</p>
+			<ul class="mt-3 space-y-2 text-sm">
+				<li><a class="text-body hover:text-fg-brand hover:underline" href="https://github.com/korczis/nette-benchmark" rel="noreferrer">Source ↗</a></li>
+				<li><a class="text-body hover:text-fg-brand hover:underline" href="https://github.com/korczis/nette-benchmark/blob/main/docs/RESULTS.md" rel="noreferrer">Results ↗</a></li>
+				<li><a class="text-body hover:text-fg-brand hover:underline" href="/sitemap.xml">Sitemap</a></li>
+			</ul>
+		</nav>
+		<nav aria-label="Stack">
+			<p class="text-xs font-semibold uppercase tracking-wide text-body-subtle">Rendered by</p>
+			<ul class="mt-3 space-y-2 text-sm text-body-subtle">
+				<li><a class="hover:text-fg-brand hover:underline" href="https://nette.org" rel="noreferrer">Nette {$netteVersion}</a></li>
+				<li>PHP {$phpVersion}</li>
+				<li>Latte · Tailwind · Flowbite</li>
+			</ul>
+		</nav>
+	</div>
+	<div class="border-t border-default">
+		<p class="mx-auto max-w-6xl px-4 py-5 text-xs text-body-subtle">Content derived from the hub's own catalogue. This is a benchmark, not the live hub.</p>
+	</div>
+</footer>
+
+<script defer src="/assets/flowbite.min.js"></script>
+<script>
+	function toggleTheme() {
+		var root = document.documentElement;
+		var dark = root.classList.toggle('dark');
+		try { localStorage.setItem('color-theme', dark ? 'dark' : 'light'); } catch (e) {}
+	}
+</script>
+<script defer src="/assets/alpine.min.js"></script>
 </body>
 </html>
