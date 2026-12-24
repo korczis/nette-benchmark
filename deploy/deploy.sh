@@ -47,7 +47,10 @@ if [ "$RUN_BENCH" = 1 ]; then
   ssh "$HOST" "cd '$REMOTE_DIR' && CONC=${CONC:-50} DURATION=${DURATION:-15} bash bench/benchmark.sh"
   echo "==> Pulling derived results back"
   rsync -az "$HOST:$REMOTE_DIR/bench/results/results.json" bench/results/results.json
+  rsync -az "$HOST:$REMOTE_DIR/bench/results/raw-nette.jsonl" bench/results/raw-nette.jsonl
+  rsync -az "$HOST:$REMOTE_DIR/bench/results/raw-static.jsonl" bench/results/raw-static.jsonl
   rsync -az "$HOST:$REMOTE_DIR/docs/RESULTS.md" docs/RESULTS.md
+  rsync -az "$HOST:$REMOTE_DIR/docs/results-chart.svg" docs/results-chart.svg
 fi
 
 echo "==> Live on $HOST:$PORT"
