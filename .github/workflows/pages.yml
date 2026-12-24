@@ -1,0 +1,62 @@
+name: Deploy Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+env:
+  SITE_URL: https://korczis.github.io/nette-benchmark
+  BASE_PATH: /nette-benchmark
+
+jobs:
+  build:
+    name: Snapshot the Nette app to a static site
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Build and run the Nette image
+        run: |
+          docker build -f docker/Dockerfile -t nette-bench:pages .
+          docker run -d --name nb-pages -e SITE_URL="$SITE_URL" -p 127.0.0.1:8099:80 nette-bench:pages
+          for i in $(seq 1 60); do
+            curl -fsS http://127.0.0.1:8099/healthz >/dev/null 2>&1 && break
+            sleep 0.5
+          done
+          curl -fsS http://127.0.0.1:8099/healthz
+
+      - name: Snapshot to ./public (rewrites links for the repository subpath)
+        run: node scripts/build-pages.mjs http://127.0.0.1:8099 public "$BASE_PATH"
+
+      - name: Stop the container
+        if: always()
+        run: docker rm -f nb-pages >/dev/null 2>&1 || true
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
+
+  deploy:
+    name: Deploy to GitHub Pages
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

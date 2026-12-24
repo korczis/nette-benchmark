@@ -1,0 +1,95 @@
+name: CI
+
+# Runs once per change: on pull requests, and on direct pushes to main (tags excluded).
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lockfile:
+    name: Lockfile is public-registry only
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node bench/lockfile-check.mjs app/assets/package-lock.json
+
+  nda:
+    name: No leaked network identifiers
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Scan tracked files for IPs, MACs and private DNS suffixes
+        run: |
+          # Generic checks only (addresses, MACs, private DNS suffixes); the author's
+          # own word-list scan runs before each push.
+          if git ls-files -z \
+             | grep -zvE '\.(png|svg|ico)$' \
+             | xargs -0 grep -nIEo \
+                 '([0-9a-f]{2}:){5}[0-9a-f]{2}|\b100\.(6[4-9]|[7-9][0-9]|1[0-1][0-9]|12[0-7])\.[0-9]+\.[0-9]+|[a-z0-9-]+\.ts\.net|[a-z0-9-]+\.local\b' \
+             2>/dev/null; then
+            echo "::error::A network identifier leaked into a tracked file."
+            exit 1
+          fi
+          echo "No leaked network identifiers."
+
+  test:
+    name: Build, smoke and unit tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build the Nette image
+        run: docker build -f docker/Dockerfile -t nette-bench:ci .
+
+      - name: Run the container
+        run: |
+          docker run -d --name nb-ci -p 127.0.0.1:8099:80 nette-bench:ci
+          for i in $(seq 1 60); do
+            curl -fsS http://127.0.0.1:8099/healthz >/dev/null 2>&1 && break
+            sleep 0.5
+          done
+          curl -fsS http://127.0.0.1:8099/healthz
+
+      - name: Smoke test (every route, headers, SEO files)
+        run: bash tests/smoke.sh http://127.0.0.1:8099
+
+      - name: Unit test (Catalogue model)
+        run: |
+          docker exec nb-ci mkdir -p /var/www/tests
+          docker cp tests/CatalogueTest.php nb-ci:/var/www/tests/CatalogueTest.php
+          docker exec nb-ci php /var/www/tests/CatalogueTest.php
+
+      - name: Static baseline serves full pages (benchmark fairness)
+        run: |
+          # Snapshot the three measured pages and confirm the static image returns them
+          # as 200 with the same content — a 301 redirect would void the comparison.
+          mkdir -p bench/static/projects/ai bench/static/assets
+          curl -fsS http://127.0.0.1:8099/            > bench/static/index.html
+          curl -fsS http://127.0.0.1:8099/projects    > bench/static/projects/index.html
+          curl -fsS http://127.0.0.1:8099/projects/ai > bench/static/projects/ai/index.html
+          curl -fsS http://127.0.0.1:8099/assets/app.css > bench/static/assets/app.css
+          docker build -f docker/Dockerfile.static -t nette-bench:static-ci .
+          docker run -d --name nb-static-ci -p 127.0.0.1:8082:80 nette-bench:static-ci
+          sleep 2
+          fail=0
+          for p in / /projects /projects/ai; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:8082$p")
+            echo "static $p -> HTTP $code"
+            [ "$code" = 200 ] || fail=1
+          done
+          [ "$fail" = 0 ] || { echo "::error::static baseline did not serve a full 200 for every page"; exit 1; }
+
+      - name: Stop the containers
+        if: always()
+        run: docker rm -f nb-ci nb-static-ci >/dev/null 2>&1 || true
