@@ -50,6 +50,9 @@ tests/smoke.sh http://127.0.0.1:8081
 # 3. Unit test the model (needs app/vendor; `composer install` via the composer image)
 docker run --rm -v "$PWD":/w -w /w php:8.3-cli php tests/CatalogueTest.php
 
+# 3b. Security probe (internals not served, no runtime fingerprint, debug off, 404s)
+bench/security-check.sh http://127.0.0.1:8081   # -> docs/SECURITY.md
+
 # 4. Full head-to-head benchmark across a concurrency sweep (best on the deploy host)
 LEVELS="1 10 50 100" DURATION=15 bench/benchmark.sh
 ```
@@ -70,7 +73,7 @@ docker/     Dockerfile (nette), Dockerfile.static (baseline), nginx configs
 bench/      extract-data.py, run.mjs (load driver), benchmark.sh, report.mjs
 tests/      CatalogueTest.php (model), smoke.sh (HTTP end-to-end)
 deploy/     deploy.sh
-docs/       RESULTS.md (derived)
+docs/       RESULTS.md, SECURITY.md, results-chart.svg (all derived)
 ```
 
 ## Honesty notes
