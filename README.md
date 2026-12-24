@@ -7,6 +7,10 @@ head-to-head against the same pages served as a modern static build.
 The point is **not** to prove that Nette (or PHP) is good or bad. The point is to subject an
 opinion to an experiment that can refute it — to replace a pub argument with a repository.
 
+**Live:** the rendered pages are published to GitHub Pages at
+**<https://korczis.github.io/nette-benchmark/>** (a static snapshot of the Nette output, built
+and deployed by CI). The dynamic Nette app itself runs on the author's own hardware.
+
 ## What is built
 
 Three representative pages, rendering the hub's own project catalogue:
@@ -16,10 +20,19 @@ Three representative pages, rendering the hub's own project catalogue:
 | Landing | `/` | hero + featured cards + category counts |
 | Projects index | `/projects` | data-driven list grouped by category |
 | Category detail | `/projects/<category>` | one entity (category) page, 11 of them |
+| SEO surfaces | `/sitemap.xml`, `/robots.txt`, `/llms.txt` | derived from the catalogue |
+| Error page | 404 | styled, `noindex` |
 
 The content is the hub's real catalogue: `bench/extract-data.py` reads
 `korczis.github.io/data/projects.toml` into `data/projects.json`, which **both** sides render.
 Holding the content equal is what makes the comparison about the framework, not the data.
+
+The UI is built on the owner's **Flowbite Pro** design system (Tailwind 4 + the open-source
+Flowbite 4 plugin and its semantic theme), with **Alpine.js** for the mobile nav and theme
+toggle, both self-hosted (no CDN). Every page carries a canonical URL, OpenGraph/Twitter tags,
+JSON-LD (`WebSite` + `BreadcrumbList`), is mobile-first with 44&nbsp;px targets, and has a
+light/dark theme. CSS and the vendor JS are compiled in the Docker build (`app/assets/`), so no
+Flowbite Pro source files are shipped — only compiled utility CSS.
 
 ## What is compared, and how
 
@@ -64,16 +77,28 @@ image there (amd64, the real target), runs it under a restart policy, health-che
 runs the benchmark on that hardware so the numbers in `docs/RESULTS.md` are measured where it
 runs.
 
+## Continuous integration and deployment
+
+- **CI** (`.github/workflows/ci.yml`, once per change): builds the image, runs the smoke test
+  (every route, headers, SEO files), the model unit test, a check that the lockfile resolves
+  only from the public npm registry, a generic network-identifier leak scan, and a check that
+  the static baseline serves every measured page as a full `200` (benchmark fairness).
+- **Pages** (`.github/workflows/pages.yml`): snapshots the running Nette app to a static site,
+  rewrites links for the repository subpath, and deploys it to GitHub Pages.
+
 ## Layout
 
 ```
 app/        Nette application (src, config, www, composer manifest)
+app/assets/ Flowbite (Tailwind 4) CSS build + self-hosted vendor JS
 data/       projects.json — the shared catalogue both sides render
 docker/     Dockerfile (nette), Dockerfile.static (baseline), nginx configs
-bench/      extract-data.py, run.mjs (load driver), benchmark.sh, report.mjs
+bench/      extract-data.py, run.mjs (load driver), benchmark.sh, report.mjs, *-check
+scripts/    build-pages.mjs — snapshot the app into the static Pages site
 tests/      CatalogueTest.php (model), smoke.sh (HTTP end-to-end)
 deploy/     deploy.sh
 docs/       RESULTS.md, SECURITY.md, results-chart.svg (all derived)
+.github/    CI and Pages workflows
 ```
 
 ## Honesty notes
@@ -81,7 +106,8 @@ docs/       RESULTS.md, SECURITY.md, results-chart.svg (all derived)
 - A per-request framework will always serve fewer requests than nginx returning a file. That
   is arithmetic. What the benchmark bounds is the *price* of dynamic rendering and whether it
   buys anything this content needs.
-- The UI is an adaptation, not the hub's licensed Flowbite Pro shell; the stylesheet is
-  hand-written and self-contained so first-load bytes and latency reflect the backend.
+- Both sides serve the **identical** HTML and the same first-load bytes; the static baseline is
+  configured to return the full page for every route (no trailing-slash redirect), so the
+  comparison measures rendering, not a redirect.
 - This is a personal experiment on the author's own infrastructure. It deploys nothing to
   anyone else's server.
