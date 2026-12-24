@@ -69,7 +69,9 @@ DEP_COUNT="$(node -e 'const l=JSON.parse(require("fs").readFileSync("app/compose
 HOME_HTML_BYTES="$(curl -fsS "http://127.0.0.1:$NETTE_PORT/" | wc -c | tr -d ' ')"
 CSS_BYTES="$(curl -fsS "http://127.0.0.1:$NETTE_PORT/assets/app.css" | wc -c | tr -d ' ')"
 HEADERS="$(curl -fsSI "http://127.0.0.1:$NETTE_PORT/" | tr -d '\r' | grep -iE '^(x-frame-options|x-content-type-options|referrer-policy):' | sort || true)"
-HOST_INFO="$(uname -srm)"
+# Generic host descriptor: OS, arch and core count. The kernel *release* can carry a
+# machine-specific vendor suffix, so it is deliberately excluded from published output.
+HOST_INFO="$(uname -s) $(uname -m), $(nproc) vCPU"
 PHP_VER="$(docker exec nb-nette php -v | head -1 | awk '{print $2}')"
 
 node bench/report.mjs \

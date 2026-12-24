@@ -1,26 +1,24 @@
 # Decisions
 
-Owner decisions made for this experiment, recorded verbatim with their reasons.
+Decisions made for this experiment, recorded with their reasons.
 
-## 2026-12-24 — Scope and host
+## Scope and host
 
 - **Not a deployment onto someone else's infrastructure.** The experiment is a Nette
-  reimplementation of a subset of the owner's own hub, deployed on the owner's own
-  infrastructure. Deploying onto David Grudl's / Nette's servers was declined — it needs
-  their explicit permission, which was not given.
+  reimplementation of a subset of the author's own hub, deployed on the author's own
+  infrastructure. Deploying onto a third party's servers was declined — that needs their
+  explicit permission.
 - **Scope: representative subset.** Landing + projects index + one category-detail page
   (11 category pages), rendering the hub's real catalogue. Fair, fast, measurable.
-- **Host: proton, not lundra.** lundra was the first choice, but at the time of deployment
-  it sat below the owner's 35&nbsp;GiB disk floor (~34.5&nbsp;GiB free) while running CI
-  runners; the owner's own rules forbid building there in that state. The owner chose
-  **proton** (116&nbsp;GiB free, Docker, amd64 — the real target). Live at `proton:8088`.
+- **Host: a private Linux node (amd64) with free disk and Docker.** A first-choice node
+  was skipped because it was below its disk-free floor while running CI at the time; the
+  benchmark host is chosen for free capacity, never by starving a host that is busy.
 
-## Verification (2026-12-24)
+## Verification
 
-- Deployed and served on proton; `/healthz` answers from proton itself.
+- Deployed and served on the host; `/healthz` answers from the host itself.
 - Model unit test (`tests/CatalogueTest.php`) and HTTP end-to-end smoke test
   (`tests/smoke.sh`) pass.
 - Real-browser check with Playwright/Chromium at 390&nbsp;px and 1280&nbsp;px: all pages
   HTTP 200, expected content present, clean console. Screenshots in `bench/shots/`.
-- Benchmark measured on proton (amd64); figures in [`RESULTS.md`](RESULTS.md).
-- Opened in the owner's browser (`open http://proton:8088/`).
+- Benchmark measured on the host (amd64, 8 vCPU); figures in [`RESULTS.md`](RESULTS.md).

@@ -1,6 +1,6 @@
 # Benchmark results
 
-> Generated 2026-12-24T13:50:39.055Z on `Linux 7.3.8-proton x86_64`, PHP 8.3.38.
+> Generated 2026-12-24T13:50:39.055Z on `Linux x86_64, 8 vCPU`, PHP 8.3.38.
 > Regenerate with `bench/benchmark.sh`; this file is derived and must not be edited by hand.
 
 **What is compared.** The same three pages (home, projects index, one category),

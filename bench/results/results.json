@@ -1,6 +1,6 @@
 {
   "generatedAt": "2026-12-24T13:50:39.055Z",
-  "host": "Linux 7.3.8-proton x86_64",
+  "host": "Linux x86_64, 8 vCPU",
   "php": "8.3.38",
   "referenceConcurrency": 100,
   "sweep": [

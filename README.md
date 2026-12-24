@@ -56,9 +56,10 @@ LEVELS="1 10 50 100" DURATION=15 bench/benchmark.sh
 
 ## Deploy
 
-`deploy/deploy-lundra.sh` ships the repository to the `lundra` node, builds the image there
-(amd64, the real target), runs it under a restart policy, health-checks it, and runs the
-benchmark on that hardware so the numbers in `docs/RESULTS.md` are measured where it runs.
+`HOST=<ssh-host> deploy/deploy.sh` ships the repository to a Linux host over SSH, builds the
+image there (amd64, the real target), runs it under a restart policy, health-checks it, and
+runs the benchmark on that hardware so the numbers in `docs/RESULTS.md` are measured where it
+runs.
 
 ## Layout
 
@@ -68,7 +69,7 @@ data/       projects.json — the shared catalogue both sides render
 docker/     Dockerfile (nette), Dockerfile.static (baseline), nginx configs
 bench/      extract-data.py, run.mjs (load driver), benchmark.sh, report.mjs
 tests/      CatalogueTest.php (model), smoke.sh (HTTP end-to-end)
-deploy/     deploy-lundra.sh
+deploy/     deploy.sh
 docs/       RESULTS.md (derived)
 ```
 

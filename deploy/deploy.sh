@@ -1,14 +1,16 @@
 #!/usr/bin/env bash
-# Ship this repository to the lundra node, build the image on that host (amd64, the
-# real target), run it under a restart policy, health-check it, and run the benchmark
-# there so docs/RESULTS.md is measured where the service runs. Idempotent.
+# Ship this repository to a Linux host over SSH, build the image there (amd64, the real
+# target), run it under a restart policy, health-check it, and run the benchmark there so
+# docs/RESULTS.md is measured where the service runs. Idempotent.
 #
-#   deploy/deploy-lundra.sh            # deploy + benchmark
-#   RUN_BENCH=0 deploy/deploy-lundra.sh  # deploy only
+#   HOST=myhost deploy/deploy.sh             # deploy + benchmark
+#   HOST=myhost RUN_BENCH=0 deploy/deploy.sh # deploy only
+#
+# HOST is an SSH destination (a host in your ~/.ssh/config or user@host). Required.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-HOST="${HOST:-lundra}"
+HOST="${HOST:?set HOST to an SSH destination, e.g. HOST=myhost deploy/deploy.sh}"
 REMOTE_DIR="${REMOTE_DIR:-/home/$(ssh "$HOST" whoami)/deploy/nette-benchmark}"
 PORT="${PORT:-8088}"
 RUN_BENCH="${RUN_BENCH:-1}"
