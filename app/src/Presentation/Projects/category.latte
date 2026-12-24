@@ -3,9 +3,9 @@
 {block content}
 <nav class="text-base text-body-subtle" aria-label="Breadcrumb">
 	<ol class="flex flex-wrap items-center gap-2">
-		<li><a class="hover:text-fg-brand hover:underline" href="/">Home</a></li>
+		<li><a class="inline-flex min-h-11 min-w-11 items-center hover:text-fg-brand hover:underline" href="/">Home</a></li>
 		<li aria-hidden="true">/</li>
-		<li><a class="hover:text-fg-brand hover:underline" href="/projects">Projects</a></li>
+		<li><a class="inline-flex min-h-11 items-center hover:text-fg-brand hover:underline" href="/projects">Projects</a></li>
 		<li aria-hidden="true">/</li>
 		<li class="text-body">{$category['name']}</li>
 	</ol>
@@ -27,8 +27,8 @@
 			<li n:foreach="$p['stack'] as $tech" class="rounded bg-neutral-secondary px-2 py-0.5 text-xs text-body-subtle">{$tech}</li>
 		</ul>
 		<p class="mt-4 space-x-3 text-sm">
-			{if $p['url']}<a class="text-fg-brand hover:underline" href="{$p['url']}" rel="noreferrer">Live ↗</a>{/if}
-			<a class="text-fg-brand hover:underline" href="https://github.com/korczis/{$p['repo']}" rel="noreferrer">Repository ↗</a>
+			{if $p['url']}<a class="inline-flex min-h-11 items-center text-fg-brand hover:underline" href="{$p['url']}" rel="noreferrer">Live ↗</a>{/if}
+			<a class="inline-flex min-h-11 items-center text-fg-brand hover:underline" href="https://github.com/korczis/{$p['repo']}" rel="noreferrer">Repository ↗</a>
 		</p>
 	</li>
 </ul>

@@ -2,7 +2,7 @@
 {block content}
 <nav class="text-base text-body-subtle" aria-label="Breadcrumb">
 	<ol class="flex flex-wrap items-center gap-2">
-		<li><a class="hover:text-fg-brand hover:underline" href="/">Home</a></li>
+		<li><a class="inline-flex min-h-11 min-w-11 items-center hover:text-fg-brand hover:underline" href="/">Home</a></li>
 		<li aria-hidden="true">/</li>
 		<li class="text-body">Projects</li>
 	</ol>
@@ -15,7 +15,7 @@
 
 <section n:foreach="$categories as $key => $cat" n:if="$counts[$key] > 0" id="{$key}" class="mt-10 scroll-mt-20">
 	<div class="flex items-center justify-between gap-3 border-b border-default pb-2">
-		<h2 class="text-xl font-bold text-heading"><a class="hover:text-fg-brand hover:underline" href="/projects/{$key}">{$cat['name']}</a></h2>
+		<h2 class="text-xl font-bold text-heading"><a class="inline-flex min-h-11 items-center hover:text-fg-brand hover:underline" href="/projects/{$key}">{$cat['name']}</a></h2>
 		<span class="rounded-full bg-neutral-secondary px-2.5 py-0.5 text-xs font-medium text-body-subtle">{$counts[$key]}</span>
 	</div>
 	<p class="mt-2 text-base text-body-subtle">{$cat['description']}</p>

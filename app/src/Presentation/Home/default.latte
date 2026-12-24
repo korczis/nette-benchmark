@@ -26,9 +26,9 @@
 				<li n:foreach="$p['stack'] as $tech" class="rounded bg-neutral-secondary px-2 py-0.5 text-xs text-body-subtle">{$tech}</li>
 			</ul>
 			<p class="mt-4 space-x-3 text-sm">
-				<a class="text-fg-brand hover:underline" href="/projects/{$p['category']}">In {$categories[$p['category']]['name']}</a>
-				{if $p['url']}<a class="text-fg-brand hover:underline" href="{$p['url']}" rel="noreferrer">Live ↗</a>{/if}
-				<a class="text-fg-brand hover:underline" href="https://github.com/korczis/{$p['repo']}" rel="noreferrer">Repo ↗</a>
+				<a class="inline-flex min-h-11 items-center text-fg-brand hover:underline" href="/projects/{$p['category']}">In {$categories[$p['category']]['name']}</a>
+				{if $p['url']}<a class="inline-flex min-h-11 items-center text-fg-brand hover:underline" href="{$p['url']}" rel="noreferrer">Live ↗</a>{/if}
+				<a class="inline-flex min-h-11 items-center text-fg-brand hover:underline" href="https://github.com/korczis/{$p['repo']}" rel="noreferrer">Repo ↗</a>
 			</p>
 		</li>
 	</ul>
