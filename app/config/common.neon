@@ -1,0 +1,18 @@
+application:
+	errorPresenter: Error
+	mapping:
+		*: App\Presentation\*\**Presenter
+
+session:
+	autoStart: false
+
+http:
+	# Nette owns the frame header; nginx owns the rest. One source each, no duplicates.
+	frames: DENY
+
+services:
+	- App\Core\RouterFactory::createRouter
+	- App\Model\Catalogue(%appDir%/../data/projects.json)
+
+latte:
+	strictTypes: true

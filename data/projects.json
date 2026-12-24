@@ -1,0 +1,432 @@
+{
+  "source": "korczis.github.io/data/projects.toml",
+  "categories": [
+    {
+      "key": "ai",
+      "name": "AI engineering",
+      "name_cs": "Inženýrství AI",
+      "description": "Supervision for AI coding agents: one policy for every tool, scoped tasks, and work that lands only when it is proven.",
+      "description_cs": "Dohled nad AI agenty pro programování: jedna politika pro každý nástroj, vymezené úkoly a práce, která projde jen doložená.",
+      "icon": "shield"
+    },
+    {
+      "key": "science",
+      "name": "Science and visualisation",
+      "name_cs": "Věda a vizualizace",
+      "description": "Honest instruments and drawn algorithms in the browser: acoustics, physics, sorting, mazes, each readout measured.",
+      "description_cs": "Poctivé přístroje a kreslené algoritmy v prohlížeči: akustika, fyzika, řazení, bludiště, každý údaj změřený.",
+      "icon": "beaker"
+    },
+    {
+      "key": "knowledge",
+      "name": "Knowledge",
+      "name_cs": "Znalosti",
+      "description": "Knowledge bases you can check: cross-linked taxonomies with their sources, built as books, sites and graphs.",
+      "description_cs": "Znalostní báze, které si ověříte: propojené taxonomie se zdroji, stavěné jako knihy, weby a grafy.",
+      "icon": "book"
+    },
+    {
+      "key": "data",
+      "name": "Data and GIS",
+      "name_cs": "Data a GIS",
+      "description": "Catalogues and maps of open data: geodata sources, incident reports geocoded and served from one registry.",
+      "description_cs": "Katalogy a mapy otevřených dat: zdroje geodat, crawlery, hlášení incidentů geokódovaná a servírovaná z jednoho registru.",
+      "icon": "map"
+    },
+    {
+      "key": "media",
+      "name": "Media and art",
+      "name_cs": "Média a umění",
+      "description": "Work made from code: a promo reel rendered end to end, a music blog, and a digital artifact or two.",
+      "description_cs": "Díla z kódu: promo video renderované od začátku do konce, hudební blog a pár digitálních artefaktů.",
+      "icon": "film"
+    },
+    {
+      "key": "security",
+      "name": "Security and OSINT",
+      "name_cs": "Bezpečnost a OSINT",
+      "description": "Open-source intelligence, radio and network security research: cases, proofs of concept and the tooling around them.",
+      "description_cs": "Zpravodajství z otevřených zdrojů, výzkum rádiové a síťové bezpečnosti: případy, proof of concept a nástroje kolem nich.",
+      "icon": "lock"
+    },
+    {
+      "key": "systems",
+      "name": "Systems and infrastructure",
+      "name_cs": "Systémy a infrastruktura",
+      "description": "Servers, clusters and the plumbing beneath software: immutable hosts, packet processing, embedded boards and deployment.",
+      "description_cs": "Servery, clustery a potrubí pod softwarem: neměnné hostitele, zpracování paketů, embedded desky a nasazování.",
+      "icon": "server"
+    },
+    {
+      "key": "web",
+      "name": "Web",
+      "name_cs": "Web",
+      "description": "Websites and web applications: single-page apps, Phoenix and Elm frontends, landing pages and the sites of friends.",
+      "description_cs": "Weby a webové aplikace: single-page aplikace, frontendy v Phoenixu a Elmu, landing pages a weby přátel.",
+      "icon": "globe"
+    },
+    {
+      "key": "libraries",
+      "name": "Libraries",
+      "name_cs": "Knihovny",
+      "description": "Reusable building blocks for other programs: clients, bindings, validators, parsers and framework extensions, mostly Elixir and Rust.",
+      "description_cs": "Znovupoužitelné stavební bloky pro jiné programy: klienti, bindingy, validátory, parsery a rozšíření frameworků, hlavně Elixir a Rust.",
+      "icon": "puzzle"
+    },
+    {
+      "key": "learning",
+      "name": "Learning and experiments",
+      "name_cs": "Učení a experimenty",
+      "description": "Learning materials, katas and experiments across many languages: the sketches that came before the projects.",
+      "description_cs": "Výukové materiály, katy a experimenty napříč mnoha jazyky: náčrty, které přišly před projekty.",
+      "icon": "academic"
+    },
+    {
+      "key": "tools",
+      "name": "Tools",
+      "name_cs": "Nástroje",
+      "description": "Small, sharp command-line tools and indexes: data conversion, CSV to SQL, gist search.",
+      "description_cs": "Malé, ostré nástroje pro příkazovou řádku a indexy: převody dat, CSV do SQL, hledání v gistech.",
+      "icon": "wrench"
+    }
+  ],
+  "projects": [
+    {
+      "repo": "prismatic-majordomus",
+      "name": "Majordomus",
+      "tagline": "AI agents say the work is done; Majordomus makes them prove it.",
+      "tagline_cs": "AI agenti tvrdí, že je hotovo; Majordomus je nutí to doložit.",
+      "summary": "One policy for every AI coding tool, scoped tasks with a finish contract, a mesh for many sessions and machines, and an integration queue that lands only verified work. Local; it never invokes a model.",
+      "summary_cs": "Jedna politika pro každý AI nástroj pro programování, vymezené úkoly se smlouvou o dokončení, síť pro mnoho sezení a strojů a integrační fronta, která pustí jen ověřenou práci. Lokální; nikdy nevolá model.",
+      "category": "ai",
+      "url": "https://majordomus.dev",
+      "stack": [
+        "Rust",
+        "MCP",
+        "Zola"
+      ],
+      "featured": true
+    },
+    {
+      "repo": "oscilla",
+      "name": "Oscilla",
+      "tagline": "A zero-install acoustic laboratory in the browser.",
+      "tagline_cs": "Akustická laboratoř v prohlížeči bez instalace.",
+      "summary": "Generate, measure and reproduce sound experiments, and know how far each result can be trusted. Every readout carries its uncertainty.",
+      "summary_cs": "Generujte, měřte a opakujte zvukové experimenty a vězte, jak moc lze kterému výsledku věřit. Každý údaj nese svou nejistotu.",
+      "category": "science",
+      "url": "https://korczis.github.io/oscilla/",
+      "stack": [
+        "JavaScript",
+        "Web Audio"
+      ],
+      "featured": true
+    },
+    {
+      "repo": "prismatic-boxer",
+      "name": "Prismatic BoxER",
+      "tagline": "Turn on the camera; push-ups, arm circles and punches are counted and diagnosed.",
+      "tagline_cs": "Zapni kameru: kliky, točení rukama a údery se spočítají a zdiagnostikují.",
+      "summary": "A training diary that watches through the camera: pose recognition runs in the browser (MediaPipe with a Rust WebAssembly kernel), names form faults and keeps one record per training. No frame leaves the device.",
+      "summary_cs": "Tréninkový deník, který se dívá kamerou: rozpoznávání pózy běží v prohlížeči (MediaPipe s jádrem v Rustu a WebAssembly), pojmenuje chyby techniky a z tréninku udělá jeden zápis. Žádný snímek neopustí zařízení.",
+      "category": "science",
+      "url": "https://korczis.github.io/prismatic-boxer/",
+      "stack": [
+        "TypeScript",
+        "MediaPipe",
+        "Rust",
+        "WebAssembly",
+        "p5.js",
+        "Apache ECharts",
+        "Alpine.js",
+        "Flowbite Pro"
+      ],
+      "featured": true
+    },
+    {
+      "repo": "algoglyph",
+      "name": "algoglyph",
+      "tagline": "Algorithms and physics drawn as glyphs.",
+      "tagline_cs": "Algoritmy a fyzika kreslené jako glyfy.",
+      "summary": "Seeded, interactive p5.js plates: sorting, graphs, fractals, chaos, waves and gravity in 2D and 3D, each with measured readouts and a tested core.",
+      "summary_cs": "Seedované interaktivní plakáty v p5.js: řazení, grafy, fraktály, chaos, vlny a gravitace ve 2D i 3D, každý se změřenými údaji a otestovaným jádrem.",
+      "category": "science",
+      "url": "https://korczis.github.io/algoglyph/",
+      "stack": [
+        "TypeScript",
+        "p5.js",
+        "Apache ECharts",
+        "Alpine.js",
+        "Flowbite Pro"
+      ],
+      "featured": true
+    },
+    {
+      "repo": "waveglass",
+      "name": "waveglass",
+      "tagline": "A software-defined radio in the browser: WFM, NFM and AM you can hear.",
+      "tagline_cs": "Softwarově definované rádio v prohlížeči: WFM, NFM a AM, které uslyšíte.",
+      "summary": "Spectrum, waterfall and a receiver for a HackRF, with stereo and RDS, demodulated by algoglyph's DSP on the server or, as wasm in a Worker, in your browser. HTTP API and MCP tools.",
+      "summary_cs": "Spektrum, vodopád a přijímač pro HackRF se stereem a RDS, demodulovaný DSP z algoglyph na serveru, nebo jako wasm ve Workeru přímo ve vašem prohlížeči. HTTP API a nástroje MCP.",
+      "category": "science",
+      "url": "https://korczis.github.io/waveglass/",
+      "stack": [
+        "Python",
+        "JavaScript",
+        "Rust",
+        "WebAssembly",
+        "Apache ECharts",
+        "Flowbite Pro"
+      ],
+      "featured": true
+    },
+    {
+      "repo": "kompendium-epistemicke-anihilace",
+      "name": "Kompendium",
+      "tagline": "A defensive taxonomy of epistemic and cognitive manipulation (Czech).",
+      "tagline_cs": "Defenzivní taxonomie epistemické a kognitivní manipulace.",
+      "summary": "A book, a website and a wiki: mechanisms, detection signatures, defence and recovery, cross-linked into a graph you can explore.",
+      "summary_cs": "Kniha, web a wiki: mechanismy, detekční signatury, obrana a zotavení, propojené do grafu, který můžete prozkoumat.",
+      "category": "knowledge",
+      "url": "https://korczis.github.io/kompendium-epistemicke-anihilace/",
+      "stack": [
+        "Zola",
+        "Cytoscape.js",
+        "Apache ECharts",
+        "Alpine.js",
+        "Flowbite Pro"
+      ],
+      "featured": true
+    },
+    {
+      "repo": "data-atlas",
+      "name": "Data Atlas",
+      "tagline": "A searchable catalogue of GIS and geodata sources (Czech).",
+      "tagline_cs": "Prohledávatelný katalog zdrojů GIS a geodat.",
+      "summary": "Datasets, cadastre, transport, remote sensing and spatial analytics in one single-file, searchable page.",
+      "summary_cs": "Datové sady, katastr, doprava, dálkový průzkum a prostorová analytika na jedné prohledávatelné stránce.",
+      "category": "data",
+      "url": "https://korczis.github.io/data-atlas/",
+      "stack": [
+        "Python"
+      ],
+      "featured": true
+    },
+    {
+      "repo": "majordomus-reel",
+      "name": "Majordomus reel",
+      "tagline": "A promo reel rendered entirely from code.",
+      "tagline_cs": "Promo video renderované celé z kódu.",
+      "summary": "Voice, frames, music and sound, all generated and versioned like software.",
+      "summary_cs": "Hlas, snímky, hudba i zvuk, vše generované a verzované jako software.",
+      "category": "media",
+      "url": "https://korczis.github.io/majordomus-reel/",
+      "stack": [
+        "HTML"
+      ],
+      "featured": true
+    },
+    {
+      "repo": "homenet-public",
+      "name": "homenet",
+      "tagline": "A home and lab network generated from one inventory, published pseudonymised.",
+      "tagline_cs": "Domácí a laboratorní síť generovaná z jednoho inventáře, zveřejněná pseudonymizovaně.",
+      "summary": "DNS views, probes, alert rules, routes, dashboards and docs derived from one inventory, with a page per machine, link, service and alert, what-if simulators, SQL in the browser, a JSON API and MCP.",
+      "summary_cs": "DNS pohledy, sondy, pravidla alertů, trasy, dashboardy a dokumentace odvozené z jednoho inventáře, se stránkou pro každý stroj, linku, službu a alert, simulátory „co kdyby“, SQL v prohlížeči, JSON API a MCP.",
+      "category": "systems",
+      "url": "https://korczis.github.io/homenet-public/",
+      "stack": [
+        "Next.js",
+        "React",
+        "ECharts",
+        "MCP"
+      ],
+      "featured": false
+    },
+    {
+      "repo": "crisis-map",
+      "name": "Crisis map",
+      "tagline": "Incident reports, normalised, geocoded and mapped.",
+      "tagline_cs": "Hlášení incidentů normalizovaná, geokódovaná a zmapovaná.",
+      "summary": "Reports geocoded through a local Nominatim, stored as PostGIS geography and served from one capability registry: LiveView, REST, OpenAPI, MCP and CLI.",
+      "summary_cs": "Hlášení geokódovaná přes lokální Nominatim, uložená jako PostGIS geografie a servírovaná z jednoho registru schopností: LiveView, REST, OpenAPI, MCP a CLI.",
+      "category": "data",
+      "url": "https://korczis.github.io/crisis-map/",
+      "stack": [
+        "Elixir",
+        "PostGIS",
+        "MCP"
+      ],
+      "featured": false
+    },
+    {
+      "repo": "catharsis-as-a-service",
+      "name": "Catharsis as a Service",
+      "tagline": "An emotional state transition endpoint.",
+      "tagline_cs": "Endpoint pro přechod emočního stavu.",
+      "summary": "A Sig Nihl / Prismatic digital artifact.",
+      "summary_cs": "Digitální artefakt Sig Nihl / Prismatic.",
+      "category": "media",
+      "url": "https://korczis.github.io/catharsis-as-a-service/",
+      "stack": [
+        "HTML"
+      ],
+      "featured": false
+    },
+    {
+      "repo": "sonic-playground",
+      "name": "Sonic Playground",
+      "tagline": "Music that moves you, not algorithmic noise.",
+      "tagline_cs": "Hudba, která hýbe, ne algoritmický šum.",
+      "summary": "A hand-picked music blog built with Phoenix and Elixir on the Kita theme.",
+      "summary_cs": "Ručně vybíraný hudební blog postavený na Phoenixu a Elixiru s tématem Kita.",
+      "category": "media",
+      "url": "https://korczis.github.io/sonic-playground/",
+      "stack": [
+        "Elixir"
+      ],
+      "featured": false
+    },
+    {
+      "repo": "prismatic-site",
+      "name": "Prismatic site",
+      "tagline": "The public site of an OSINT platform, every page mined from its own source.",
+      "tagline_cs": "Veřejný web OSINT platformy, každá stránka vytěžená z jejího vlastního zdroje.",
+      "summary": "Applications, dependencies, domains, decisions and governance of the Prismatic umbrella, mined at one commit through an NDA text guard and derived into pages, visuals and llms.txt. Refreshed daily and gated before every deploy.",
+      "summary_cs": "Aplikace, závislosti, domény, rozhodnutí a governance umbrelly Prismatic, vytěžené v jednom commitu přes NDA strážce textu a odvozené do stránek, vizualizací a llms.txt. Obnovuje se denně a před každým nasazením projde branami.",
+      "category": "security",
+      "url": "https://korczis.github.io/prismatic-site/",
+      "stack": [
+        "Zola",
+        "Node.js",
+        "Apache ECharts",
+        "Alpine.js",
+        "Flowbite Pro"
+      ],
+      "featured": false
+    },
+    {
+      "repo": "sig",
+      "name": "SIG",
+      "tagline": "A receptionist that answers from the projects' own records, every fact with its file.",
+      "tagline_cs": "Recepční, který odpovídá z vlastních záznamů projektů, u každého faktu s jeho souborem.",
+      "summary": "Answers people who ask about the owner and his projects from what each repository records in its Majordomus .ai layer: every fact cites its file, only what the asker may see is read, and a reply is a draft the owner sends. A Rust core ranks the records with BM25, natively and as wasm32, behind a sig CLI with an MCP server and intents in Rhai. Its page answers questions from its public records in the browser and serves them as a JSON API with OpenAPI.",
+      "summary_cs": "Odpovídá lidem, kteří se ptají na autora a jeho projekty, z toho, co každý repozitář zapsal ve své vrstvě .ai pro Majordomus: každý fakt cituje svůj soubor, čte se jen to, co tazatel smí vidět, a odpověď je koncept, který autor odešle sám. Jádro v Rustu řadí záznamy podle BM25 nativně i jako wasm32, za ním stojí CLI sig se serverem MCP a záměry v Rhai. Stránka odpovídá na otázky z jeho veřejných záznamů přímo v prohlížeči a servíruje je jako JSON API s OpenAPI.",
+      "category": "ai",
+      "url": "https://korczis.github.io/sig/",
+      "stack": [
+        "Rust",
+        "WebAssembly",
+        "Rhai",
+        "MCP"
+      ],
+      "featured": false
+    },
+    {
+      "repo": "prismatic-flipperzero",
+      "name": "Prismatic Pocket",
+      "tagline": "A book on epistemic self-defence, compiled into a Flipper Zero app.",
+      "tagline_cs": "Kniha o epistemické sebeobraně zkompilovaná do aplikace pro Flipper Zero.",
+      "summary": "Articles, marker detectors, source grading, scorecards, crisis simulations and spaced-repetition quizzes, offline on a 128x64 screen. A deterministic compiler builds the pack; a bounds-checked C core reads it through a 2 KiB cache.",
+      "summary_cs": "Články, detektory markerů, hodnocení zdrojů, skórovací karty, krizové simulace a kvízy s opakováním v intervalech, offline na displeji 128x64. Balíček staví deterministický kompilátor; čte ho jádro v C s kontrolou mezí přes 2 KiB cache.",
+      "category": "knowledge",
+      "url": "https://korczis.github.io/prismatic-flipperzero/",
+      "stack": [
+        "C",
+        "Flipper Zero",
+        "Python",
+        "Apache ECharts"
+      ],
+      "featured": false
+    },
+    {
+      "repo": "u-tygra",
+      "name": "U Tygra",
+      "tagline": "A pub website with live beer lists, TV signage and a staff admin panel (Czech).",
+      "tagline_cs": "Web hospody s živou nabídkou piv, TV vývěskou a administrací pro personál.",
+      "summary": "A Zola site on GitHub and GitLab Pages: menus from Google Sheets, events from Firestore that only staff can write, a glossary of about four hundred beer terms, and Playwright gates on coverage, accessibility and production.",
+      "summary_cs": "Web v Zole na GitHub i GitLab Pages: lístky z Google Sheets, akce z Firestore, kam smí zapisovat jen personál, glosář asi čtyř set pivních pojmů a Playwright brány na pokrytí, přístupnost i produkci.",
+      "category": "web",
+      "url": "https://korczis.github.io/u-tygra/",
+      "stack": [
+        "Zola",
+        "Alpine.js",
+        "Flowbite Pro",
+        "Firebase",
+        "Playwright"
+      ],
+      "featured": false
+    },
+    {
+      "repo": "gists-search",
+      "name": "Gists search",
+      "tagline": "Catalogue, enrichment and search over a mirror of my gists.",
+      "tagline_cs": "Katalog, obohacení a hledání nad zrcadlem mých gistů.",
+      "summary": "A searchable index over a mirror of my GitHub gists.",
+      "summary_cs": "Prohledávatelný index nad zrcadlem mých GitHub gistů.",
+      "category": "tools",
+      "url": "https://korczis.github.io/gists-search/",
+      "stack": [
+        "Python"
+      ],
+      "featured": false
+    },
+    {
+      "repo": "json2csv",
+      "name": "json2csv",
+      "tagline": "Easy to use tool for converting JSON to CSV.",
+      "tagline_cs": "Snadno použitelný převod JSON na CSV.",
+      "summary": "A small Ruby command-line converter.",
+      "summary_cs": "Malý převodník pro příkazovou řádku v Ruby.",
+      "category": "tools",
+      "url": null,
+      "stack": [
+        "Ruby"
+      ],
+      "featured": false
+    },
+    {
+      "repo": "maze-rs",
+      "name": "maze-rs",
+      "tagline": "Mazes for Programmers, in Rust.",
+      "tagline_cs": "Bludiště pro programátory, v Rustu.",
+      "summary": "Maze generation algorithms from the book, in Rust.",
+      "summary_cs": "Algoritmy generování bludišť z knihy, v Rustu.",
+      "category": "science",
+      "url": "https://korczis.github.io/maze-rs/",
+      "stack": [
+        "Rust"
+      ],
+      "featured": false
+    },
+    {
+      "repo": "csv2psql",
+      "name": "csv2psql",
+      "tagline": "CSV into SQL statements for PostgreSQL.",
+      "tagline_cs": "CSV do SQL příkazů pro PostgreSQL.",
+      "summary": "Turns CSV into insert or update statements for PostgreSQL.",
+      "summary_cs": "Převádí CSV na příkazy insert nebo update pro PostgreSQL.",
+      "category": "tools",
+      "url": "https://korczis.github.io/csv2psql/",
+      "stack": [
+        "Ruby",
+        "PostgreSQL"
+      ],
+      "featured": false
+    },
+    {
+      "repo": "big-png",
+      "name": "big-png",
+      "tagline": "The biggest image in the smallest space.",
+      "tagline_cs": "Největší obrázek v co nejmenším prostoru.",
+      "summary": "A compression curiosity: an enormous PNG in a tiny file.",
+      "summary_cs": "Kompresní kuriozita: obrovské PNG v malém souboru.",
+      "category": "science",
+      "url": null,
+      "stack": [
+        "Python"
+      ],
+      "featured": false
+    }
+  ]
+}

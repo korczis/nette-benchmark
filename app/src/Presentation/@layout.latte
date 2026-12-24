@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>{ifset $title}{$title} · {/ifset}Nette benchmark · korczis</title>
+	<meta name="description" content="{ifset $metaDescription}{$metaDescription}{else}A representative subset of korczis.github.io, reimplemented on Nette, for a measured framework comparison.{/ifset}">
+	<meta name="robots" content="index,follow">
+	<meta property="og:type" content="website">
+	<meta property="og:title" content="{ifset $title}{$title}{else}Nette benchmark{/ifset}">
+	<meta name="color-scheme" content="light dark">
+	<link rel="stylesheet" href="/assets/app.css">
+	<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚗️</text></svg>">
+</head>
+<body>
+	<a class="skip" href="#main">Skip to content</a>
+	<header class="nav">
+		<div class="wrap nav__inner">
+			<a class="brand" href="/">korczis <span class="brand__tag">· Nette replica</span></a>
+			<nav aria-label="Primary">
+				<a href="/" n:class="$navSection === 'Home' ? 'is-active'">Home</a>
+				<a href="/projects" n:class="$navSection === 'Projects' ? 'is-active'">Projects</a>
+				<a href="https://github.com/korczis" rel="noreferrer">GitHub</a>
+			</nav>
+		</div>
+	</header>
+
+	<main id="main" class="wrap">
+		{include content}
+	</main>
+
+	<footer class="foot">
+		<div class="wrap">
+			<p>Reimplementation of a subset of <a href="https://korczis.github.io" rel="noreferrer">korczis.github.io</a> on
+				<a href="https://nette.org" rel="noreferrer">Nette</a> {$netteVersion}, PHP {$phpVersion}.
+				Content derived from the hub's own catalogue — this is a benchmark, not the live hub.</p>
+		</div>
+	</footer>
+</body>
+</html>

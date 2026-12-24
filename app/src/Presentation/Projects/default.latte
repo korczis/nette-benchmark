@@ -1,0 +1,30 @@
+{var $title = 'Projects'}
+{block content}
+<nav class="crumbs" aria-label="Breadcrumb">
+	<a href="/">Home</a> <span aria-hidden="true">/</span> <span>Projects</span>
+</nav>
+
+<header class="page-head">
+	<h1>Projects</h1>
+	<p class="lede">{$projectCount} projects in {count($categories)} categories, grouped as the hub groups them.
+		Each category has its own page.</p>
+</header>
+
+<section n:foreach="$categories as $key => $cat" n:if="$counts[$key] > 0" class="cat-group" id="{$key}">
+	<div class="cat-group__head">
+		<h2><a href="/projects/{$key}">{$cat['name']}</a></h2>
+		<span class="pill pill--{$key}">{$counts[$key]}</span>
+	</div>
+	<p class="cat-group__desc">{$cat['description']}</p>
+	<ul class="rows">
+		<li n:foreach="$byCategory[$key] as $p" class="row">
+			<div class="row__main">
+				<h3>{$p['name']}{if $p['featured']} <span class="star" title="Featured">★</span>{/if}</h3>
+				<p>{$p['tagline']}</p>
+			</div>
+			<ul class="chips">
+				<li n:foreach="$p['stack'] as $tech" class="chip">{$tech}</li>
+			</ul>
+		</li>
+	</ul>
+</section>

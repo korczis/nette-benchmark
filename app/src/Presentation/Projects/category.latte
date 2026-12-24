@@ -1,0 +1,41 @@
+{var $title = $category['name']}
+{var $metaDescription = $category['description']}
+{block content}
+<nav class="crumbs" aria-label="Breadcrumb">
+	<a href="/">Home</a> <span aria-hidden="true">/</span>
+	<a href="/projects">Projects</a> <span aria-hidden="true">/</span>
+	<span>{$category['name']}</span>
+</nav>
+
+<header class="page-head">
+	<p class="eyebrow">Category</p>
+	<h1>{$category['name']}</h1>
+	<p class="lede">{$category['description']}</p>
+	<p class="count-line">{count($projects)} project{if count($projects) !== 1}s{/if} in this category.</p>
+</header>
+
+<ul class="cards">
+	<li n:foreach="$projects as $p" class="card">
+		<div class="card__head">
+			<h2>{$p['name']}{if $p['featured']} <span class="star" title="Featured">★</span>{/if}</h2>
+		</div>
+		<p class="card__tag">{$p['tagline']}</p>
+		<p class="card__sum">{$p['summary']}</p>
+		<ul class="chips">
+			<li n:foreach="$p['stack'] as $tech" class="chip">{$tech}</li>
+		</ul>
+		<p class="card__links">
+			{if $p['url']}<a href="{$p['url']}" rel="noreferrer">Live ↗</a> · {/if}
+			<a href="https://github.com/korczis/{$p['repo']}" rel="noreferrer">Repository ↗</a>
+		</p>
+	</li>
+</ul>
+
+<nav class="sibs" aria-label="Other categories">
+	<h2>Other categories</h2>
+	<ul>
+		<li n:foreach="$categories as $k => $c" n:if="$k !== $category['key'] && $counts[$k] > 0">
+			<a href="/projects/{$k}">{$c['name']} <span class="sibs__n">{$counts[$k]}</span></a>
+		</li>
+	</ul>
+</nav>

@@ -1,0 +1,47 @@
+{var $title = 'Home'}
+{block content}
+<section class="hero">
+	<p class="eyebrow">Benchmark replica</p>
+	<h1>Software for evidence.</h1>
+	<p class="lede">AI agents that prove their work, honest instruments in the browser, knowledge you can check.
+		This page renders {$projectCount} projects across {count($categories)} categories — the same catalogue
+		the static hub shows, served here dynamically by Nette.</p>
+	<p class="actions">
+		<a class="btn btn--primary" href="/projects">Browse projects</a>
+		<a class="btn" href="https://korczis.github.io" rel="noreferrer">The real hub</a>
+	</p>
+</section>
+
+<section aria-labelledby="featured-h">
+	<h2 id="featured-h">Featured work</h2>
+	<ul class="cards">
+		<li n:foreach="$featured as $p" class="card">
+			<div class="card__head">
+				<h3>{$p['name']}</h3>
+				<span class="pill pill--{$p['category']}">{$categories[$p['category']]['name']}</span>
+			</div>
+			<p class="card__tag">{$p['tagline']}</p>
+			<p class="card__sum">{$p['summary']}</p>
+			<ul class="chips">
+				<li n:foreach="$p['stack'] as $tech" class="chip">{$tech}</li>
+			</ul>
+			<p class="card__links">
+				<a href="/projects/{$p['category']}">In {$categories[$p['category']]['name']}</a>
+				{if $p['url']}· <a href="{$p['url']}" rel="noreferrer">Live ↗</a>{/if}
+				· <a href="https://github.com/korczis/{$p['repo']}" rel="noreferrer">Repo ↗</a>
+			</p>
+		</li>
+	</ul>
+</section>
+
+<section aria-labelledby="cats-h" class="counts">
+	<h2 id="cats-h">By category</h2>
+	<ul class="counts__grid">
+		<li n:foreach="$categories as $key => $cat">
+			<a href="/projects/{$key}">
+				<span class="counts__n">{$counts[$key]}</span>
+				<span class="counts__name">{$cat['name']}</span>
+			</a>
+		</li>
+	</ul>
+</section>

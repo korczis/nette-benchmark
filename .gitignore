@@ -1,0 +1,13 @@
+# PHP
+app/vendor/
+app/temp/
+app/log/
+
+# Node
+node_modules/
+
+# Benchmark artefacts (snapshot is regenerated; results are kept as evidence)
+bench/static/
+
+# OS
+.DS_Store

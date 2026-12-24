@@ -1,0 +1,9 @@
+# syntax=docker/dockerfile:1
+# The modern-static baseline: the exact same three pages the Nette app renders,
+# snapshotted to HTML and served by plain nginx. Isolates the cost of dynamic
+# rendering versus serving a prebuilt file, with content and web server held equal.
+FROM nginx:alpine
+COPY docker/nginx-static.conf /etc/nginx/nginx.conf
+COPY bench/static/ /usr/share/nginx/html/
+RUN mkdir -p /run/nginx
+EXPOSE 80
