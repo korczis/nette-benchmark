@@ -80,8 +80,8 @@ jobs:
       - name: Results, paper and API without a results file
         run: |
           [ "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8098/api/results.json)" = 404 ]
-          for page in results paper; do
-            [[ "$(curl -fsS "http://127.0.0.1:8098/$page")" == *'not bundled in this deployment'* ]]
+          for page in results paper cs/results cs/paper; do
+            [[ "$(curl -fsS "http://127.0.0.1:8098/$page")" == *'nette-benchmark#results'* ]]
           done
       - name: A page that fails while rendering is a clean 500, and is logged
         run: |
