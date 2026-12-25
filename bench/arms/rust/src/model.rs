@@ -167,7 +167,7 @@ mod tests {
         assert_eq!(base36(0), "0");
         assert_eq!(base36(35), "z");
         assert_eq!(base36(36), "10");
-        assert_eq!(base36(1_766_620_800), "t7swg0");
+        assert_eq!(base36(1_766_620_800), "t7stc0");
     }
 
     #[test]

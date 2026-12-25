@@ -1,6 +1,6 @@
 // The chart on /results. The metric lives in the URL, so a view is a link.
 (() => {
-  const { data, text, colours, ink, line, num, onTheme, loadOnView, setParam, reduced } = window.viz;
+  const { data, text, colours, reads, ink, line, num, onTheme, loadOnView, setParam, reduced } = window.viz;
   const el = document.getElementById('results-chart');
   const buttons = [...document.querySelectorAll('[data-metric]')];
   // Capacity is measured per connection count, latency per offered load.
@@ -10,7 +10,7 @@
     p50: { name: text('p50'), rows: data.latency, x: 'load', y: 'p50' },
     p99: { name: text('p99'), rows: data.latency, x: 'load', y: 'p99' },
   };
-  const SYMBOLS = ['circle', 'rect', 'triangle', 'diamond'];
+  const SYMBOLS = ['circle', 'rect', 'triangle', 'diamond', 'roundRect', 'pin', 'emptyRoundRect', 'emptyPin'];
   let chart = null;
 
   // An unknown value in the address falls back to the default.
@@ -29,7 +29,7 @@
       animation: !reduced,
       aria: { enabled: true, label: { description: el.getAttribute('aria-label') } },
       grid: { left: 72, right: 16, top: 64, bottom: 48 },
-      legend: { top: 0, textStyle: { color: ink() } },
+      legend: { type: 'scroll', top: 0, textStyle: { color: ink() } },
       tooltip: {
         trigger: 'axis',
         confine: true,
@@ -49,7 +49,7 @@
         axisLabel: { color: ink(), formatter: num },
       },
       series: data.arms.map((arm, i) => ({
-        name: arm.name, type: 'line', symbol: SYMBOLS[i], symbolSize: 9, showAllSymbol: true, lineStyle: { width: 2 },
+        name: arm.name, type: 'line', symbol: SYMBOLS[i], symbolSize: 9, showAllSymbol: true, lineStyle: { width: 2, type: reads(arm.id) ? 'dashed' : 'solid' },
         data: steps.map((s) => row(arm.id, s)[m.y].value),
       })),
     };

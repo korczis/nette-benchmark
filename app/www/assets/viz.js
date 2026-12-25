@@ -6,10 +6,14 @@ window.viz = (() => {
   const text = (key, n) => data.texts[key].replace('{n}', n);
   const isDark = () => document.documentElement.classList.contains('dark');
 
-  /** One colour per arm, in the order of data.arms. */
-  const colours = () => (isDark()
-    ? ['#3987e5', '#199e70', '#c98500', '#d95926']
-    : ['#2a78d6', '#1baf7a', '#eda100', '#eb6834']);
+  /** One colour per arm, in the order of data.arms. An arm that reads the catalogue for every
+   * request has the colour of its twin and is told apart by a dashed line or a hollow mark. */
+  const reads = (id) => id.endsWith('-reload');
+  const HUES = {
+    static: ['#2a78d6', '#3987e5'], cached: ['#1baf7a', '#199e70'], floor: ['#eda100', '#c98500'],
+    nette: ['#eb6834', '#d95926'], rust: ['#6250d6', '#9085e9'], elixir: ['#e87ba4', '#d55181'],
+  };
+  const colours = () => data.arms.map(({ id }) => HUES[id.replace('-reload', '')][Number(isDark())]);
   const ink = () => (isDark() ? '#cbd5e1' : '#475569');
   const line = () => (isDark() ? '#334155' : '#e2e8f0');
 
@@ -79,5 +83,5 @@ window.viz = (() => {
   }
 
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  return { data, text, colours, ink, line, num, onTheme, loadOnView, setParam, reduced };
+  return { data, text, colours, reads, ink, line, num, onTheme, loadOnView, setParam, reduced };
 })();

@@ -176,5 +176,12 @@
   "Rust serves more than 5 times as many requests per second as Nette.": "Rust obslouží více než 5krát tolik požadavků za sekundu co Nette.",
   "Elixir serves more than 2 times as many requests per second as Nette.": "Elixir obslouží více než 2krát tolik požadavků za sekundu co Nette.",
   "Rust keeps more than half of its throughput when it reads the catalogue for every request.": "Rust si zachová více než polovinu propustnosti, i když katalog čte při každém požadavku.",
-  "Elixir still serves more than 2 times as many requests per second as Nette when it reads the catalogue for every request.": "Elixir obslouží více než 2krát tolik požadavků za sekundu co Nette, i když katalog čte při každém požadavku."
+  "Elixir still serves more than 2 times as many requests per second as Nette when it reads the catalogue for every request.": "Elixir obslouží více než 2krát tolik požadavků za sekundu co Nette, i když katalog čte při každém požadavku.",
+  "The same page from another runtime": "Tatáž stránka z jiného běhového prostředí",
+  "Requests per second compared with Nette. PHP starts every request with empty memory, so each runtime was also measured reading the catalogue every time.": "Počet požadavků za sekundu ve srovnání s Nette. PHP začíná každý požadavek s prázdnou pamětí, proto jsme každé prostředí měřili i tak, že katalog čte pokaždé znovu.",
+  "Runtime": "Prostředí",
+  "Catalogue in memory": "Katalog v paměti",
+  "Catalogue read every time": "Katalog se čte pokaždé",
+  "Throughput kept": "Zachovaná propustnost",
+  "Memory after the test": "Paměť po testu"
 }

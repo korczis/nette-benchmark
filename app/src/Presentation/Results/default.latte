@@ -30,6 +30,28 @@
 		</div>
 	</section>
 
+	{var $names = array_column($results['arms'], 'name', 'id')}
+	<section n:if="isset($h['runtimes'])" class="mt-8" aria-labelledby="runtimes-title">
+		<h2 id="runtimes-title" class="text-xl font-bold text-heading">{_'The same page from another runtime'}</h2>
+		<p class="mt-2 max-w-3xl text-base text-body">{_'Requests per second compared with Nette. PHP starts every request with empty memory, so each runtime was also measured reading the catalogue every time.'}</p>
+		<div class="mt-3 overflow-x-auto rounded-base border border-default" tabindex="0" role="region" aria-labelledby="runtimes-title">
+			<table class="w-full text-left text-base text-body">
+				<thead class="bg-neutral-secondary-medium text-xs uppercase tracking-wide text-body-subtle">
+					<tr><th scope="col" class="px-3 py-2">{_'Runtime'}</th><th scope="col" class="px-3 py-2">{_'Catalogue in memory'}</th><th scope="col" class="px-3 py-2">{_'Catalogue read every time'}</th><th scope="col" class="px-3 py-2">{_'Throughput kept'}</th><th scope="col" class="px-3 py-2">{_'Memory after the test'}</th></tr>
+				</thead>
+				<tbody class="divide-y divide-default">
+					<tr n:foreach="['rust', 'elixir'] as $runtime">
+						<th scope="row" class="whitespace-nowrap px-3 py-2 font-medium text-heading">{$names[$runtime]}</th>
+						<td class="whitespace-nowrap px-3 py-2">{include est, $h['runtimes'][$runtime], '×'}</td>
+						<td class="whitespace-nowrap px-3 py-2">{include est, $h['runtimes'][$runtime . 'Reading'], '×'}</td>
+						<td class="whitespace-nowrap px-3 py-2">{include est, $h['runtimes'][$runtime . 'Kept'], "\u{a0}%", 100.0}</td>
+						<td class="whitespace-nowrap px-3 py-2 tabular-nums">{$results['footprint']['memoryBytes'][$runtime] / 1e6|num}&nbsp;MB</td>
+					</tr>
+				</tbody>
+			</table>
+		</div>
+	</section>
+
 	<section class="mt-8" aria-labelledby="sim-title">
 		<div id="sim-frame" class="flex h-full flex-col">
 			<h2 id="sim-title" class="text-xl font-bold text-heading">{_'Try a load'}</h2>
@@ -73,7 +95,6 @@
 		<dialog id="chart-dialog" aria-labelledby="chart-title" class="m-0 h-dvh max-h-none w-screen max-w-none bg-neutral-primary-soft p-4 text-body"></dialog>
 	</section>
 
-	{var $names = array_column($results['arms'], 'name', 'id')}
 	<section class="mt-8" aria-labelledby="capacity-title">
 		<h2 id="capacity-title" class="text-xl font-bold text-heading">{_'Capacity'}</h2>
 		<p class="mt-2 max-w-3xl text-base text-body">{_'Every connection sends its next request as soon as the last one is answered. Medians, with 95 % intervals in brackets.'}</p>

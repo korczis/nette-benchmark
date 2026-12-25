@@ -26,18 +26,19 @@
     const shown = rows.filter((r) => r.kind === 'capacity' && r.connections === level.value);
     const machines = [...new Set(rows.map((r) => r.machine))];
     const step = 0.85 / machines.length; // the width of one machine within an arm
+    const narrow = (el.clientWidth - 88) / data.arms.length < 70;
     const axis = { nameLocation: 'middle', nameTextStyle: { color: ink() }, axisLabel: { color: ink() } };
     chart.setOption({
       color: machineColours(),
       animation: !reduced,
       aria: { enabled: true, label: { description: el.getAttribute('aria-label') } },
-      grid: { left: 72, right: 16, top: 64, bottom: 48 },
+      grid: { left: 72, right: 16, top: 64, bottom: narrow ? 96 : 48 },
       legend: { type: 'scroll', top: 0, textStyle: { color: ink() } },
       tooltip: {
         confine: true,
         formatter: ({ marker, seriesName, data: point }) => `${marker} ${seriesName}, ${text('round', point.round)}<br>${point.arm}: <b>${num(point.value[1])}</b>`,
       },
-      xAxis: { ...axis, type: 'value', min: -0.5, max: data.arms.length - 0.5, interval: 0.5, splitLine: { show: false }, axisTick: { show: false }, axisLine: { lineStyle: { color: line() } }, axisLabel: { color: ink(), width: (el.clientWidth - 88) / data.arms.length - 4, overflow: 'break', formatter: (v) => data.arms[v]?.name ?? '' } },
+      xAxis: { ...axis, type: 'value', min: -0.5, max: data.arms.length - 0.5, interval: 0.5, splitLine: { show: false }, axisTick: { show: false }, axisLine: { lineStyle: { color: line() } }, axisLabel: { color: ink(), ...(narrow ? { rotate: 45 } : { width: (el.clientWidth - 88) / data.arms.length - 4, overflow: 'break' }), formatter: (v) => data.arms[v]?.name ?? '' } },
       yAxis: { ...axis, type: 'log', name: text('rps'), nameGap: 56, axisLine: { show: false }, axisTick: { show: false }, splitLine: { lineStyle: { color: line() } }, axisLabel: { color: ink(), formatter: num } },
       series: machines.map((m, i) => ({
         name: text('machine', m),

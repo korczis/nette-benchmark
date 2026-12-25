@@ -18,7 +18,7 @@ const dictionary = JSON.parse(read('app/lang/cs.json'));
 const templates = files('app/src/Presentation', '.latte');
 
 // Names that are the same in every language.
-const NAMES = ['korczis', 'Nette benchmark', 'Nette', 'PHP', 'Latte · Tailwind · Flowbite', 'API', 'MCP ↗', 'llms.txt', 'JSON', 'CSV', 'commit', 'README', 'p50 ms', 'p99 ms'];
+const NAMES = ['korczis', 'Nette benchmark', 'Nette', 'PHP', 'Latte · Tailwind · Flowbite', 'API', 'MCP ↗', 'llms.txt', 'JSON', 'CSV', 'commit', 'README', 'p50 ms', 'p99 ms', 'MB'];
 
 /** What a reader sees of a template outside its tags: text and the spoken or shown attributes. */
 export function literals(template) {

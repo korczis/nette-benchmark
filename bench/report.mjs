@@ -161,6 +161,7 @@ function readme(results) {
     '',
     `Medians with 95 % bootstrap intervals over ${results.plan.runners} GitHub-hosted runners, ${results.plan.rounds} capacity and ${results.plan.latencyRounds} latency rounds each, measured at commit \`${results.commit.slice(0, 7)}\`.`,
     '',
+    ...(results.headline.runtimes ? [`Compared with Nette, Rust served **${num(results.headline.runtimes.rust.value)} times** and Elixir **${num(results.headline.runtimes.elixir.value)} times** as many requests per second; reading the catalogue for every request, as PHP does, ${num(results.headline.runtimes.rustReading.value)} and ${num(results.headline.runtimes.elixirReading.value)} times.`, ''] : []),
     '![Requests per second and CPU time per request for each arm, on logarithmic axes](docs/results.svg)',
   ].join('\n');
 }
