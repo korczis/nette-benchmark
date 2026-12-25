@@ -43,7 +43,7 @@ final class ResultsPresenter extends BasePresenter
             $this->template->about = [[
                 '@type' => 'Dataset',
                 'name' => $this->t('Benchmark results'),
-                'description' => $this->t('What rendering a page with Nette costs, against the same page sent as a file, by PHP alone, from the nginx cache, and rendered in Rust and Elixir. Throughput, CPU time and latency with intervals.'),
+                'description' => $this->t('One page from Nette, bare PHP, Rust, Elixir, the nginx cache and a file: requests per second, CPU time and latency, with intervals.'),
                 'creator' => ['@type' => 'Person', 'name' => 'Tomas Korcak', 'url' => 'https://korczis.github.io/'],
                 'dateModified' => substr($results['generatedAt'], 0, 10),
                 'version' => $results['commit'],

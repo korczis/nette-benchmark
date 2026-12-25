@@ -49,7 +49,7 @@
   "Nette req/s": "Nette, pož./s",
   "Static ÷ Nette": "Soubor ÷ Nette",
   "Cached ÷ static": "Cache ÷ soubor",
-  "What rendering a page with Nette costs, against the same page sent as a file, by PHP alone, from the nginx cache, and rendered in Rust and Elixir. Throughput, CPU time and latency with intervals.": "Kolik stojí vykreslit stránku v Nette proti téže stránce poslané jako soubor, samotným PHP, z cache nginx a vykreslené v Rustu a Elixiru. Propustnost, čas procesoru a latence s intervaly.",
+  "One page from Nette, bare PHP, Rust, Elixir, the nginx cache and a file: requests per second, CPU time and latency, with intervals.": "Jedna stránka z Nette, samotného PHP, Rustu, Elixiru, cache nginx a ze souboru: požadavky za sekundu, čas procesoru a latence s intervaly.",
   "Benchmark results": "Výsledky benchmarku",
   "Method and limits": "Metoda a její meze",
   "This deployment has no results; see the README.": "Toto nasazení neobsahuje výsledky; jsou v README.",
