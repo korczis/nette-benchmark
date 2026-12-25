@@ -94,3 +94,8 @@ tests/    unit, HTTP and browser tests
 
 The interface uses Tailwind 4, Flowbite 4 and Alpine.js. The results page adds an ECharts chart and
 a p5.js load simulator, loaded only when they come into view. Everything is self-hosted.
+
+## Licence
+
+The code is under the [MIT licence](LICENSE). The paper and the measurements are under
+[CC BY 4.0](LICENSE-DATA.md): use them for anything, and name the source.

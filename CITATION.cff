@@ -5,6 +5,7 @@ abstract: >-
   A controlled comparison of Nette, bare PHP, a response cache and static files,
   with the harness, the raw measurements and the derivation of every number.
 type: dataset
+license: CC-BY-4.0
 authors:
   - family-names: Korcak
     given-names: Tomas
