@@ -17,3 +17,22 @@
 	</table>
 </div>
 {/define}
+
+{define machines, array $results}
+<div class="mt-3 overflow-x-auto rounded-base border border-default" tabindex="0" role="region" aria-label="Results per machine">
+	<table class="w-full text-left text-base text-body">
+		<thead class="bg-neutral-secondary-medium text-xs uppercase tracking-wide text-body-subtle">
+			<tr><th scope="col" class="px-3 py-2">Machine</th><th scope="col" class="px-3 py-2">Static req/s</th><th scope="col" class="px-3 py-2">Nette req/s</th><th scope="col" class="px-3 py-2">Static ÷ Nette</th><th scope="col" class="px-3 py-2">Cached ÷ static</th></tr>
+		</thead>
+		<tbody class="divide-y divide-default">
+			<tr n:foreach="$results['runners'] as $m">
+				<th scope="row" class="min-w-48 px-3 py-2 font-medium text-heading">{$m['cpu']}</th>
+				<td class="px-3 py-2 tabular-nums">{$m['staticRps']|num}</td>
+				<td class="px-3 py-2 tabular-nums">{$m['netteRps']|num}</td>
+				<td class="px-3 py-2 tabular-nums">{$m['slowdown']|num}×</td>
+				<td class="px-3 py-2 tabular-nums">{$m['cachedShare'] * 100|num}&nbsp;%</td>
+			</tr>
+		</tbody>
+	</table>
+</div>
+{/define}

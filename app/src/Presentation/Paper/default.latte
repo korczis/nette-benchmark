@@ -55,6 +55,8 @@
 <h2 id="results" class="mt-10 text-2xl font-bold text-heading">4. Results</h2>
 {include hypotheses, $results}
 <p class="mt-3">A hypothesis is supported or refuted only if its whole interval lies on one side of the bound. The A/A control measured {include est, $h['aa'], '×'}, where 1 is ideal, so differences of that size mean nothing here.</p>
+<p class="mt-3">Within one machine most rounds agree within a few percent. Between machines they do not: the factor between static and Nette ranges from {min(array_column($results['runners'], 'slowdown'))|num} to {max(array_column($results['runners'], 'slowdown'))|num}. It is a property of the processor as much as of the software, so no single number answers the question.</p>
+{include machines, $results}
 <p class="mt-3">Of the CPU time of a rendered request, {include est, $h['frameworkShare'], "\u{a0}%", 100.0} is spent above the PHP floor: in Nette, in the templates and in reading the catalogue. This experiment does not separate those three. The <a class="text-fg-brand underline" href="/results">results page</a> has every number and an interactive chart.</p>
 
 <h2 id="correction" class="mt-10 text-2xl font-bold text-heading">5. Correction of the first version</h2>
@@ -62,7 +64,7 @@
 
 <h2 id="limits" class="mt-10 text-2xl font-bold text-heading">6. Threats to validity</h2>
 <ul class="mt-3 list-disc space-y-2 ps-6">
-	<li><strong class="font-semibold text-heading">Shared machines.</strong> The runners are virtual machines with unknown neighbours. Absolute numbers will differ elsewhere; ratios are more stable. With this few machines the true coverage of the intervals is unknown.</li>
+	<li><strong class="font-semibold text-heading">Shared machines.</strong> The runners are virtual machines with unknown neighbours. Absolute numbers will differ elsewhere, and section 4 shows that the ratios do too. With this few machines the true coverage of the intervals is unknown.</li>
 	<li><strong class="font-semibold text-heading">Loopback only.</strong> There is no network latency, TLS, compression or browser. For a visitor, a few milliseconds of rendering may be invisible.</li>
 	<li><strong class="font-semibold text-heading">Small workload.</strong> Three pages and 21 projects, no database and no write path. Nothing here ranks frameworks or predicts a larger application.</li>
 	<li><strong class="font-semibold text-heading">Best case for the cache.</strong> The cache is filled before the measurement and nothing expires. The cost of misses, invalidation and personalised pages is not measured.</li>
@@ -75,11 +77,7 @@
 <p class="mt-3">TechEmpower <a class="text-fg-brand underline" href="#ref-5">[5]</a> compares many frameworks on synthetic tasks such as JSON serialisation and database queries. We compare ways of serving one real page set and add a floor and a cache, to show where the cost comes from. The method follows work on open and closed load models <a class="text-fg-brand underline" href="#ref-1">[1]</a>, on repeated measurement and intervals <a class="text-fg-brand underline" href="#ref-2">[2]</a> <a class="text-fg-brand underline" href="#ref-3">[3]</a>, and on hidden bias in experimental setups <a class="text-fg-brand underline" href="#ref-4">[4]</a>.</p>
 
 <h2 id="reproduce" class="mt-10 text-2xl font-bold text-heading">8. Reproduction</h2>
-<p class="mt-3">The <a class="text-fg-brand underline" href="https://github.com/korczis/nette-benchmark" rel="noreferrer">repository</a> holds the application, the harness and the raw rounds. With Docker, Node 22 and four CPUs, <code class="rounded-sm bg-neutral-secondary-medium px-1">node bench/benchmark.mjs</code> measures one machine, and the Benchmark workflow measures all of them. <code class="rounded-sm bg-neutral-secondary-medium px-1">node bench/report.mjs</code> derives every measured number on this page from the raw files. The published run used commit {$results['commit']|substr:0,7} and nginx {$results['versions']['nginx']} on:</p>
-<ul class="mt-3 list-disc space-y-2 ps-6">
-	<li n:foreach="array_count_values(array_column($results['runners'], 'cpu')) as $cpu => $count">{$count} × {$cpu}</li>
-</ul>
-
+<p class="mt-3">The <a class="text-fg-brand underline" href="https://github.com/korczis/nette-benchmark" rel="noreferrer">repository</a> holds the application, the harness and the raw rounds. With Docker, Node 22 and four CPUs, <code class="rounded-sm bg-neutral-secondary-medium px-1">node bench/benchmark.mjs</code> measures one machine, and the Benchmark workflow measures all of them. <code class="rounded-sm bg-neutral-secondary-medium px-1">node bench/report.mjs</code> derives every measured number on this page from the raw files. The published run used commit {$results['commit']|substr:0,7} and nginx {$results['versions']['nginx']} on the machines listed in section 4.</p>
 <h2 id="references" class="mt-10 text-2xl font-bold text-heading">References</h2>
 <ol class="mt-3 list-decimal space-y-2 ps-6">
 	<li id="ref-1">B. Schroeder, A. Wierman, M. Harchol-Balter. Open Versus Closed: A Cautionary Tale. NSDI 2006, 239–252. <a class="text-fg-brand underline" href="https://www.usenix.org/conference/nsdi-06/open-versus-closed-cautionary-tale" rel="noreferrer">www.usenix.org/conference/nsdi-06/open-versus-closed-cautionary-tale</a></li>

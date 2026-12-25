@@ -1,0 +1,680 @@
+{
+  "schema": "nette-benchmark/results/v2",
+  "generatedAt": "2026-12-25T09:45:06.651Z",
+  "commit": "c64f03814220502aa0470e4d221c931b11517015",
+  "plan": {
+    "rounds": 5,
+    "seconds": 4,
+    "latencyRounds": 3,
+    "latencySeconds": 5,
+    "warmupSeconds": 10,
+    "levels": [
+      1,
+      16,
+      64
+    ],
+    "loads": [
+      0.25,
+      0.5,
+      0.75
+    ],
+    "paths": [
+      "/",
+      "/projects",
+      "/projects/ai"
+    ],
+    "limits": {
+      "stealPercent": 2,
+      "driverPercent": 80,
+      "serverPercent": 90
+    },
+    "runners": 5
+  },
+  "versions": {
+    "php": "8.3.38",
+    "nginx": "1.30.9",
+    "nette": "3.3.1",
+    "latte": "3.1.11"
+  },
+  "footprint": {
+    "imageBytes": 36532407,
+    "memoryBytes": 39723008,
+    "composerPackages": 13,
+    "phpLines": 639,
+    "templateLines": 503,
+    "homeHtmlBytes": 28073,
+    "cssBytes": 39281
+  },
+  "runners": [
+    {
+      "cpu": "AMD EPYC 7763 64-Core Processor",
+      "arch": "x86_64",
+      "vcpus": 4,
+      "threadsPerCore": 2,
+      "stealPercent": 0,
+      "staticRps": 43304.174619554105,
+      "netteRps": 963.4901851767746,
+      "slowdown": 45.04420146607574,
+      "cachedShare": 0.886178356366617
+    },
+    {
+      "cpu": "AMD EPYC 9V74 80-Core Processor",
+      "arch": "x86_64",
+      "vcpus": 4,
+      "threadsPerCore": 2,
+      "stealPercent": 0,
+      "staticRps": 61187.803640489656,
+      "netteRps": 1305.9947755218554,
+      "slowdown": 47.009113260440515,
+      "cachedShare": 0.9040348704116963
+    },
+    {
+      "cpu": "Intel(R) Xeon(R) 6975P-C",
+      "arch": "x86_64",
+      "vcpus": 4,
+      "threadsPerCore": 2,
+      "stealPercent": 0.0005084943989341958,
+      "staticRps": 140152.48699846157,
+      "netteRps": 1354.114388975223,
+      "slowdown": 103.44887463292274,
+      "cachedShare": 0.9331581845646116
+    },
+    {
+      "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+      "arch": "x86_64",
+      "vcpus": 4,
+      "threadsPerCore": 2,
+      "stealPercent": 0,
+      "staticRps": 97944.15412763579,
+      "netteRps": 1061.0290010435656,
+      "slowdown": 92.5058755266034,
+      "cachedShare": 0.9349430950437159
+    },
+    {
+      "cpu": "AMD EPYC 9V74 80-Core Processor",
+      "arch": "x86_64",
+      "vcpus": 4,
+      "threadsPerCore": 2,
+      "stealPercent": 0,
+      "staticRps": 60857.58863774444,
+      "netteRps": 1138.1061912976804,
+      "slowdown": 53.66381552956625,
+      "cachedShare": 0.8792443475636913
+    }
+  ],
+  "arms": [
+    {
+      "id": "static",
+      "name": "Static",
+      "what": "nginx sends a prebuilt file"
+    },
+    {
+      "id": "cached",
+      "name": "Nette, cached",
+      "what": "Nette behind nginx fastcgi_cache, always a hit"
+    },
+    {
+      "id": "floor",
+      "name": "PHP floor",
+      "what": "PHP-FPM sends the prebuilt file, no framework"
+    },
+    {
+      "id": "nette",
+      "name": "Nette",
+      "what": "Nette renders every request"
+    }
+  ],
+  "capacity": [
+    {
+      "arm": "static",
+      "concurrency": 1,
+      "rps": {
+        "value": 18475.886915999337,
+        "low": 12742.288092056664,
+        "high": 23403.226624826315
+      },
+      "cpuMs": {
+        "value": 0.031929135394581046,
+        "low": 0.02060826129716863,
+        "high": 0.05088138717668063
+      },
+      "p50": {
+        "value": 0.05,
+        "low": 0.041,
+        "high": 0.075
+      },
+      "p99": {
+        "value": 0.071,
+        "low": 0.06,
+        "high": 0.102
+      },
+      "lowerBound": false
+    },
+    {
+      "arm": "cached",
+      "concurrency": 1,
+      "rps": {
+        "value": 17730.8616889792,
+        "low": 12011.995496189158,
+        "high": 22667.16586644292
+      },
+      "cpuMs": {
+        "value": 0.03505872317626825,
+        "low": 0.021955053640794895,
+        "high": 0.05533438085327782
+      },
+      "p50": {
+        "value": 0.054,
+        "low": 0.042,
+        "high": 0.079
+      },
+      "p99": {
+        "value": 0.076,
+        "low": 0.06,
+        "high": 0.108
+      },
+      "lowerBound": false
+    },
+    {
+      "arm": "floor",
+      "concurrency": 1,
+      "rps": {
+        "value": 3113.628159725271,
+        "low": 2359.762428630906,
+        "high": 5462.333791735464
+      },
+      "cpuMs": {
+        "value": 0.4108199906000315,
+        "low": 0.21197799029925846,
+        "high": 0.5375882231618009
+      },
+      "p50": {
+        "value": 0.32,
+        "low": 0.172,
+        "high": 0.421
+      },
+      "p99": {
+        "value": 0.362,
+        "low": 0.316,
+        "high": 0.473
+      },
+      "lowerBound": false
+    },
+    {
+      "arm": "nette",
+      "concurrency": 1,
+      "rps": {
+        "value": 737.0796426505209,
+        "low": 645.1308356804557,
+        "high": 814.0852235785868
+      },
+      "cpuMs": {
+        "value": 1.4719162806088648,
+        "low": 1.303574282147315,
+        "high": 1.6846338734567905
+      },
+      "p50": {
+        "value": 1.335,
+        "low": 1.214,
+        "high": 1.543
+      },
+      "p99": {
+        "value": 1.604,
+        "low": 1.383,
+        "high": 1.694
+      },
+      "lowerBound": false
+    },
+    {
+      "arm": "static",
+      "concurrency": 16,
+      "rps": {
+        "value": 61023.249460959836,
+        "low": 42891.33729520532,
+        "high": 139216.57673407628
+      },
+      "cpuMs": {
+        "value": 0.03281937982637058,
+        "low": 0.014350260948173004,
+        "high": 0.04647971658952106
+      },
+      "p50": {
+        "value": 0.234,
+        "low": 0.115,
+        "high": 0.363
+      },
+      "p99": {
+        "value": 0.339,
+        "low": 0.163,
+        "high": 0.453
+      },
+      "lowerBound": false
+    },
+    {
+      "arm": "cached",
+      "concurrency": 16,
+      "rps": {
+        "value": 55050.4700652901,
+        "low": 38107.599545716694,
+        "high": 129277.07872398081
+      },
+      "cpuMs": {
+        "value": 0.03627411693737558,
+        "low": 0.015478061370805797,
+        "high": 0.052450707182030445
+      },
+      "p50": {
+        "value": 0.265,
+        "low": 0.121,
+        "high": 0.403
+      },
+      "p99": {
+        "value": 0.365,
+        "low": 0.161,
+        "high": 0.498
+      },
+      "lowerBound": false
+    },
+    {
+      "arm": "floor",
+      "concurrency": 16,
+      "rps": {
+        "value": 5461.159276128692,
+        "low": 4072.6885942726444,
+        "high": 9253.543280967566
+      },
+      "cpuMs": {
+        "value": 0.3658303348770923,
+        "low": 0.21529246949049785,
+        "high": 0.4923496730065422
+      },
+      "p50": {
+        "value": 2.879,
+        "low": 1.708,
+        "high": 3.878
+      },
+      "p99": {
+        "value": 4.968,
+        "low": 2.865,
+        "high": 6.36
+      },
+      "lowerBound": false
+    },
+    {
+      "arm": "nette",
+      "concurrency": 16,
+      "rps": {
+        "value": 1182.7916430712016,
+        "low": 961.2288541517568,
+        "high": 1351.9333096222208
+      },
+      "cpuMs": {
+        "value": 1.6908513199577548,
+        "low": 1.4842322055832864,
+        "high": 2.0908108108108068
+      },
+      "p50": {
+        "value": 13.076,
+        "low": 11.8,
+        "high": 16.522
+      },
+      "p99": {
+        "value": 21.742,
+        "low": 18.805,
+        "high": 24.341
+      },
+      "lowerBound": false
+    },
+    {
+      "arm": "static",
+      "concurrency": 64,
+      "rps": {
+        "value": 61187.803640489656,
+        "low": 43327.31776680586,
+        "high": 140081.60966373462
+      },
+      "cpuMs": {
+        "value": 0.03276501894909348,
+        "low": 0.01429410747766823,
+        "high": 0.04624873383403125
+      },
+      "p50": {
+        "value": 0.987,
+        "low": 0.453,
+        "high": 1.434
+      },
+      "p99": {
+        "value": 1.169,
+        "low": 0.513,
+        "high": 1.617
+      },
+      "lowerBound": false
+    },
+    {
+      "arm": "cached",
+      "concurrency": 64,
+      "rps": {
+        "value": 55189.04311108217,
+        "low": 38395.73124436214,
+        "high": 130483.79378852539
+      },
+      "cpuMs": {
+        "value": 0.03624662939967736,
+        "low": 0.015349956636486665,
+        "high": 0.05225247370268764
+      },
+      "p50": {
+        "value": 1.137,
+        "low": 0.486,
+        "high": 1.527
+      },
+      "p99": {
+        "value": 1.324,
+        "low": 0.559,
+        "high": 1.816
+      },
+      "lowerBound": false
+    },
+    {
+      "arm": "floor",
+      "concurrency": 64,
+      "rps": {
+        "value": 6041.130527673137,
+        "low": 4547.387918139525,
+        "high": 10016.792635829104
+      },
+      "cpuMs": {
+        "value": 0.3291758864661352,
+        "low": 0.19927275162555105,
+        "high": 0.4361536771571376
+      },
+      "p50": {
+        "value": 10.53,
+        "low": 6.357,
+        "high": 13.955
+      },
+      "p99": {
+        "value": 12.694,
+        "low": 7.426,
+        "high": 16.854
+      },
+      "lowerBound": false
+    },
+    {
+      "arm": "nette",
+      "concurrency": 64,
+      "rps": {
+        "value": 1138.1061912976804,
+        "low": 968.9306381802056,
+        "high": 1352.732061946591
+      },
+      "cpuMs": {
+        "value": 1.776282894736843,
+        "low": 1.4923886841135277,
+        "high": 2.0941286670097816
+      },
+      "p50": {
+        "value": 55.795,
+        "low": 46.995,
+        "high": 65.826
+      },
+      "p99": {
+        "value": 64.154,
+        "low": 53.913,
+        "high": 73.461
+      },
+      "lowerBound": false
+    }
+  ],
+  "latency": [
+    {
+      "arm": "static",
+      "load": 0.25,
+      "rate": 296,
+      "p50": {
+        "value": 0.091267,
+        "low": 0.06173699999999999,
+        "high": 0.24586999999999998
+      },
+      "p99": {
+        "value": 0.20557,
+        "low": 0.143168,
+        "high": 0.5233829999999999
+      }
+    },
+    {
+      "arm": "cached",
+      "load": 0.25,
+      "rate": 296,
+      "p50": {
+        "value": 0.093,
+        "low": 0.06378199999999999,
+        "high": 0.252568
+      },
+      "p99": {
+        "value": 0.21865,
+        "low": 0.156918,
+        "high": 0.5465859999999999
+      }
+    },
+    {
+      "arm": "floor",
+      "load": 0.25,
+      "rate": 296,
+      "p50": {
+        "value": 0.407495,
+        "low": 0.2817,
+        "high": 0.474811
+      },
+      "p99": {
+        "value": 0.565206,
+        "low": 0.447235,
+        "high": 0.676028
+      }
+    },
+    {
+      "arm": "nette",
+      "load": 0.25,
+      "rate": 296,
+      "p50": {
+        "value": 1.589743,
+        "low": 1.293278,
+        "high": 1.740202
+      },
+      "p99": {
+        "value": 1.888595,
+        "low": 1.5062630000000001,
+        "high": 2.20396
+      }
+    },
+    {
+      "arm": "static",
+      "load": 0.5,
+      "rate": 591,
+      "p50": {
+        "value": 0.07954,
+        "low": 0.057466,
+        "high": 0.106579
+      },
+      "p99": {
+        "value": 0.170637,
+        "low": 0.118867,
+        "high": 0.37747200000000003
+      }
+    },
+    {
+      "arm": "cached",
+      "load": 0.5,
+      "rate": 591,
+      "p50": {
+        "value": 0.085002,
+        "low": 0.061566,
+        "high": 0.11252200000000001
+      },
+      "p99": {
+        "value": 0.178038,
+        "low": 0.122707,
+        "high": 0.396149
+      }
+    },
+    {
+      "arm": "floor",
+      "load": 0.5,
+      "rate": 591,
+      "p50": {
+        "value": 0.388403,
+        "low": 0.234803,
+        "high": 0.454276
+      },
+      "p99": {
+        "value": 0.5675399999999999,
+        "low": 0.414556,
+        "high": 0.698273
+      }
+    },
+    {
+      "arm": "nette",
+      "load": 0.5,
+      "rate": 591,
+      "p50": {
+        "value": 1.5693739999999998,
+        "low": 1.312723,
+        "high": 1.6632159999999998
+      },
+      "p99": {
+        "value": 2.8607329999999997,
+        "low": 2.467119,
+        "high": 3.0263489999999997
+      }
+    },
+    {
+      "arm": "static",
+      "load": 0.75,
+      "rate": 887,
+      "p50": {
+        "value": 0.07595199999999999,
+        "low": 0.056738,
+        "high": 0.103505
+      },
+      "p99": {
+        "value": 0.15894999999999998,
+        "low": 0.118157,
+        "high": 0.291418
+      }
+    },
+    {
+      "arm": "cached",
+      "load": 0.75,
+      "rate": 887,
+      "p50": {
+        "value": 0.080128,
+        "low": 0.059037,
+        "high": 0.10910500000000001
+      },
+      "p99": {
+        "value": 0.168834,
+        "low": 0.14630700000000002,
+        "high": 0.292888
+      }
+    },
+    {
+      "arm": "floor",
+      "load": 0.75,
+      "rate": 887,
+      "p50": {
+        "value": 0.38591899999999996,
+        "low": 0.237389,
+        "high": 0.466836
+      },
+      "p99": {
+        "value": 0.728217,
+        "low": 0.402389,
+        "high": 0.8704780000000001
+      }
+    },
+    {
+      "arm": "nette",
+      "load": 0.75,
+      "rate": 887,
+      "p50": {
+        "value": 2.016491,
+        "low": 1.587619,
+        "high": 2.1301319999999997
+      },
+      "p99": {
+        "value": 4.432644000000001,
+        "low": 4.0360059999999995,
+        "high": 4.874198
+      }
+    }
+  ],
+  "headline": {
+    "concurrency": 64,
+    "slowdown": {
+      "value": 53.66381552956625,
+      "low": 45.35240876292402,
+      "high": 103.29096661276522
+    },
+    "cachedShare": {
+      "value": 0.9040348704116963,
+      "low": 0.8827127500956076,
+      "high": 0.9349430950437159
+    },
+    "frameworkShare": {
+      "value": 0.8015506670626595,
+      "low": 0.787140846991439,
+      "high": 0.8659593741888496
+    },
+    "aa": {
+      "value": 1.0032224908712861,
+      "low": 0.9988098119919049,
+      "high": 1.0192877427209148
+    }
+  },
+  "hypotheses": [
+    {
+      "id": "H1",
+      "claim": "Static serves more than 10 times as many requests per second as Nette.",
+      "unit": "×",
+      "estimate": {
+        "value": 53.66381552956625,
+        "low": 45.35240876292402,
+        "high": 103.29096661276522
+      },
+      "verdict": "supported"
+    },
+    {
+      "id": "H2",
+      "claim": "Behind nginx fastcgi_cache, Nette reaches more than 90 % of static throughput.",
+      "unit": "×",
+      "estimate": {
+        "value": 0.9040348704116963,
+        "low": 0.8827127500956076,
+        "high": 0.9349430950437159
+      },
+      "verdict": "undecided"
+    },
+    {
+      "id": "H3",
+      "claim": "More than half of the CPU time of a Nette request is spent above the PHP floor.",
+      "unit": "share",
+      "estimate": {
+        "value": 0.8015506670626595,
+        "low": 0.787140846991439,
+        "high": 0.8659593741888496
+      },
+      "verdict": "supported"
+    },
+    {
+      "id": "H4",
+      "claim": "At half of its own capacity, Nette answers 99 % of requests within 50 ms.",
+      "unit": "ms",
+      "estimate": {
+        "value": 2.8607329999999997,
+        "low": 2.467119,
+        "high": 3.0263489999999997
+      },
+      "verdict": "supported"
+    }
+  ]
+}

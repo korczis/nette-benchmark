@@ -104,6 +104,12 @@
 		{include hypotheses, $results}
 	</section>
 
+	<section class="mt-8" aria-labelledby="machines-title">
+		<h2 id="machines-title" class="text-xl font-bold text-heading">Machine by machine</h2>
+		<p class="mt-2 max-w-3xl text-base text-body">Medians at {$h['concurrency']} connections. The wide intervals above come from the differences between these processors.</p>
+		{include machines, $results}
+	</section>
+
 	<section class="mt-8" aria-labelledby="footprint-title">
 		<h2 id="footprint-title" class="text-xl font-bold text-heading">Size of the Nette side</h2>
 		{var $f = $results['footprint']}

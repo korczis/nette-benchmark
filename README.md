@@ -12,7 +12,19 @@ about PHP with a measurement that could have proved its author wrong.
 ## Results
 
 <!-- results:begin -->
-Not measured yet.
+Static served **53.7 times** as many requests per second as Nette rendering every request (45 to 103 times, depending on the machine).
+Behind nginx's response cache, Nette reached **90.4 %** of static throughput.
+
+| Arm | Requests/s at 64 connections | CPU ms per request | p99 ms at half of Nette's capacity |
+| --- | ---: | ---: | ---: |
+| **Static**: nginx sends a prebuilt file | 61,200 (43,300–140,000) | 0.0328 (0.0143–0.0462) | 0.171 (0.119–0.377) |
+| **Nette, cached**: Nette behind nginx fastcgi_cache, always a hit | 55,200 (38,400–130,000) | 0.0362 (0.0153–0.0523) | 0.178 (0.123–0.396) |
+| **PHP floor**: PHP-FPM sends the prebuilt file, no framework | 6,040 (4,550–10,000) | 0.329 (0.199–0.436) | 0.568 (0.415–0.698) |
+| **Nette**: Nette renders every request | 1,140 (969–1,350) | 1.78 (1.49–2.09) | 2.86 (2.47–3.03) |
+
+Medians with 95 % bootstrap intervals over 5 GitHub-hosted runners, 5 rounds each, measured at commit `c64f038`.
+
+![Requests per second and CPU time per request for the four arms, on logarithmic axes](docs/results.svg)
 <!-- results:end -->
 
 Until December 2026 this page claimed that static files were 3 to 5 times faster. That number

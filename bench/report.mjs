@@ -58,20 +58,18 @@ export function summarise(raws) {
     };
   }));
 
-  /** a's measure over b's, paired within each round, so what a whole round shares cancels. */
-  const ratio = (a, b, concurrency, measure) => estimate(raws.map((raw) => raw.rounds.filter(at(a, concurrency)).map((x) => {
-    const y = raw.rounds.find((r) => at(b, concurrency)(r) && r.round === x.round);
+  /** a's measure over b's per round of one runner, so what a whole round shares cancels. */
+  const paired = (raw, a, b, measure) => raw.rounds.filter(at(a, top)).map((x) => {
+    const y = raw.rounds.find((r) => at(b, top)(r) && r.round === x.round);
     return measure(x) / measure(y);
-  })));
+  });
+  const ratio = (a, b, measure) => estimate(raws.map((raw) => paired(raw, a, b, measure)));
   const rps = (r) => r.rps;
   const cpu = (r) => r.cpuMsPerRequest;
-  const aa = ratio('static-aa', 'static', top, rps);
-  const slowdown = ratio('static', 'nette', top, rps);
-  const cachedShare = ratio('cached', 'static', top, rps);
-  const frameworkShare = estimate(raws.map((raw) => raw.rounds.filter(at('nette', top)).map((x) => {
-    const floor = raw.rounds.find((r) => at('floor', top)(r) && r.round === x.round);
-    return 1 - cpu(floor) / cpu(x);
-  })));
+  const aa = ratio('static-aa', 'static', rps);
+  const slowdown = ratio('static', 'nette', rps);
+  const cachedShare = ratio('cached', 'static', rps);
+  const frameworkShare = estimate(raws.map((raw) => paired(raw, 'floor', 'nette', cpu).map((share) => 1 - share)));
   const p99Half = latency.find((l) => l.arm === 'nette' && l.load === 0.5).p99;
 
   // A hypothesis holds or fails only when the whole interval is on one side of its bound.
@@ -86,7 +84,17 @@ export function summarise(raws) {
     plan: { ...first.plan, runners: raws.length },
     versions: first.versions,
     footprint: first.footprint,
-    runners: raws.map((r) => ({ cpu: r.host.cpu, arch: r.host.arch, vcpus: r.host.vcpus, threadsPerCore: r.host.threadsPerCore, stealPercent: r.host.stealPercent })),
+    runners: raws.map((raw) => {
+      const { cpu: model, arch, vcpus, threadsPerCore, stealPercent } = raw.host;
+      const rate = (arm) => median(raw.rounds.filter(at(arm, top)).map(rps));
+      return {
+        cpu: model, arch, vcpus, threadsPerCore, stealPercent,
+        staticRps: rate('static'),
+        netteRps: rate('nette'),
+        slowdown: median(paired(raw, 'static', 'nette', rps)),
+        cachedShare: median(paired(raw, 'cached', 'static', rps)),
+      };
+    }),
     arms: ARMS,
     capacity,
     latency,
@@ -106,13 +114,14 @@ export const interval = (e) => `${num(e.value)} (${num(e.low)}–${num(e.high)})
 
 function readme(results) {
   const { concurrency, slowdown, cachedShare } = results.headline;
+  const factors = results.runners.map((r) => r.slowdown);
   const cell = (list, arm, key) => list.find((c) => c.arm === arm && (c.concurrency ?? c.load) === key);
   const rows = results.arms.map(({ id, name, what }) => {
     const c = cell(results.capacity, id, concurrency);
     return `| **${name}**: ${what} | ${c.lowerBound ? '≥ ' : ''}${interval(c.rps)} | ${interval(c.cpuMs)} | ${interval(cell(results.latency, id, 0.5).p99)} |`;
   });
   return [
-    `Static served **${num(slowdown.value)} times** as many requests per second as Nette rendering every request.`,
+    `Static served **${num(slowdown.value)} times** as many requests per second as Nette rendering every request (${num(Math.min(...factors))} to ${num(Math.max(...factors))} times, depending on the machine).`,
     `Behind nginx's response cache, Nette reached **${num(cachedShare.value * 100)} %** of static throughput.`,
     '',
     `| Arm | Requests/s at ${concurrency} connections | CPU ms per request | p99 ms at half of Nette's capacity |`,

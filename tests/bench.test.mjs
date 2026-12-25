@@ -37,6 +37,7 @@ test('the summary pairs the arms, so a slow runner does not move a ratio', () =>
   const s = summarise([raw(), raw({ slow: 2 }), raw({ slow: 3 })]);
   assert.deepEqual(Object.values(s.headline.slowdown).map((v) => Number(v.toFixed(9))), [50, 50, 50]);
   assert.equal(s.headline.cachedShare.value, 0.98);
+  assert.deepEqual(s.runners.map((r) => [r.staticRps, Math.round(r.slowdown)]), [[1000, 50], [500, 50], [1000 / 3, 50]]);
   assert.equal(s.headline.aa.value, 1);
   assert.ok(Math.abs(s.headline.frameworkShare.value - 0.9) < 1e-9);
   assert.deepEqual(s.hypotheses.map((h) => h.verdict), ['supported', 'supported', 'supported', 'supported']);

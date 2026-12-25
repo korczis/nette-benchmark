@@ -1,0 +1,63 @@
+<svg width="900" height="300" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" baseProfile="full" viewBox="0 0 900 300">
+<rect width="900" height="300" x="0" y="0" fill="#ffffff"></rect>
+<path d="M130.5 44L130.5 264" fill="none" pointer-events="visible" stroke="#e2e8f0" class="c-cls-0"></path>
+<path d="M212.5 44L212.5 264" fill="none" pointer-events="visible" stroke="#e2e8f0" class="c-cls-0"></path>
+<path d="M295.5 44L295.5 264" fill="none" pointer-events="visible" stroke="#e2e8f0" class="c-cls-0"></path>
+<path d="M377.5 44L377.5 264" fill="none" pointer-events="visible" stroke="#e2e8f0" class="c-cls-0"></path>
+<path d="M460.5 44L460.5 264" fill="none" pointer-events="visible" stroke="#e2e8f0" class="c-cls-0"></path>
+<path d="M560.5 44L560.5 264" fill="none" pointer-events="visible" stroke="#e2e8f0" class="c-cls-0"></path>
+<path d="M646.5 44L646.5 264" fill="none" pointer-events="visible" stroke="#e2e8f0" class="c-cls-0"></path>
+<path d="M733.5 44L733.5 264" fill="none" pointer-events="visible" stroke="#e2e8f0" class="c-cls-0"></path>
+<path d="M820.5 44L820.5 264" fill="none" pointer-events="visible" stroke="#e2e8f0" class="c-cls-0"></path>
+<path d="M130.5 264L130.5 44" fill="none" pointer-events="visible" stroke="#54555a" stroke-linecap="round" class="c-cls-0"></path>
+<path d="M560.5 264L560.5 44" fill="none" pointer-events="visible" stroke="#54555a" stroke-linecap="round" class="c-cls-0"></path>
+<text dominant-baseline="central" text-anchor="end" style="font-size:14px;font-family:sans-serif;" transform="translate(122 236.5)" fill="#475569">Nette</text>
+<text dominant-baseline="central" text-anchor="end" style="font-size:14px;font-family:sans-serif;" xml:space="preserve" transform="translate(122 181.5)" fill="#475569">PHP floor</text>
+<text dominant-baseline="central" text-anchor="end" style="font-size:14px;font-family:sans-serif;" xml:space="preserve" transform="translate(122 126.5)" fill="#475569">Nette, cached</text>
+<text dominant-baseline="central" text-anchor="end" style="font-size:14px;font-family:sans-serif;" transform="translate(122 71.5)" fill="#475569">Static</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:12px;font-family:sans-serif;" y="6" transform="translate(130 272)" fill="#475569">100</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:12px;font-family:sans-serif;" y="6" transform="translate(212.5 272)" fill="#475569">1,000</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:12px;font-family:sans-serif;" y="6" transform="translate(295 272)" fill="#475569">10,000</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:12px;font-family:sans-serif;" y="6" transform="translate(377.5 272)" fill="#475569">100,000</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:12px;font-family:sans-serif;" y="6" transform="translate(460 272)" fill="#475569">1,000,000</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:12px;font-family:sans-serif;" y="6" transform="translate(560 272)" fill="#475569">0.01</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:12px;font-family:sans-serif;" y="6" transform="translate(646.6667 272)" fill="#475569">0.1</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:12px;font-family:sans-serif;" y="6" transform="translate(733.3333 272)" fill="#475569">1</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:12px;font-family:sans-serif;" y="6" transform="translate(820 272)" fill="#475569">10</text>
+<path d="M1 0A1 1 0 1 1 1 -0.1A1 1 0 0 1 1 0" transform="matrix(7,0,0,7,217.1351,236.5)" fill="#2a78d6" fill-opacity="0.8" ecmeta_series_index="0" ecmeta_data_index="0" ecmeta_ssr_type="chart" class="c-cls-1"></path>
+<path d="M1 0A1 1 0 1 1 1 -0.1A1 1 0 0 1 1 0" transform="matrix(7,0,0,7,276.9423,181.5)" fill="#2a78d6" fill-opacity="0.8" ecmeta_series_index="0" ecmeta_data_index="1" ecmeta_ssr_type="chart" class="c-cls-1"></path>
+<path d="M1 0A1 1 0 1 1 1 -0.1A1 1 0 0 1 1 0" transform="matrix(7,0,0,7,356.2029,126.5)" fill="#2a78d6" fill-opacity="0.8" ecmeta_series_index="0" ecmeta_data_index="2" ecmeta_ssr_type="chart" class="c-cls-1"></path>
+<path d="M1 0A1 1 0 1 1 1 -0.1A1 1 0 0 1 1 0" transform="matrix(7,0,0,7,359.8999,71.5)" fill="#2a78d6" fill-opacity="0.8" ecmeta_series_index="0" ecmeta_data_index="3" ecmeta_ssr_type="chart" class="c-cls-1"></path>
+<path d="M1 0A1 1 0 1 1 1 -0.1A1 1 0 0 1 1 0" transform="matrix(7,0,0,7,754.9577,236.5)" fill="#eb6834" fill-opacity="0.8" ecmeta_series_index="1" ecmeta_data_index="0" ecmeta_ssr_type="chart" class="c-cls-2"></path>
+<path d="M1 0A1 1 0 1 1 1 -0.1A1 1 0 0 1 1 0" transform="matrix(7,0,0,7,691.5104,181.5)" fill="#eb6834" fill-opacity="0.8" ecmeta_series_index="1" ecmeta_data_index="1" ecmeta_ssr_type="chart" class="c-cls-2"></path>
+<path d="M1 0A1 1 0 1 1 1 -0.1A1 1 0 0 1 1 0" transform="matrix(7,0,0,7,608.4699,126.5)" fill="#eb6834" fill-opacity="0.8" ecmeta_series_index="1" ecmeta_data_index="2" ecmeta_ssr_type="chart" class="c-cls-2"></path>
+<path d="M1 0A1 1 0 1 1 1 -0.1A1 1 0 0 1 1 0" transform="matrix(7,0,0,7,604.6689,71.5)" fill="#eb6834" fill-opacity="0.8" ecmeta_series_index="1" ecmeta_data_index="3" ecmeta_ssr_type="chart" class="c-cls-2"></path>
+<text dominant-baseline="central" text-anchor="start" style="font-size:14px;font-family:sans-serif;" transform="translate(229.1351 236.5)" fill="#475569" fill-opacity="0.8">1,140</text>
+<text dominant-baseline="central" text-anchor="start" style="font-size:14px;font-family:sans-serif;" transform="translate(288.9423 181.5)" fill="#475569" fill-opacity="0.8">6,040</text>
+<text dominant-baseline="central" text-anchor="start" style="font-size:14px;font-family:sans-serif;" transform="translate(368.2029 126.5)" fill="#475569" fill-opacity="0.8">55,200</text>
+<text dominant-baseline="central" text-anchor="start" style="font-size:14px;font-family:sans-serif;" transform="translate(371.8999 71.5)" fill="#475569" fill-opacity="0.8">61,200</text>
+<text dominant-baseline="central" text-anchor="start" style="font-size:14px;font-family:sans-serif;" transform="translate(766.9577 236.5)" fill="#475569" fill-opacity="0.8">1.78</text>
+<text dominant-baseline="central" text-anchor="start" style="font-size:14px;font-family:sans-serif;" transform="translate(703.5104 181.5)" fill="#475569" fill-opacity="0.8">0.329</text>
+<text dominant-baseline="central" text-anchor="start" style="font-size:14px;font-family:sans-serif;" transform="translate(620.4699 126.5)" fill="#475569" fill-opacity="0.8">0.0362</text>
+<text dominant-baseline="central" text-anchor="start" style="font-size:14px;font-family:sans-serif;" transform="translate(616.6689 71.5)" fill="#475569" fill-opacity="0.8">0.0328</text>
+<path d="M-5 -5l262.2 0l0 25l-262.2 0Z" transform="translate(135 13)" fill="rgb(0,0,0)" fill-opacity="0" stroke="#3c3c41" stroke-width="0" class="c-cls-0"></path>
+<path d="M-5 -5l146.2 0l0 25l-146.2 0Z" transform="translate(565 13)" fill="rgb(0,0,0)" fill-opacity="0" stroke="#3c3c41" stroke-width="0" class="c-cls-0"></path>
+<text dominant-baseline="central" text-anchor="start" style="font-size:15px;font-family:sans-serif;font-weight:bold;" xml:space="preserve" y="7.5" transform="translate(135 13)" fill="#0f172a">Requests per second, 64 connections</text>
+<text dominant-baseline="central" text-anchor="start" style="font-size:15px;font-family:sans-serif;font-weight:bold;" xml:space="preserve" y="7.5" transform="translate(565 13)" fill="#0f172a">CPU ms per request</text>
+<style ><![CDATA[
+.c-cls-0:hover {
+pointer-events:none;
+}
+.c-cls-1:hover {
+cursor:pointer;
+fill:rgba(46,132,235,1);
+}
+.c-cls-2:hover {
+cursor:pointer;
+fill:rgba(255,114,57,1);
+}
+
+]]>
+
+</style>
+</svg>
