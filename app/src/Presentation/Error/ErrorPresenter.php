@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Presentation\Error;
 
+use App\Core\Assets;
 use Nette\Application\Request;
 use Nette\Application\Response;
 use Nette\Application\Responses\CallbackResponse;
@@ -30,6 +31,8 @@ final class ErrorPresenter implements \Nette\Application\IPresenter
             while (ob_get_level() > 0 && ob_end_clean());
             $httpResponse->setCode($code);
             $httpResponse->setContentType('text/html', 'UTF-8');
+            $css = Assets::url('app.css');
+            $theme = Assets::url('theme.js');
             $title = $code === 404 ? 'Page not found' : 'Something went wrong';
             $lead = $code === 404
                 ? "This page is not in the benchmark replica. Only a representative subset of the hub is reimplemented here."
@@ -44,8 +47,8 @@ final class ErrorPresenter implements \Nette\Application\IPresenter
 <meta name="robots" content="noindex">
 <meta name="color-scheme" content="light dark">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
-<link rel="stylesheet" href="/assets/app.css">
-<script src="/assets/theme.js"></script>
+<link rel="stylesheet" href="$css">
+<script src="$theme"></script>
 </head>
 <body class="min-h-screen bg-neutral-primary-soft text-body antialiased">
 <main class="mx-auto flex min-h-screen max-w-xl flex-col items-center justify-center px-4 text-center">

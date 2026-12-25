@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Presentation;
 
+use App\Core\Assets;
 use Nette\Application\UI\Presenter;
 
 abstract class BasePresenter extends Presenter
@@ -29,6 +30,7 @@ abstract class BasePresenter extends Presenter
     {
         parent::beforeRender();
         $this->template->addFilter('num', self::num(...));
+        $this->template->addFunction('asset', Assets::url(...));
 
         $siteUrl = $this->siteUrl();
         $path = $this->getHttpRequest()->getUrl()->getPath();

@@ -74,7 +74,7 @@ for (const f of ['api/catalogue.json', 'api/results.json', 'api/openapi.json']) 
 }
 
 // Assets (binary-safe).
-for (const a of ['app.css', 'flowbite.min.js', 'alpine.min.js', 'echarts.min.js', 'results-chart.js', 'theme.js', 'og.png']) {
+for (const a of ['app.css', 'flowbite.min.js', 'alpine.min.js', 'echarts.min.js', 'p5.min.js', 'viz.js', 'results-chart.js', 'results-simulator.js', 'theme.js', 'og.png']) {
   const res = await get('/assets/' + a, { binary: true });
   if (res.status !== 200) throw new Error(`assets/${a}: HTTP ${res.status}`);
   await write('assets/' + a, res.body);

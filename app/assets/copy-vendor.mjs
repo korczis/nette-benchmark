@@ -14,6 +14,8 @@ const files = [
   ['@alpinejs/csp/dist/cdn.min.js', 'alpine.min.js'],
   // ECharts for the results chart; loaded on view, never from a CDN.
   ['echarts/dist/echarts.min.js', 'echarts.min.js'],
+  // p5.js for the load simulator on the results page; loaded on view.
+  ['p5/lib/p5.min.js', 'p5.min.js'],
 ];
 for (const [from, to] of files) {
   await copyFile(join(here, 'node_modules', from), join(out, to));

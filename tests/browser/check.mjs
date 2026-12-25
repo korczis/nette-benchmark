@@ -30,6 +30,7 @@ for (const vp of widths) {
   const page = await ctx.newPage();
   const consoleErrors = [];
   page.on('console', (m) => m.type() === 'error' && consoleErrors.push(m.text()));
+  page.on('response', (r) => r.status() >= 400 && consoleErrors.push(`${r.status()} ${r.url()}`));
   page.on('pageerror', (e) => consoleErrors.push(String(e)));
   for (const p of pages) {
     const res = await page.goto(base + p.path, { waitUntil: 'networkidle' });
@@ -69,7 +70,7 @@ for (const vp of widths) {
   const requests = [];
   page.on('request', (r) => requests.push(r.url()));
   await page.goto(base + '/', { waitUntil: 'networkidle' });
-  await step('ECharts is not loaded on other pages', () => !requests.some((u) => u.includes('echarts')));
+  await step('ECharts and p5 are not loaded on other pages', () => !requests.some((u) => /echarts|p5/.test(u)));
   await page.goto(base + '/results?metric=bogus', { waitUntil: 'networkidle' });
   await page.locator('#results-chart').scrollIntoViewIfNeeded();
   await step('an unknown metric falls back to throughput', () => shows('Requests per second'));
@@ -98,6 +99,44 @@ for (const vp of widths) {
   await page.locator('#chart-max').click();
   await page.locator('#chart-max').click();
   await step('the Close button restores it', () => page.evaluate(() => !document.getElementById('chart-dialog').open));
+  // The simulator: what it says, and that the canvas really draws and moves.
+  const nette = page.locator('[data-sim-arm]').last();
+  const picture = () => page.locator('#simulator canvas').evaluate((c) => c.toDataURL());
+  const settled = () => page.locator('#simulator canvas').waitFor({ timeout: 10000 });
+  await page.goto(base + '/results?load=500', { waitUntil: 'networkidle' });
+  await page.locator('#simulator').scrollIntoViewIfNeeded();
+  await settled();
+  await step('simulator: Nette keeps up with 500 requests/s', async () => /keeps up/.test(await nette.textContent()));
+  await step('simulator: it moves', async () => {
+    const before = await picture();
+    await page.waitForTimeout(300);
+    return await picture() !== before;
+  });
+  await page.locator('#sim-pause').click();
+  await step('simulator: Pause stops it', async () => {
+    await page.waitForTimeout(100);
+    const before = await picture();
+    await page.waitForTimeout(300);
+    return await picture() === before && await page.locator('#sim-pause').textContent() === 'Play';
+  });
+  await page.locator('#sim-rate').press('End');
+  await step('simulator: Nette falls behind at the highest load', async () => /falls behind by/.test(await nette.textContent())
+    && /[?&]load=\d+/.test(page.url()));
+  await page.reload({ waitUntil: 'networkidle' });
+  await step('simulator: the load survives a reload', async () => /falls behind by/.test(await nette.textContent()));
+  await page.locator('#simulator').scrollIntoViewIfNeeded();
+  await settled();
+  await page.locator('[data-maximize=sim-frame]').click();
+  await step('simulator: maximizes', () => page.waitForFunction(() => {
+    const box = document.getElementById('simulator');
+    return document.querySelector('dialog[open]') && box.querySelector('canvas').clientHeight === box.clientHeight;
+  }).then(() => true));
+  await page.screenshot({ path: `${outDir}/simulator-max-${vp.tag}.png` });
+  await page.keyboard.press('Escape');
+  await step('simulator: Escape restores it', () => page.evaluate(() => !document.querySelector('dialog[open]')));
+  await page.goto(base + '/results?load=nonsense', { waitUntil: 'networkidle' });
+  await step('simulator: an invalid load falls back', async () => /2,000 requests/.test(await page.locator('#sim-rate-value').textContent()));
+
   for (const p of pages) {
     await page.goto(base + p.path, { waitUntil: 'networkidle' });
     await step(`${p.path} does not scroll sideways`, () => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));

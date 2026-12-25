@@ -42,9 +42,9 @@
 	<meta name="twitter:image" content="{$siteUrl}/assets/og.png">
 
 	<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚗️</text></svg>">
-	<link rel="stylesheet" href="/assets/app.css">
+	<link rel="stylesheet" href="{asset('app.css')}">
 
-	<script src="/assets/theme.js"></script>
+	<script src="{asset('theme.js')}"></script>
 
 	{* JSON-LD: the site plus this page's breadcrumb trail, both derived. Latte encodes the array as JSON
 	   and escapes any closing script tag in the data. *}
@@ -131,7 +131,7 @@
 	</div>
 </footer>
 
-<script defer src="/assets/flowbite.min.js"></script>
-<script defer src="/assets/alpine.min.js"></script>
+<script defer src="{asset('flowbite.min.js')}"></script>
+<script defer src="{asset('alpine.min.js')}"></script>
 </body>
 </html>

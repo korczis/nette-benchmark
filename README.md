@@ -89,4 +89,5 @@ scripts/  build-pages.mjs, which snapshots the app for GitHub Pages
 tests/    unit, HTTP and browser tests
 ```
 
-The interface uses Tailwind 4, Flowbite 4 and Alpine.js, all self-hosted.
+The interface uses Tailwind 4, Flowbite 4 and Alpine.js. The results page adds an ECharts chart and
+a p5.js load simulator, loaded only when they come into view. Everything is self-hosted.

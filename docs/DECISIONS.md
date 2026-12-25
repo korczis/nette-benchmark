@@ -28,6 +28,11 @@ Decisions made for this experiment, recorded with their reasons.
   sends no custom headers. Scripts come only from the site itself, so the theme script is a file and
   Alpine is its CSP build. Inline style attributes stay allowed because ECharts writes them.
 
+- **Asset addresses carry a version.** nginx allows a week of browser caching, and without a version a
+  browser combined new pages with an old stylesheet after a deployment (seen on 2026-12-25).
+- **p5.js stays on 1.x.** Version 2 fetches translations from a public CDN at run time, which the content
+  security policy blocks.
+
 ## Benchmark
 
 The method is described in the [paper](https://korczis.github.io/nette-benchmark/paper); these are
