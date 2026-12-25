@@ -181,6 +181,18 @@ for (const vp of widths) {
     console.log(`  ok   ${vp.tag} clean console`);
   }
 
+  // Search engines cut a longer description; the sitemap names every page.
+  await step('every page has a description of 50 to 170 characters', async () => {
+    const paths = [...(await (await page.request.get(base + '/sitemap.xml')).text()).matchAll(/<loc>https?:\/\/[^/]+(?:\/nette-benchmark)?([^<]*)</g)].map((m) => m[1]);
+    const lengths = await Promise.all(paths.map(async (path) => {
+      const html = await (await page.request.get(base + path)).text();
+      return [path, await page.evaluate((h) => new DOMParser().parseFromString(h, 'text/html').querySelector('meta[name=description]').content.length, html)];
+    }));
+    const wrong = lengths.filter(([, n]) => n < 50 || n > 170);
+    if (wrong.length) console.log(wrong);
+    return paths.length > 0 && wrong.length === 0;
+  });
+
   // A library or a data file that does not arrive leaves a sentence, not an empty box.
   for (const [what, pattern, figure] of [['library', '**/echarts.min.js*', '#results-chart'], ['data', '**/rounds.csv*', '#runs-chart']]) {
     const offline = await ctx.newPage();
