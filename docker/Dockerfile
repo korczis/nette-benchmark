@@ -46,7 +46,7 @@ WORKDIR /var/www
 COPY app/ /var/www/app/
 # The catalogue, and the benchmark results once there are any (the pattern may match nothing:
 # the image has to build before it can be measured).
-COPY data/ bench/results/results.jso[n] /var/www/data/
+COPY data/ bench/result[s]/results.json /var/www/data/
 COPY --from=vendor /app/vendor /var/www/app/vendor
 # Built CSS + self-hosted Flowbite/Alpine JS overlay the source www/assets.
 COPY --from=assets /app/www/assets /var/www/app/www/assets
