@@ -13,13 +13,16 @@ and deployed by CI). The dynamic Nette app itself runs on the author's own hardw
 
 ## What is built
 
-Three representative pages, rendering the hub's own project catalogue:
+Three representative pages render the hub's own project catalogue and are what the benchmark
+measures. The results page, the API and the SEO files sit beside them:
 
 | Page | Route | Kind |
 | --- | --- | --- |
 | Landing | `/` | hero + featured cards + category counts |
 | Projects index | `/projects` | data-driven list grouped by category |
 | Category detail | `/projects/<category>` | one entity (category) page, 11 of them |
+| Results | `/results` | measured numbers as tables and an interactive ECharts chart |
+| JSON API | `/api/catalogue.json`, `/api/results.json`, `/api/openapi.json` | read-only, CORS-open |
 | SEO surfaces | `/sitemap.xml`, `/robots.txt`, `/llms.txt` | derived from the catalogue |
 | Error page | 404 | styled, `noindex` |
 
@@ -49,6 +52,13 @@ behaves identically on any host. `bench/benchmark.sh` sweeps a set of concurrenc
 [`docs/RESULTS.md`](docs/RESULTS.md) with a throughput-versus-concurrency table and a derived
 SVG chart (`docs/results-chart.svg`) — every figure derived, none typed.
 
+## API and MCP
+
+The site serves its data as JSON: the [catalogue](https://korczis.github.io/nette-benchmark/api/catalogue.json),
+the [results](https://korczis.github.io/nette-benchmark/api/results.json) and an
+[OpenAPI description](https://korczis.github.io/nette-benchmark/api/openapi.json). The same data
+is available to agents through a dependency-free stdio MCP server; see [`mcp/`](mcp/README.md).
+
 ## Run it
 
 ```bash
@@ -62,6 +72,9 @@ tests/smoke.sh http://127.0.0.1:8081
 
 # 3. Unit test the model (needs app/vendor; `composer install` via the composer image)
 docker run --rm -v "$PWD":/w -w /w php:8.3-cli php tests/CatalogueTest.php
+
+# 3a. MCP server test
+node --test tests/mcp.test.mjs
 
 # 3b. Security probe (internals not served, no runtime fingerprint, debug off, 404s)
 bench/security-check.sh http://127.0.0.1:8081   # -> docs/SECURITY.md
@@ -81,14 +94,15 @@ gh workflow run benchmark.yml --ref main   # or the Actions tab; inputs: levels,
 ## Deploy
 
 `HOST=<ssh-host> deploy/deploy.sh` ships the repository to a Linux host over SSH, builds the
-image there (amd64, the real target), runs it under a restart policy, health-checks it, and
-runs the benchmark on that hardware so the numbers in `docs/RESULTS.md` are measured where it
-runs.
+image there (amd64, the real target), runs it under a restart policy, and health-checks it. By
+default it also benchmarks on that host and overwrites the committed results; set `RUN_BENCH=0`
+to deploy only. The published results come from the Benchmark workflow, not from this host.
 
 ## Continuous integration and deployment
 
 - **CI** (`.github/workflows/ci.yml`, once per change): builds the image, runs the smoke test
-  (every route, headers, SEO files), the model unit test, a check that the lockfile resolves
+  (every route, headers, SEO files, API), a Playwright test of the pages and the results chart at
+  phone and desktop width, the MCP server test, the model unit test, a check that the lockfile resolves
   only from the public npm registry, a generic network-identifier leak scan, and a check that
   the static baseline serves every measured page as a full `200` (benchmark fairness).
 - **Pages** (`.github/workflows/pages.yml`): snapshots the running Nette app to a static site,
@@ -106,10 +120,11 @@ data/       projects.json — the shared catalogue both sides render
 docker/     Dockerfile (nette), Dockerfile.static (baseline), nginx configs
 bench/      extract-data.py, run.mjs (load driver), benchmark.sh, report.mjs, *-check
 scripts/    build-pages.mjs — snapshot the app into the static Pages site
-tests/      CatalogueTest.php (model), smoke.sh (HTTP end-to-end)
+mcp/        server.mjs — stdio MCP server over the same data
+tests/      CatalogueTest.php (model), smoke.sh (HTTP end-to-end), mcp.test.mjs
 deploy/     deploy.sh
 docs/       RESULTS.md, SECURITY.md, results-chart.svg (all derived)
-.github/    CI and Pages workflows
+.github/    CI, Pages and Benchmark workflows
 ```
 
 ## Honesty notes

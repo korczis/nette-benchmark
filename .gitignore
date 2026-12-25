@@ -16,6 +16,7 @@ bench/static/
 app/www/assets/app.css
 app/www/assets/flowbite.min.js
 app/www/assets/alpine.min.js
+app/www/assets/echarts.min.js
 
 # Incidental Playwright install from the browser-check container
 bench/package.json

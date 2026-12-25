@@ -41,6 +41,8 @@ RUN { \
 WORKDIR /var/www
 COPY app/ /var/www/app/
 COPY data/ /var/www/data/
+# The committed benchmark results, served by /results and /api/results.json (derived output).
+COPY bench/results/results.json /var/www/data/results.json
 COPY --from=vendor /app/vendor /var/www/app/vendor
 # Built CSS + self-hosted Flowbite/Alpine JS overlay the source www/assets.
 COPY --from=assets /app/www/assets /var/www/app/www/assets

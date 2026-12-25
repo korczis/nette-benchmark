@@ -64,6 +64,22 @@ jobs:
       - name: Smoke test (every route, headers, SEO files)
         run: bash tests/smoke.sh http://127.0.0.1:8099
 
+      - name: Results page and API without a results file
+        run: |
+          docker run -d --name nb-nores -e RESULTS_FILE=/nonexistent -p 127.0.0.1:8098:80 nette-bench:ci
+          for i in $(seq 1 60); do curl -fsS http://127.0.0.1:8098/healthz >/dev/null 2>&1 && break; sleep 0.5; done
+          [ "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8098/api/results.json)" = 404 ]
+          curl -fsS http://127.0.0.1:8098/results | grep -q 'not bundled in this deployment'
+
+      - name: Browser test (pages and the results chart, phone and desktop)
+        run: |
+          docker run --rm --network host -v "$PWD/bench:/bench" -w /bench \
+            mcr.microsoft.com/playwright:v1.49.1-jammy \
+            sh -c "npm i playwright@1.49.1 >/dev/null 2>&1; node browser-check.mjs http://127.0.0.1:8099"
+
+      - name: MCP server test
+        run: node --test tests/mcp.test.mjs
+
       - name: Unit test (Catalogue model)
         run: |
           docker exec nb-ci mkdir -p /var/www/tests
@@ -92,4 +108,4 @@ jobs:
 
       - name: Stop the containers
         if: always()
-        run: docker rm -f nb-ci nb-static-ci >/dev/null 2>&1 || true
+        run: docker rm -f nb-ci nb-nores nb-static-ci >/dev/null 2>&1 || true

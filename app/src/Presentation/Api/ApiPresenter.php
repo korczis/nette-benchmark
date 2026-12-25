@@ -1,0 +1,147 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Presentation\Api;
+
+use App\Model\Catalogue;
+use App\Presentation\BasePresenter;
+use Nette\Application\Responses\TextResponse;
+use Nette\Utils\Json;
+
+/**
+ * JSON API over the same catalogue the pages render, plus the benchmark results and
+ * an OpenAPI 3.1 description. Every value is derived from the shared dataset and the
+ * committed results file; nothing is hand-kept. The static Pages build snapshots these
+ * endpoints to flat JSON files under /api.
+ */
+final class ApiPresenter extends BasePresenter
+{
+    public function __construct(private readonly Catalogue $catalogue)
+    {
+        parent::__construct();
+    }
+
+    private function resultsFile(): string
+    {
+        return (string) (getenv('RESULTS_FILE') ?: '/var/www/data/results.json');
+    }
+
+    private function json(mixed $payload): TextResponse
+    {
+        // Pretty-printed, because the Pages build publishes these bodies as files.
+        $response = $this->getHttpResponse();
+        $response->setContentType('application/json', 'UTF-8');
+        $response->setHeader('Access-Control-Allow-Origin', '*');
+        $response->setHeader('Cache-Control', 'public, max-age=300');
+        return new TextResponse(Json::encode($payload, pretty: true) . "\n");
+    }
+
+    /** @return array<string, mixed> an OpenAPI response with a JSON object body */
+    private function jsonBody(string $description): array
+    {
+        return [
+            'description' => $description,
+            'content' => ['application/json' => ['schema' => ['type' => 'object']]],
+        ];
+    }
+
+    public function actionCatalogue(): void
+    {
+        $counts = $this->catalogue->counts();
+        $categories = [];
+        foreach ($this->catalogue->categories() as $key => $cat) {
+            $categories[] = [
+                'key' => $key,
+                'name' => $cat['name'],
+                'name_cs' => $cat['name_cs'],
+                'description' => $cat['description'],
+                'description_cs' => $cat['description_cs'],
+                'icon' => $cat['icon'],
+                'count' => $counts[$key] ?? 0,
+            ];
+        }
+
+        $base = rtrim((string) (getenv('SITE_URL') ?: self::DefaultSiteUrl), '/');
+        $projects = [];
+        foreach ($this->catalogue->projects() as $p) {
+            $projects[] = [
+                'repo' => $p['repo'],
+                'name' => $p['name'],
+                'tagline' => $p['tagline'],
+                'tagline_cs' => $p['tagline_cs'],
+                'summary' => $p['summary'],
+                'summary_cs' => $p['summary_cs'],
+                'category' => $p['category'],
+                'category_page' => $base . '/projects/' . $p['category'],
+                'url' => $p['url'],
+                'stack' => $p['stack'],
+                'featured' => (bool) $p['featured'],
+            ];
+        }
+
+        $this->sendResponse($this->json([
+            'source' => $this->catalogue->source(),
+            'counts' => [
+                'categories' => count($categories),
+                'projects' => count($projects),
+            ],
+            'categories' => $categories,
+            'projects' => $projects,
+        ]));
+    }
+
+    public function actionResults(): void
+    {
+        $file = $this->resultsFile();
+        if (!is_file($file)) {
+            $this->getHttpResponse()->setCode(404);
+            $this->sendResponse($this->json([
+                'error' => 'results not available in this deployment',
+            ]));
+        }
+        $data = Json::decode(file_get_contents($file), forceArrays: true);
+        $this->sendResponse($this->json($data));
+    }
+
+    public function actionOpenapi(): void
+    {
+        $base = rtrim((string) (getenv('SITE_URL') ?: self::DefaultSiteUrl), '/');
+        $this->sendResponse($this->json([
+            'openapi' => '3.1.0',
+            'info' => [
+                'title' => 'Nette benchmark API',
+                'version' => '1.0.0',
+                'description' => 'The project catalogue and the reproducible benchmark results, '
+                    . 'derived from the same dataset the site renders. Read-only, CORS-open.',
+            ],
+            'servers' => [['url' => $base . '/api']],
+            'paths' => [
+                '/catalogue.json' => [
+                    'get' => [
+                        'summary' => 'The full project catalogue: categories (with counts) and projects.',
+                        'operationId' => 'getCatalogue',
+                        'responses' => ['200' => $this->jsonBody('The catalogue.')],
+                    ],
+                ],
+                '/results.json' => [
+                    'get' => [
+                        'summary' => 'The latest benchmark results: throughput, latency and footprint.',
+                        'operationId' => 'getResults',
+                        'responses' => [
+                            '200' => $this->jsonBody('The results.'),
+                            '404' => $this->jsonBody('Results not bundled in this deployment.'),
+                        ],
+                    ],
+                ],
+                '/openapi.json' => [
+                    'get' => [
+                        'summary' => 'This document.',
+                        'operationId' => 'getOpenapi',
+                        'responses' => ['200' => $this->jsonBody('The OpenAPI description.')],
+                    ],
+                ],
+            ],
+        ]));
+    }
+}

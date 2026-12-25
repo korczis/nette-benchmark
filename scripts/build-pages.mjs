@@ -66,8 +66,15 @@ for (const f of ['sitemap.xml', 'robots.txt', 'llms.txt']) {
   await write(f, res.body);
 }
 
+// JSON API endpoints: snapshot to flat files under /api (served as-is by Pages).
+for (const f of ['api/catalogue.json', 'api/results.json', 'api/openapi.json']) {
+  const res = await get('/' + f);
+  if (res.status !== 200) throw new Error(`${f}: HTTP ${res.status}`);
+  await write(f, res.body);
+}
+
 // Assets (binary-safe).
-for (const a of ['app.css', 'flowbite.min.js', 'alpine.min.js', 'og.png']) {
+for (const a of ['app.css', 'flowbite.min.js', 'alpine.min.js', 'echarts.min.js', 'results-chart.js', 'og.png']) {
   const res = await get('/assets/' + a, { binary: true });
   if (res.status !== 200) throw new Error(`assets/${a}: HTTP ${res.status}`);
   await write('assets/' + a, res.body);

@@ -16,6 +16,7 @@ const pages = [
   { path: '/', name: 'home', expect: 'Featured work' },
   { path: '/projects', name: 'projects', expect: 'Projects' },
   { path: '/projects/ai', name: 'category-ai', expect: 'AI engineering' },
+  { path: '/results', name: 'results', expect: 'Benchmark results' },
 ];
 const widths = [
   { w: 390, h: 844, tag: 'phone' },
@@ -39,6 +40,49 @@ for (const vp of widths) {
     if (!ok) failures++;
     await page.screenshot({ path: `${outDir}/${p.name}-${vp.tag}.png`, fullPage: true });
   }
+  const step = async (name, run) => {
+    let ok = false;
+    try { ok = await run(); } catch (e) { name += ` (${String(e).split('\n')[0]})`; }
+    console.log(`  ${ok ? 'ok  ' : 'FAIL'} ${vp.tag} chart: ${name}`);
+    if (!ok) failures++;
+  };
+  // What the chart shows, read from the ECharts instance and the button state.
+  const shows = (axis) => page.waitForFunction((name) => {
+    const el = document.getElementById('results-chart');
+    const chart = window.echarts?.getInstanceByDom(el);
+    return chart?.getOption().yAxis[0].name === name && chart.getWidth() === el.clientWidth;
+  }, axis, { timeout: 10000 }).then(() => true);
+  const requests = [];
+  page.on('request', (r) => requests.push(r.url()));
+  await page.goto(base + '/', { waitUntil: 'networkidle' });
+  await step('ECharts is not loaded on other pages', () => !requests.some((u) => u.includes('echarts')));
+  await page.goto(base + '/results?metric=bogus', { waitUntil: 'networkidle' });
+  await page.locator('#results-chart').scrollIntoViewIfNeeded();
+  await step('an unknown metric falls back to throughput', () => shows('Requests per second'));
+  await page.locator('[data-metric=p99]').click();
+  await step('p99 button', async () => await shows('Latency p99 (ms)') && page.url().includes('metric=p99'));
+  await page.reload({ waitUntil: 'networkidle' });
+  await page.locator('#results-chart').scrollIntoViewIfNeeded();
+  await step('the metric survives a reload', () => shows('Latency p99 (ms)'));
+  await page.locator('[data-metric=p50]').click();
+  await page.goBack();
+  await step('Back restores the metric', () => shows('Latency p99 (ms)'));
+  await page.evaluate(() => document.documentElement.classList.toggle('dark'));
+  await step('redraws for the theme', () => page.waitForFunction(() => window.echarts
+    .getInstanceByDom(document.getElementById('results-chart')).getOption().color[0] === '#3987e5').then(() => true));
+  await page.locator('#chart-max').click();
+  await step('maximizes', async () => await shows('Latency p99 (ms)')
+    && page.locator('#results-chart').evaluate((el) => el.clientHeight > innerHeight * 0.6));
+  await page.screenshot({ path: `${outDir}/results-max-${vp.tag}.png` });
+  await page.keyboard.press('Escape');
+  await step('Escape restores it', async () => await shows('Latency p99 (ms)')
+    && page.evaluate(() => !document.getElementById('chart-dialog').open
+      && document.activeElement.id === 'chart-max'));
+  await page.locator('#chart-max').click();
+  await page.locator('#chart-max').click();
+  await step('the Close button restores it', () => page.evaluate(() => !document.getElementById('chart-dialog').open));
+  await step('no sideways scroll', () => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+
   if (consoleErrors.length) {
     console.log(`  FAIL ${vp.tag} console errors: ${consoleErrors.slice(0, 3).join(' | ')}`);
     failures++;

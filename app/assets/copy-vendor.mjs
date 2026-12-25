@@ -11,6 +11,8 @@ await mkdir(out, { recursive: true });
 const files = [
   ['flowbite/dist/flowbite.min.js', 'flowbite.min.js'],
   ['alpinejs/dist/cdn.min.js', 'alpine.min.js'],
+  // ECharts for the results chart; loaded on view, never from a CDN.
+  ['echarts/dist/echarts.min.js', 'echarts.min.js'],
 ];
 for (const [from, to] of files) {
   await copyFile(join(here, 'node_modules', from), join(out, to));

@@ -28,7 +28,7 @@ final class SeoPresenter extends BasePresenter
      *  (an empty one still lists its siblings), so every link from the home grid resolves. */
     private function paths(): array
     {
-        $paths = ['/', '/projects'];
+        $paths = ['/', '/projects', '/results'];
         foreach (array_keys($this->catalogue->categories()) as $key) {
             $paths[] = '/projects/' . $key;
         }
@@ -65,14 +65,23 @@ final class SeoPresenter extends BasePresenter
             '## Pages',
         ];
         foreach ($this->paths() as $p) {
-            $cat = $p === '/' || $p === '/projects' ? null : $this->catalogue->category(trim(substr($p, strlen('/projects/')), '/'));
-            $label = $p === '/' ? 'Home' : ($p === '/projects' ? 'Projects' : ($cat['name'] ?? $p));
+            $label = match ($p) {
+                '/' => 'Home',
+                '/projects' => 'Projects',
+                '/results' => 'Results',
+                default => $this->catalogue->category(basename($p))['name'],
+            };
             $lines[] = "- [$label]($base$p)";
         }
         $lines[] = '';
+        $lines[] = '## API';
+        $lines[] = "- [Catalogue JSON]($base/api/catalogue.json)";
+        $lines[] = "- [Results JSON]($base/api/results.json)";
+        $lines[] = "- [OpenAPI]($base/api/openapi.json)";
+        $lines[] = '- [MCP server](https://github.com/korczis/nette-benchmark/tree/main/mcp)';
+        $lines[] = '';
         $lines[] = '## Source';
         $lines[] = '- [Repository](https://github.com/korczis/nette-benchmark)';
-        $lines[] = '- [Results](https://github.com/korczis/nette-benchmark/blob/main/docs/RESULTS.md)';
         $lines[] = '';
         $this->sendResponse($this->text(implode("\n", $lines), 'text/plain'));
     }
