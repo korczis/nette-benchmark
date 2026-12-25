@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-24T20:02:20.036Z",
+  "generatedAt": "2026-12-25T01:05:13.375Z",
   "host": "Linux x86_64, 4 vCPU",
   "php": "8.3.38",
   "referenceConcurrency": 100,
@@ -7,97 +7,97 @@
     {
       "concurrency": 1,
       "nette": {
-        "rps": 331.4,
-        "p50": 2.62,
-        "p99": 6.62,
+        "rps": 572,
+        "p50": 1.68,
+        "p99": 2.72,
         "failed": 0
       },
       "static": {
-        "rps": 1494.1,
-        "p50": 0.46,
-        "p99": 3.06,
+        "rps": 3219.8,
+        "p50": 0.29,
+        "p99": 0.45,
         "failed": 0
       },
-      "staticVsNetteRps": 4.51
+      "staticVsNetteRps": 5.63
     },
     {
       "concurrency": 10,
       "nette": {
-        "rps": 548.4,
-        "p50": 17.78,
-        "p99": 34.74,
+        "rps": 1505.5,
+        "p50": 6.48,
+        "p99": 11.15,
         "failed": 0
       },
       "static": {
-        "rps": 3779.7,
-        "p50": 2.05,
-        "p99": 11.94,
+        "rps": 4892.8,
+        "p50": 1.79,
+        "p99": 3.84,
         "failed": 0
       },
-      "staticVsNetteRps": 6.89
+      "staticVsNetteRps": 3.25
     },
     {
       "concurrency": 50,
       "nette": {
-        "rps": 906.3,
-        "p50": 52.7,
-        "p99": 83.73,
+        "rps": 1507,
+        "p50": 32.78,
+        "p99": 42.32,
         "failed": 0
       },
       "static": {
-        "rps": 4456.8,
-        "p50": 9.6,
-        "p99": 26.68,
+        "rps": 4857.8,
+        "p50": 9.87,
+        "p99": 20.06,
         "failed": 0
       },
-      "staticVsNetteRps": 4.92
+      "staticVsNetteRps": 3.22
     },
     {
       "concurrency": 100,
       "nette": {
-        "rps": 1177.8,
-        "p50": 81.19,
-        "p99": 128.9,
+        "rps": 1513.7,
+        "p50": 65.71,
+        "p99": 75.01,
         "failed": 0
       },
       "static": {
-        "rps": 4710.6,
-        "p50": 18.13,
-        "p99": 64.64,
+        "rps": 4808,
+        "p50": 20.27,
+        "p99": 39.6,
         "failed": 0
       },
-      "staticVsNetteRps": 4
+      "staticVsNetteRps": 3.18
     }
   ],
   "headline": {
     "concurrency": 100,
     "rps": {
-      "nette": 1177.8,
-      "static": 4710.6
+      "nette": 1513.7,
+      "static": 4808
     },
     "latencyP50Ms": {
-      "nette": 81.19,
-      "static": 18.13
+      "nette": 65.71,
+      "static": 20.27
     },
     "latencyP99Ms": {
-      "nette": 128.9,
-      "static": 64.64
+      "nette": 75.01,
+      "static": 39.6
     },
-    "staticVsNetteRpsRatio": 4,
-    "netteRenderOverheadMsP50": 63.06
+    "staticVsNetteRpsRatio": 3.18,
+    "netteRenderOverheadMsP50": 45.44
   },
   "footprint": {
-    "netteResidentMemoryMb": 62.1,
-    "netteImageMb": 34,
+    "netteResidentMemoryMb": 86.8,
+    "netteImageMb": 34.5,
     "staticImageMb": 27.5
   },
   "complexity": {
-    "appLinesOfCode": 681,
-    "appPhpLinesOfCode": 403,
+    "appLinesOfCode": 676,
+    "appPhpLinesOfCode": 402,
     "composerDependencies": 13,
-    "homeHtmlBytes": 25935,
-    "cssBytes": 36685,
-    "firstLoadBytes": 62620
+    "homeHtmlBytes": 27544,
+    "cssBytes": 36962,
+    "firstLoadBytes": 64506
   },
   "security": {
     "headers": [
