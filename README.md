@@ -66,8 +66,16 @@ docker run --rm -v "$PWD":/w -w /w php:8.3-cli php tests/CatalogueTest.php
 # 3b. Security probe (internals not served, no runtime fingerprint, debug off, 404s)
 bench/security-check.sh http://127.0.0.1:8081   # -> docs/SECURITY.md
 
-# 4. Full head-to-head benchmark across a concurrency sweep (best on the deploy host)
+# 4. Full head-to-head benchmark across a concurrency sweep (best on a dedicated host)
 LEVELS="1 10 50 100" DURATION=15 bench/benchmark.sh
+```
+
+For numbers measured where the load driver is never co-located with a busy workstation, run
+the same sweep on a clean GitHub-hosted runner (`Linux x86_64, 4 vCPU`) and download the
+derived results to commit:
+
+```sh
+gh workflow run benchmark.yml --ref main   # or the Actions tab; inputs: levels, duration, warmup
 ```
 
 ## Deploy
@@ -85,6 +93,9 @@ runs.
   the static baseline serves every measured page as a full `200` (benchmark fairness).
 - **Pages** (`.github/workflows/pages.yml`): snapshots the running Nette app to a static site,
   rewrites links for the repository subpath, and deploys it to GitHub Pages.
+- **Benchmark** (`.github/workflows/benchmark.yml`, manual dispatch): runs the full sweep on a
+  dedicated `ubuntu-latest` runner (`Linux x86_64, 4 vCPU`, isolated per run) and uploads the
+  derived `results.json`, `RESULTS.md`, chart and raw JSONL as an artifact to download and commit.
 
 ## Layout
 
