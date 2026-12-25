@@ -70,17 +70,24 @@ export function args(text) {
 /**
  * @param {string} source a template
  * @param {Record<string, string>} parts what {include name} stands for
+ * @param {boolean} inTag whether it starts inside <...>, where a printed value is an attribute
  */
-export function parse(source, parts = {}) {
+export function parse(source, parts = {}, inTag = false) {
   source = source.replace(/<(path)\b([^>]*?)\s*\/>/g, '<$1$2></$1>'); // Latte closes foreign elements
   const nodes = [];
-  let inTag = false; // inside <...>, where a printed value is an attribute
+  let quote = ''; // of the attribute value that the text is inside of
   const text = (value) => {
     if (!value) return;
-    for (const c of value) if (c === '<') inTag = true; else if (c === '>') inTag = false;
+    if (/\sn:[\w-]+=/.test(value)) throw new Error(`n:attribute not understood: ${value.trim().slice(0, 80)}`);
+    for (const c of value) {
+      if (!inTag) inTag = c === '<';
+      else if (quote) quote = c === quote ? '' : quote;
+      else if (c === '"' || c === "'") quote = c;
+      else if (c === '>') inTag = false;
+    }
     nodes.push({ kind: 'text', value });
   };
-  const sub = (value) => parse(value, parts);
+  const sub = (value) => parse(value, parts, inTag);
   let at = 0;
   const next = /<\w+(?=[^<>]*?\sn:(?:foreach|if|class)=)|\{(?=[^\s'"{}])/g;
   for (let m = next.exec(source); m; m = next.exec(source)) {
@@ -104,7 +111,8 @@ export function parse(source, parts = {}) {
         text(source.slice(at, from));
         nodes.push(...parse(source.slice(from, from + classes.index), parts));
         inTag = true;
-        const [always, choice] = args(classes[1]);
+        const [always, choice, ...more] = args(classes[1]);
+        if (!/^'[^']*'$/.test(always) || !choice || more.length) throw new Error(`n:class not understood: ${classes[1]}`);
         text(` class="${always.slice(1, -1)} `);
         nodes.push({ kind: 'expr', php: choice, attribute: true });
         text('"');
@@ -123,6 +131,7 @@ export function parse(source, parts = {}) {
     }
     const end = tagEnd(source, from);
     const tag = source.slice(from + 1, end - 1);
+    if (/^else/.test(tag)) throw new Error(`{${tag}} not understood`); // {else} is read with its {if}
     const paired = PAIRED.exec(tag)?.[1];
     if (paired) {
       let [start, bodyFrom] = lines(source, from, end);

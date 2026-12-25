@@ -71,7 +71,7 @@ const TESTS = {
 };
 
 const known = (table, key, target) => {
-  if (!(key in table)) throw new Error(`no translation of: ${key}`);
+  if (!Object.hasOwn(table, key)) throw new Error(`no translation of: ${key}`);
   return table[key][target];
 };
 

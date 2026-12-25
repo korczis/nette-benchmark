@@ -53,6 +53,25 @@ test('what the generator does not know is an error, never a wrong page', () => {
   assert.deepEqual(args("'a, \\'b\\'', $c['d, e'], f(1, 2)"), ["'a, \\'b\\''", "$c['d, e']", 'f(1, 2)']);
 });
 
+test('Latte outside the known subset is refused instead of copied', () => {
+  for (const source of [
+    '<div title="a > b" n:if="$ok">X</div>',
+    '{if $a}A{elseif $b}B{/if}',
+    `<div n:class="'a', $x, 'c'">X</div>`,
+    '<div n:class="active, $x">X</div>',
+  ]) assert.throws(() => parse(source), /not understood/, source);
+  assert.throws(() => emit(parse('{toString}'), 0), /no translation/);
+});
+
+test('a value inside an attribute is escaped for it, whatever stands around it', () => {
+  const places = (source, parts) => parse(source, parts).flatMap(function flat(n) {
+    return n.kind === 'expr' ? [n.attribute] : n.kind === 'if' ? n.then.flatMap(flat) : [];
+  });
+  assert.deepEqual(places('<div x-show="n > 0" title="{$a}">{$b}</div>'), [true, false]);
+  assert.deepEqual(places('<div title="{include p}">{include p}</div>', { p: '{$a}' }), [true, false]);
+  assert.deepEqual(places('<div title="{if $x}{$a}{/if}">{if $x}{$b}{/if}</div>'), [true, false]);
+});
+
 test('the locks name the public registries only', () => {
   const cargo = [...read('bench/arms/rust/Cargo.lock').matchAll(/^source = "(.*)"$/gm)].map((m) => m[1]);
   assert.ok(cargo.length > 10);
