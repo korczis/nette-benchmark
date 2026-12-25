@@ -18,6 +18,7 @@ http:
 services:
 	- App\Core\RouterFactory::createRouter
 	- App\Model\Catalogue(%appDir%/../data/projects.json)
+	- App\Model\Academy(%appDir%/../data)
 	- App\Model\BenchmarkResults(%resultsFile%)
 
 latte:

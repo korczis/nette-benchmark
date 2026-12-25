@@ -1,0 +1,15 @@
+{import '../../@parts.latte'}
+<p>A closed loop sends the next request only when the last one is answered. When the server stops, the generator stops with it, and one slow request is all it records. Real visitors do not wait for each other. They keep coming, and all of them wait.</p>
+<h2 id="look">What to look for</h2>
+<ul>
+<li>Both generators meet the same stop in the middle of ten seconds. The closed loop has one high point, the fixed rate a whole slope of them.</li>
+<li>Set the stop to zero. Both then report the same latency, so the difference comes from the stop alone.</li>
+</ul>
+<h2 id="model">What the demo computes</h2>
+<p>It is a model, not a measurement. One server answers each request in 5&nbsp;ms, and the fixed rate sends one every 10&nbsp;ms. Its latency counts from the moment when a request was due.</p>
+<h2 id="here">How this benchmark does it</h2>
+<p>It uses the closed loop only for capacity, where it does no harm, and measures latency at fixed rates. The <a href="{page('/paper')}#method">method</a> gives the rates and the sources.</p>
+<details>
+<summary>A closed loop reports a p99 of 5&nbsp;ms. Can users still have waited a second?</summary>
+<p>Yes. One request among hundreds is less than one percent, so the p99 does not see it, however long it took.</p>
+</details>

@@ -1,0 +1,16 @@
+{import '../../@parts.latte'}
+<p>Stroje se liší, takže jeden stroj je jeden názor. Změřte jich několik a dostanete rozpětí. Jak často v něm leží hodnota typického stroje?</p>
+<h2 id="look">Čeho si všimnout</h2>
+<ul>
+<li>Každý sloupec je jedno měření, od nejpomalejšího stroje po nejrychlejší. Čára je skutečná hodnota typického stroje.</li>
+<li>Nastavte tři stroje. Několik měření čáru mine a nic vás na to v takovém měření neupozorní.</li>
+<li>Přidávejte stroje. Minutí zmizí, ale sloupce porostou: víc strojů dává jistější rozpětí, ne užší.</li>
+</ul>
+<h2 id="why">Odkud se bere to procento</h2>
+<p>Stroj je nad typickou hodnotou s pravděpodobností jedna polovina. Rozpětí ji mine, jen když všech <var>n</var> strojů padne na stejnou stranu, takže ji obsahuje v 1&nbsp;−&nbsp;2/2<sup>n</sup> případů.</p>
+<h2 id="here">Co to znamená tady</h2>
+<p>Počet strojů, ze kterých pocházejí zveřejněné výsledky: {$results['plan']['runners']}. Interval z nich nemůže být širší než jejich rozpětí, a tedy ani jistější, než kolik ukázka uvádí pro tento počet. Sloupce v ukázce jsou náhodná čísla, ne měření.</p>
+<details>
+<summary>Pomohlo by sto kol na jednom stroji?</summary>
+<p>Jen proti šumu toho jednoho stroje. O tom, jak se bude lišit další stroj, nic neříkají.</p>
+</details>

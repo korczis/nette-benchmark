@@ -1,0 +1,48 @@
+{import '../@parts.latte'}
+{var $title = $lesson['title']}
+{var $metaDescription = $lesson['summary']}
+{block content}
+{include breadcrumb, $breadcrumbs}
+<article class="mt-4 max-w-3xl text-base leading-7 text-body">
+	<p class="text-body-subtle">{_'Lesson %d of %d', $number, $lessonCount}</p>
+	<h1 class="mt-1 text-3xl font-extrabold tracking-tight text-heading">{$title}</h1>
+	<p class="mt-3 text-lg">{$lesson['summary']}</p>
+{if $results === null}
+	<p class="mt-8 rounded-base border border-default bg-neutral-primary-soft p-6">{_'This lesson works with the measured results, and they are not bundled in this deployment.'} <a class="text-fg-brand underline" href="https://github.com/korczis/nette-benchmark#results" rel="noreferrer">README</a></p>
+{else}
+	{if $slider}
+	<section class="mt-8" aria-labelledby="demo-title">
+		<div id="demo-frame" class="flex h-full flex-col">
+			<h2 id="demo-title" class="text-xl font-bold text-heading">{_'Try it'}</h2>
+			<div class="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
+				<label for="demo-slider" class="font-medium text-heading">{$texts['slider']}</label>
+				<input type="range" id="demo-slider" min="{$slider['min']}" max="{$slider['max']}" step="{$slider['step']}" value="{$slider['value']}" class="h-11 w-full max-w-80 accent-brand">
+				<output id="demo-value" for="demo-slider" class="min-w-32 font-semibold tabular-nums text-heading"></output>
+				<button type="button" data-maximize="demo-frame" aria-haspopup="dialog" class="min-h-11 rounded-base border border-default px-3 font-medium text-heading hover:bg-neutral-tertiary-medium">{_'Maximize'}</button>
+			</div>
+			<p id="demo-result" role="status" class="mt-3 font-medium text-heading"></p>
+			<div class="mt-3 min-h-0 flex-1 rounded-base border border-default bg-neutral-primary p-3">
+				<div id="demo-chart" data-demo="{$lesson['demo']}" data-canvas class="h-90 w-full" role="img" data-src="{asset('echarts.min.js')}" aria-label="{_'Chart of the demo; the sentence above it states the result'}"></div>
+				<noscript><p>{_'The demo needs JavaScript; the text below explains the same.'}</p></noscript>
+			</div>
+		</div>
+		<dialog aria-labelledby="demo-title" class="m-0 h-dvh max-h-none w-screen max-w-none overflow-y-auto bg-neutral-primary-soft p-4 text-body"></dialog>
+	</section>
+	{/if}
+	{* The prose files hold plain HTML; its look is set here once. *}
+	<div class="mt-8 [&_a]:text-fg-brand [&_a]:underline [&_code]:rounded-sm [&_code]:bg-neutral-secondary-medium [&_code]:px-1 [&_details]:mt-8 [&_details]:rounded-base [&_details]:border [&_details]:border-default [&_details]:bg-neutral-primary [&_details]:p-4 [&_h2]:mt-8 [&_h2]:text-2xl [&_h2]:font-bold [&_h2]:text-heading [&_li]:mt-2 [&_p]:mt-3 [&_summary]:min-h-11 [&_summary]:cursor-pointer [&_summary]:font-semibold [&_summary]:text-heading [&_ul]:mt-3 [&_ul]:list-disc [&_ul]:ps-6">
+	{include file $prose, results: $results, commands: $commands}
+	</div>
+	{if $slider}
+	<script type="application/json" id="bench-data">{=['lang' => $lang, 'texts' => $texts, 'arms' => $results['arms'], 'capacity' => $results['capacity']]}</script>
+	<script defer src="{asset('viz.js')}"></script>
+	<script defer src="{asset('academy-models.js')}"></script>
+	<script defer src="{asset('academy.js')}"></script>
+	{/if}
+{/if}
+</article>
+<nav class="mt-10 flex max-w-3xl flex-wrap justify-between gap-4 border-t border-default pt-4 text-base" aria-label="{_'Lessons'}">
+	{if $previous}<a rel="prev" class="inline-flex min-h-11 items-center text-fg-brand hover:underline" href="{page("/academy/$previous[slug]")}">← {$previous['title']}</a>{else}<a class="inline-flex min-h-11 items-center text-fg-brand hover:underline" href="{page('/academy')}">← {_'All lessons'}</a>{/if}
+	{if $next}<a rel="next" class="inline-flex min-h-11 items-center text-fg-brand hover:underline" href="{page("/academy/$next[slug]")}">{$next['title']} →</a>{else}<a class="inline-flex min-h-11 items-center text-fg-brand hover:underline" href="{page('/paper')}">{_'Read the paper'} →</a>{/if}
+</nav>
+{/block}

@@ -1,0 +1,15 @@
+{import '../../@parts.latte'}
+<p>With every request answered from the cache, Nette reached {$results['headline']['cachedShare']['value'] * 100|num}&nbsp;% of the throughput of a static file. Real caches also miss, and a miss costs a full rendering.</p>
+<h2 id="look">What to look for</h2>
+<ul>
+<li>The curve stays low and turns up only at the end. Most of the gain is in the last few percent.</li>
+<li>Compare 90 and 99&nbsp;%. The misses fall ten times, and the capacity rises several times.</li>
+</ul>
+<h2 id="why">Why it is not a straight line</h2>
+<p>The times add up, not the rates. One rendering takes as long as dozens of answers from the cache, so a few misses use most of the CPU.</p>
+<h2 id="limits">What the demo leaves out</h2>
+<p>Only its two ends are measured. The points between are computed from them, on the assumption that a hit and a miss do not slow each other down. The cost of storing and expiring pages is missing too.</p>
+<details>
+<summary>Is it better to make the rendering twice as fast, or to raise the hits from 90 to 95&nbsp;%?</summary>
+<p>They bring nearly the same. While the misses take most of the time, halving their number and halving their cost is the same thing.</p>
+</details>

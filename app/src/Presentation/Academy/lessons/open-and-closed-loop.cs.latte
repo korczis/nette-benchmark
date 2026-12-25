@@ -1,0 +1,15 @@
+{import '../../@parts.latte'}
+<p>Uzavřená smyčka pošle další požadavek, teprve když dostane odpověď na předchozí. Když se server zastaví, zastaví se s ním i generátor a zaznamená jediný pomalý požadavek. Skuteční návštěvníci na sebe ale nečekají. Přicházejí dál a čekají všichni.</p>
+<h2 id="look">Čeho si všimnout</h2>
+<ul>
+<li>Oba generátory narazí na stejnou zastávku uprostřed deseti sekund. Uzavřená smyčka má jeden vysoký bod, pevné tempo jich má celý svah.</li>
+<li>Nastavte zastávku na nulu. Oba pak hlásí stejnou latenci, takže rozdíl způsobuje jen zastávka.</li>
+</ul>
+<h2 id="model">Co ukázka počítá</h2>
+<p>Je to model, ne měření. Jeden server odpoví na každý požadavek za 5&nbsp;ms a pevné tempo posílá jeden každých 10&nbsp;ms. Latence se u něj počítá od chvíle, kdy měl požadavek odejít.</p>
+<h2 id="here">Jak to dělá tento benchmark</h2>
+<p>Uzavřenou smyčku používá jen na kapacitu, kde nevadí, a latenci měří při pevném tempu. Zvolená tempa a zdroje uvádí <a href="{page('/paper')}#method">metoda</a>.</p>
+<details>
+<summary>Uzavřená smyčka hlásí p99 5&nbsp;ms. Mohli uživatelé přesto čekat sekundu?</summary>
+<p>Ano. Jeden požadavek ze stovek je méně než jedno procento, takže ho p99 nevidí, ať trval jakkoli dlouho.</p>
+</details>

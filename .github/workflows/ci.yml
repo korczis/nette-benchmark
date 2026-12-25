@@ -34,7 +34,9 @@ jobs:
         run: |
           shellcheck --severity=warning bench/*.sh tests/*.sh deploy/*.sh docker/*.sh
           docker run --rm -v "$PWD:/repo:ro" -w /repo rhysd/actionlint:1.7.7@sha256:887a259a5a534f3c4f36cb02dca341673c6089431057242cdc931e9f133147e9 -color
-      - name: Unit tests (statistics, report, MCP server)
+      - name: The README matches the lessons and commands
+        run: node scripts/docs.mjs --check
+      - name: Unit tests (statistics, report, demos, translations, MCP server)
         run: node --test tests/*.test.mjs
       - name: Published numbers match the raw measurements
         run: |
@@ -80,7 +82,7 @@ jobs:
       - name: Results, paper and API without a results file
         run: |
           [ "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8098/api/results.json)" = 404 ]
-          for page in results paper cs/results cs/paper; do
+          for page in results paper academy/cache-hits cs/results cs/paper cs/academy/cache-hits; do
             [[ "$(curl -fsS "http://127.0.0.1:8098/$page")" == *'nette-benchmark#results'* ]]
           done
       - name: A page that fails while rendering is a clean 500, and is logged
@@ -116,7 +118,10 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 22
-      - run: node bench/benchmark.mjs --quick --out quick.json
+      - name: The published commands work as written
+        run: |
+          node scripts/docs.mjs --run
+          git diff --exit-code
       - name: A rejected run fails and leaves its reason
         run: |
           echo changed >> README.md

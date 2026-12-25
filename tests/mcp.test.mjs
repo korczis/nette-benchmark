@@ -38,7 +38,10 @@ test('handshake: known version echoed, unknown answered with ours, notification 
 test('every listed tool answers from the repository data', () => {
   const [{ result }] = talk(req('tools/list'));
   assert.deepEqual(result.tools.map((t) => t.name),
-    ['list_categories', 'list_projects', 'get_project', 'get_results']);
+    ['list_categories', 'list_projects', 'get_project', 'get_results', 'list_lessons']);
+  const guide = readFileSync(new URL('mcp/README.md', root), 'utf8');
+  assert.deepEqual([...guide.matchAll(/^\| `(\w+)`/gm)].map((m) => m[1]), result.tools.map((t) => t.name));
+  assert.deepEqual(call('list_lessons'), { ...json('data/academy.json'), commands: json('data/commands.json') });
   const cats = call('list_categories');
   assert.equal(cats.length, catalogue.categories.length);
   assert.equal(cats.reduce((n, c) => n + c.count, 0), catalogue.projects.length);

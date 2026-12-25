@@ -1,0 +1,15 @@
+{import '../@parts.latte'}
+{var $title = ('Academy'|translate)}
+{var $metaDescription = ('Short lessons on measuring a web server honestly, with demos that run on the measured data of this benchmark.'|translate)}
+{block content}
+{include breadcrumb, $breadcrumbs}
+<h1 class="mt-4 text-3xl font-extrabold tracking-tight text-heading">{_'Academy'}</h1>
+<p class="mt-3 max-w-3xl text-base text-body">{_'Short lessons on measuring a web server honestly, with demos that run on the measured data of this benchmark.'}</p>
+<ol class="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+	<li n:foreach="$lessons as $slug => $lesson" class="relative flex flex-col rounded-base border border-default bg-neutral-primary p-5 transition hover:border-brand">
+		<p class="text-base text-body-subtle">{$iterator->counter}. {if $lesson['demo']}{_'Interactive demo'}{else}{_'Tutorial'}{/if}</p>
+		<h2 class="mt-1 text-lg font-semibold text-heading"><a class="after:absolute after:inset-0" href="{page("/academy/$slug")}">{$lesson['title']}</a></h2>
+		<p class="mt-2 text-base text-body">{$lesson['summary']}</p>
+	</li>
+</ol>
+{/block}

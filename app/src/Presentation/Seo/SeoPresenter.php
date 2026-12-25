@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Presentation\Seo;
 
 use App\Core\Translator;
+use App\Model\Academy;
 use App\Model\Catalogue;
 use App\Presentation\BasePresenter;
 use Nette\Application\Responses\TextResponse;
@@ -15,8 +16,10 @@ use Nette\Application\Responses\TextResponse;
  */
 final class SeoPresenter extends BasePresenter
 {
-    public function __construct(private readonly Catalogue $catalogue)
-    {
+    public function __construct(
+        private readonly Catalogue $catalogue,
+        private readonly Academy $academy,
+    ) {
         parent::__construct();
     }
 
@@ -28,11 +31,14 @@ final class SeoPresenter extends BasePresenter
     private function paths(Translator $translator): array
     {
         $paths = [];
-        foreach (['/' => 'Home', '/projects' => 'Projects', '/results' => 'Results', '/paper' => 'Paper'] as $path => $name) {
+        foreach (['/' => 'Home', '/projects' => 'Projects', '/results' => 'Results', '/academy' => 'Academy', '/paper' => 'Paper'] as $path => $name) {
             $paths[$translator->path($path)] = $translator->translate($name);
         }
         foreach ($this->catalogue->in($translator->language)->categories() as $key => $category) {
             $paths[$translator->path("/projects/$key")] = $category['name'];
+        }
+        foreach ($this->academy->lessons($translator->language) as $slug => $lesson) {
+            $paths[$translator->path("/academy/$slug")] = $lesson['title'];
         }
         return $paths;
     }
@@ -87,6 +93,7 @@ final class SeoPresenter extends BasePresenter
         $lines[] = "- [Catalogue JSON]($base/api/catalogue.json)";
         $lines[] = "- [Results JSON]($base/api/results.json)";
         $lines[] = "- [Every measured run, CSV]($base/api/rounds.csv)";
+        $lines[] = "- [Lessons and commands JSON]($base/api/academy.json)";
         $lines[] = "- [OpenAPI]($base/api/openapi.json)";
         $lines[] = '- [MCP server](https://github.com/korczis/nette-benchmark/tree/main/mcp)';
         $lines[] = '';

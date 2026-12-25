@@ -1,0 +1,15 @@
+{import '../../@parts.latte'}
+<p>A load generator is a program too, and it has a limit. When the server is faster than the generator, you measure the generator. Two servers that are both too fast for it look the same.</p>
+<h2 id="look">What to look for</h2>
+<ul>
+<li>Move the slider to the right until the two marks of every arm meet. From there on you measure the servers.</li>
+<li>Move it to the left. The fast arms are cut first, so the ratio shrinks although no server has changed.</li>
+</ul>
+<h2 id="happened">It happened here</h2>
+<p>The slider starts at 7,900 requests per second, the limit of the first generator of this benchmark. The first version of this site therefore claimed a difference several times too small. The <a href="{page('/paper')}#correction">paper describes the correction</a>.</p>
+<h2 id="guard">How to guard against it</h2>
+<p>Measure how busy the CPUs of both sides are. If the generator is busy and the server is not, the number is only a lower bound. This benchmark records both for every run, in the columns <code>server_cpu_percent</code> and <code>driver_cpu_percent</code> of the <a href="/api/rounds.csv">CSV file</a>.</p>
+<details>
+<summary>Two servers both measure 7,900 requests per second. Are they equally fast?</summary>
+<p>You cannot tell. If the generator was the limit, both are at least that fast, and either may be many times faster.</p>
+</details>

@@ -33,34 +33,57 @@ was wrong: the load generator was the bottleneck. The paper explains
 [what went wrong](https://korczis.github.io/nette-benchmark/paper#correction) and
 [what these numbers do not show](https://korczis.github.io/nette-benchmark/paper#limits).
 
+## Academy
+
+Short lessons on the method, with demos that run on the measured numbers, in English and Czech.
+
+<!-- lessons:begin -->
+| Lesson | What you do in it |
+| --- | --- |
+| [How Nette renders a page](https://korczis.github.io/nette-benchmark/academy/nette-page) ([česky](https://korczis.github.io/nette-benchmark/cs/academy/nette-page)) | Follow one request from the address to the HTML, in the code that serves this very site. |
+| [When the load generator is the limit](https://korczis.github.io/nette-benchmark/academy/busy-generator) ([česky](https://korczis.github.io/nette-benchmark/cs/academy/busy-generator)) | Turn down a load generator and watch a real difference between two servers disappear. |
+| [Why a closed loop hides waiting](https://korczis.github.io/nette-benchmark/academy/open-and-closed-loop) ([česky](https://korczis.github.io/nette-benchmark/cs/academy/open-and-closed-loop)) | Stop a server for a moment and compare what two kinds of load generator report about it. |
+| [What an interval from a few machines means](https://korczis.github.io/nette-benchmark/academy/few-machines) ([česky](https://korczis.github.io/nette-benchmark/cs/academy/few-machines)) | Repeat the same survey forty times and count how often its interval misses the truth. |
+| [How many hits a cache needs](https://korczis.github.io/nette-benchmark/academy/cache-hits) ([česky](https://korczis.github.io/nette-benchmark/cs/academy/cache-hits)) | See why a cache that answers nine requests in ten is still far from a static file. |
+| [Repeat the experiment yourself](https://korczis.github.io/nette-benchmark/academy/reproduce) ([česky](https://korczis.github.io/nette-benchmark/cs/academy/reproduce)) | Check the setup, measure one machine, and derive every published number from raw data. |
+<!-- lessons:end -->
+
 ## Reproduce it
 
 You need Docker, Node 22 and at least four CPUs.
 
+<!-- measure:begin -->
 ```bash
-node bench/benchmark.mjs --quick --out /tmp/quick.json  # under a minute, checks the setup only
-node bench/benchmark.mjs                                # about 12 minutes, one machine
-gh workflow run benchmark.yml                           # five machines; download the artifact
-npm ci --prefix app/assets && node bench/report.mjs     # derive every published number
+node bench/benchmark.mjs --quick --out /tmp/quick.json  # under a minute; checks the setup, its numbers mean nothing
+node bench/benchmark.mjs                                # about 12 minutes; measures one machine
+gh workflow run benchmark.yml                           # measures all machines on GitHub; download the artifact
+npm ci --prefix app/assets && node bench/report.mjs     # derives every published number from the raw files
 ```
+<!-- measure:end -->
 
-A run stops without writing anything if a page differs between arms, a request fails, an arm
+These commands are the ones of the [tutorial](https://korczis.github.io/nette-benchmark/academy/reproduce);
+CI runs those it can with every change.
+
+A machine is rejected, and its file holds only the reason, if a page differs between arms, a request fails, an arm
 cannot keep up, or the hypervisor takes CPU time away.
 
 ## Run the app
 
+<!-- app:begin -->
 ```bash
-docker build -f docker/Dockerfile -t nette-bench:local .
-docker run --rm -p 127.0.0.1:8081:80 nette-bench:local
+docker build -f docker/Dockerfile -t nette-bench:local .  # builds the application
+docker run --rm -p 127.0.0.1:8081:80 nette-bench:local    # serves it at http://127.0.0.1:8081 until you stop it
 ```
+<!-- app:end -->
 
 | Address | What it is |
 | --- | --- |
 | `/`, `/projects`, `/projects/<category>` | the measured pages, rendered from `data/projects.json` |
+| `/academy`, `/academy/<lesson>` | lessons and demos, from `data/academy.json` |
 | `/results`, `/paper` | the measurements and the write-up, rendered from `bench/results/results.json` |
 | `/cs`, `/cs/results`, … | every page in Czech |
 | `/api/rounds.csv` | every single measured run, [described here](docs/DATA.md) |
-| `/api/catalogue.json`, `/api/results.json`, `/api/openapi.json` | the same data as JSON, open to any origin |
+| `/api/catalogue.json`, `/api/results.json`, `/api/academy.json`, `/api/openapi.json` | the same data as JSON, open to any origin |
 | `/sitemap.xml`, `/robots.txt`, `/llms.txt`, `/healthz` | derived from the routes and the catalogue |
 
 Agents can read the same data through a [local MCP server](mcp/README.md).
@@ -68,7 +91,7 @@ Agents can read the same data through a [local MCP server](mcp/README.md).
 ## Test it
 
 ```bash
-node --test tests/*.test.mjs                          # statistics, report, translations, MCP server
+node --test tests/*.test.mjs                          # statistics, report, demos, translations, MCP server
 tests/smoke.sh http://127.0.0.1:8081                  # every route and header
 bench/security-check.sh http://127.0.0.1:8081         # writes docs/SECURITY.md
 docker run --rm --network host -v "$PWD:/repo" -w /repo/tests/browser \
@@ -83,17 +106,17 @@ deployed only when they pass, and is then tested again in a browser at its publi
 ```
 app/      the Nette application; app/assets builds the CSS and vendor scripts
 bench/    benchmark.mjs (protocol), stats.mjs, report.mjs, server/ (the arms), driver/ (load generators)
-data/     projects.json, extracted from the hub by bench/extract-data.py
+data/     projects.json (extracted from the hub by bench/extract-data.py), academy.json, commands.json
 deploy/   deploy.sh, for the live app on a private host
 docker/   the application image
 docs/     DECISIONS.md, DATA.md, SECURITY.md, screenshots
 mcp/      the MCP server
-scripts/  build-pages.mjs, which snapshots the app for GitHub Pages
+scripts/  build-pages.mjs snapshots the app for GitHub Pages; docs.mjs keeps this page in step
 tests/    unit, HTTP and browser tests
 ```
 
 The interface uses Tailwind 4, Flowbite 4 and Alpine.js. The results page adds an ECharts chart and
-a p5.js load simulator, loaded only when they come into view. Everything is self-hosted.
+a p5.js load simulator, and the academy its own charts, loaded only when they come into view. Everything is self-hosted.
 
 ## Licence
 
