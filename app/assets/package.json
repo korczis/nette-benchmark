@@ -14,6 +14,7 @@
   "dependencies": {
     "@alpinejs/csp": "^3.17.6",
     "echarts": "^6.1.0",
-    "flowbite": "^4.0.2"
+    "flowbite": "^4.0.2",
+    "p5": "^1.11.13"
   }
 }
