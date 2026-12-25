@@ -92,6 +92,7 @@ function handle(msg) {
     return fail(null, -32600, 'invalid request');
   }
   const { id, method, params } = msg;
+  if (id === undefined) return; // a notification is never answered
   if (method === 'initialize') {
     return reply(id, {
       protocolVersion: PROTOCOLS.includes(params?.protocolVersion)
@@ -100,7 +101,6 @@ function handle(msg) {
       serverInfo: { name: 'nette-benchmark-catalogue', version: '1.0.0' },
     });
   }
-  if (id === undefined) return; // a notification is never answered
   if (method === 'ping') return reply(id, {});
   if (method === 'tools/list') return reply(id, { tools: TOOLS });
   if (method === 'tools/call') {

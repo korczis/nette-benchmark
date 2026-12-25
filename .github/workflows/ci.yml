@@ -28,12 +28,12 @@ jobs:
           npm audit --prefix tests/browser
       - name: Known vulnerabilities (Composer) and PHPStan
         run: |
-          docker run --rm -v "$PWD/app:/app" composer:2 sh -c \
+          docker run --rm -v "$PWD/app:/app" composer:2@sha256:e9b7acaf51666397cca0df2e570b7e1bf01a3bb8154737244025b6e215baaa0e sh -c \
             'composer validate --strict --no-check-publish && composer install --no-interaction --quiet && composer audit && vendor/bin/phpstan analyse --no-progress'
       - name: Shell scripts and workflows
         run: |
           shellcheck --severity=warning bench/*.sh tests/*.sh deploy/*.sh docker/*.sh
-          docker run --rm -v "$PWD:/repo:ro" -w /repo rhysd/actionlint:1.7.7 -color
+          docker run --rm -v "$PWD:/repo:ro" -w /repo rhysd/actionlint:1.7.7@sha256:887a259a5a534f3c4f36cb02dca341673c6089431057242cdc931e9f133147e9 -color
       - name: Unit tests (statistics, report, MCP server)
         run: node --test tests/*.test.mjs
       - name: Published numbers match the raw measurements
@@ -53,7 +53,7 @@ jobs:
           if git ls-files -z \
              | grep -zvE '\.(png|svg|ico)$' \
              | xargs -0 grep -nIEo \
-                 '([0-9a-f]{2}:){5}[0-9a-f]{2}|\b100\.(6[4-9]|[7-9][0-9]|1[0-1][0-9]|12[0-7])\.[0-9]+\.[0-9]+|[a-z0-9-]+\.ts\.net|[a-z0-9-]+\.local\b' \
+                 '([0-9a-f]{2}:){5}[0-9a-f]{2}|\b100\.(6[4-9]|[7-9][0-9]|1[0-1][0-9]|12[0-7])\.[0-9]+\.[0-9]+|\b(10\.[0-9]+|172\.(1[6-9]|2[0-9]|3[01])|192\.168)\.[0-9]+\.[0-9]+\b|[a-z0-9-]+\.ts\.net|[a-z0-9-]+\.local\b' \
              2>/dev/null; then
             echo "::error::A network identifier leaked into a tracked file."
             exit 1

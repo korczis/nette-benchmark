@@ -82,6 +82,7 @@ for (const a of ['app.css', 'flowbite.min.js', 'alpine.min.js', 'echarts.min.js'
 
 // 404 page (GitHub Pages serves /404.html for unknown paths).
 const notFound = await get('/projects/__page_not_found__');
+if (notFound.status !== 404) throw new Error(`404 page: HTTP ${notFound.status}`);
 await write('404.html', rewrite(notFound.body));
 
 // The commit this site was built from, so a check can tell which version production serves.

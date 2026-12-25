@@ -31,7 +31,7 @@ final class ApiPresenter extends BasePresenter
         $response = $this->getHttpResponse();
         $response->setContentType('application/json', 'UTF-8');
         $response->setHeader('Access-Control-Allow-Origin', '*');
-        $response->setHeader('Cache-Control', 'public, max-age=300');
+        $response->setHeader('Cache-Control', $response->getCode() === 200 ? 'public, max-age=300' : 'no-store');
         return new TextResponse(Json::encode($payload, pretty: true) . "\n");
     }
 

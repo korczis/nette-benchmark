@@ -34,23 +34,23 @@
 <ul class="mt-3 list-disc space-y-2 ps-6">
 	<li n:foreach="$results['arms'] as $arm"><strong class="font-semibold text-heading">{$arm['name']}.</strong> {$arm['what']}.</li>
 </ul>
-<p class="mt-3">All arms share one container, one nginx process with two workers, and one PHP-FPM pool with eight fixed workers; only the listening port differs (<a class="text-fg-brand underline" href="https://github.com/korczis/nette-benchmark/blob/main/bench/server/nginx.conf" rel="noreferrer">configuration</a>). Opcache and its tracing JIT are on. A fifth port serves the static arm a second time. It is an A/A control: any difference between the two is noise.</p>
+<p class="mt-3">All arms share one container, one nginx process with two workers, and one PHP-FPM pool with eight fixed workers. Each arm has its own port and its own few lines of nginx configuration (<a class="text-fg-brand underline" href="https://github.com/korczis/nette-benchmark/blob/main/bench/server/nginx.conf" rel="noreferrer">configuration</a>). Opcache and its tracing JIT are on. A fifth port serves the static arm a second time. It is an A/A control: any difference between the two is noise.</p>
 <p class="mt-3">The workload is the home page, the project list and one category page, requested in turn. They render a catalogue of 21 projects from a JSON file. There is no database, session or form.</p>
 
 <h2 id="method" class="mt-10 text-2xl font-bold text-heading">3. Method</h2>
-<p class="mt-3"><strong class="font-semibold text-heading">Capacity</strong> is measured with wrk, a closed-loop generator, at {implode(', ', array_slice($plan['levels'], 0, -1))} and {$h['concurrency']} connections for {$plan['seconds']} seconds per run. A closed loop slows down with the server and so hides queueing <a class="text-fg-brand underline" href="#ref-1">[1]</a>, which makes it unsuitable for latency. <strong class="font-semibold text-heading">Latency</strong> is therefore measured separately with oha at fixed request rates, with correction for coordinated omission <a class="text-fg-brand underline" href="#ref-6">[6]</a>. The rates are 25, 50 and 75&nbsp;% of what Nette can serve on that machine and are the same for every arm.</p>
-<p class="mt-3"><strong class="font-semibold text-heading">Cost.</strong> CPU time per request is read from the control group of the server container. Unlike throughput it does not depend on how many CPUs the server was given.</p>
+<p class="mt-3"><strong class="font-semibold text-heading">Capacity</strong> is measured with wrk, a closed-loop generator, at {implode(', ', array_slice($plan['levels'], 0, -1))} and {$h['concurrency']} connections for {$plan['seconds']} seconds per run. A closed loop slows down with the server and so hides queueing <a class="text-fg-brand underline" href="#ref-1">[1]</a>, which makes it unsuitable for latency. <strong class="font-semibold text-heading">Latency</strong> is therefore measured separately with oha at fixed request rates, with correction for coordinated omission <a class="text-fg-brand underline" href="#ref-6">[6]</a>. The rates are 25, 50 and 75&nbsp;% of the throughput Nette reached with 16 connections on that machine, which is what we call its capacity. They are the same for every arm.</p>
+<p class="mt-3"><strong class="font-semibold text-heading">Cost.</strong> CPU time per request is read from the control group of the server container. It is the measure that best carries over to another number of CPUs, although we tested only two.</p>
 <p class="mt-3"><strong class="font-semibold text-heading">Isolation.</strong> Server and load generator are pinned to different physical cores. Sibling threads of one core never end up on both sides.</p>
 <p class="mt-3"><strong class="font-semibold text-heading">Repetition.</strong> The whole experiment runs on {$plan['runners']} separate virtual machines. Each repeats every capacity run {$plan['rounds']} times and every latency run {$plan['latencyRounds']} times, in a new random order each round, because a fixed order can bias a result <a class="text-fg-brand underline" href="#ref-4">[4]</a>. We report the median of the machine medians. Intervals come from a bootstrap that resamples machines first and rounds second, since rounds on one machine are not independent <a class="text-fg-brand underline" href="#ref-2">[2]</a> <a class="text-fg-brand underline" href="#ref-3">[3]</a>. Ratios are formed within a round.</p>
 <p class="mt-3"><strong class="font-semibold text-heading">Validity.</strong> A run is discarded as a whole if any of these fails:</p>
 <ul class="mt-3 list-disc space-y-2 ps-6">
 	<li>every page has the same SHA-256 on every arm, before and after the measurement;</li>
-	<li>every response is a 200, with no connection error or timeout;</li>
-	<li>the cached arm answers from its cache and no other arm does;</li>
-	<li>every arm keeps up with the fixed request rate;</li>
-	<li>the hypervisor takes less than {$plan['limits']['stealPercent']}&nbsp;% of the CPU time.</li>
+	<li>every answered request is a 200 of the expected size, with no connection error or timeout; requests still in flight when a run ends are not counted;</li>
+	<li>checked before and after the measurement, the cached arm answers from its cache and no other arm does;</li>
+	<li>every arm reaches at least 95&nbsp;% of the fixed request rate;</li>
+	<li>the hypervisor takes no more than {$plan['limits']['stealPercent']}&nbsp;% of the CPU time.</li>
 </ul>
-<p class="mt-3">If the load generator is busy while the server is not, the result is published as a lower bound and marked ≥.</p>
+<p class="mt-3">If the load generator is busy while the server is not, the throughput is a lower bound and is marked ≥ on the results page.</p>
 
 <h2 id="results" class="mt-10 text-2xl font-bold text-heading">4. Results</h2>
 {include hypotheses, $results}
@@ -65,9 +65,9 @@
 	<li><strong class="font-semibold text-heading">Shared machines.</strong> The runners are virtual machines with unknown neighbours. Absolute numbers will differ elsewhere; ratios are more stable. With this few machines the true coverage of the intervals is unknown.</li>
 	<li><strong class="font-semibold text-heading">Loopback only.</strong> There is no network latency, TLS, compression or browser. For a visitor, a few milliseconds of rendering may be invisible.</li>
 	<li><strong class="font-semibold text-heading">Small workload.</strong> Three pages and 21 projects, no database and no write path. Nothing here ranks frameworks or predicts a larger application.</li>
-	<li><strong class="font-semibold text-heading">Best case for the cache.</strong> Every cached request is a hit. The cost of misses, invalidation and personalised pages is not measured.</li>
+	<li><strong class="font-semibold text-heading">Best case for the cache.</strong> The cache is filled before the measurement and nothing expires. The cost of misses, invalidation and personalised pages is not measured.</li>
 	<li><strong class="font-semibold text-heading">One configuration.</strong> Opcache, the JIT and the pool size are part of what was tested and were not varied.</li>
-	<li><strong class="font-semibold text-heading">Unequal headers.</strong> Bodies are identical; response headers differ by a few dozen bytes between arms.</li>
+	<li><strong class="font-semibold text-heading">Unequal headers.</strong> Bodies are identical; response headers differ by up to about 100 bytes between arms, out of about 25,000.</li>
 	<li><strong class="font-semibold text-heading">One author.</strong> The Nette code was written for this experiment with AI assistance and was not reviewed by a Nette expert. A better implementation may be faster.</li>
 </ul>
 
@@ -75,7 +75,7 @@
 <p class="mt-3">TechEmpower <a class="text-fg-brand underline" href="#ref-5">[5]</a> compares many frameworks on synthetic tasks such as JSON serialisation and database queries. We compare ways of serving one real page set and add a floor and a cache, to show where the cost comes from. The method follows work on open and closed load models <a class="text-fg-brand underline" href="#ref-1">[1]</a>, on repeated measurement and intervals <a class="text-fg-brand underline" href="#ref-2">[2]</a> <a class="text-fg-brand underline" href="#ref-3">[3]</a>, and on hidden bias in experimental setups <a class="text-fg-brand underline" href="#ref-4">[4]</a>.</p>
 
 <h2 id="reproduce" class="mt-10 text-2xl font-bold text-heading">8. Reproduction</h2>
-<p class="mt-3">The <a class="text-fg-brand underline" href="https://github.com/korczis/nette-benchmark" rel="noreferrer">repository</a> holds the application, the harness and the raw rounds. With Docker, Node 22 and four CPUs, <code class="rounded-sm bg-neutral-secondary-medium px-1">node bench/benchmark.mjs</code> measures one machine, and the Benchmark workflow measures all of them. <code class="rounded-sm bg-neutral-secondary-medium px-1">node bench/report.mjs</code> derives every number on this page from the raw files. The published run used commit {$results['commit']|substr:0,7} and nginx {$results['versions']['nginx']} on:</p>
+<p class="mt-3">The <a class="text-fg-brand underline" href="https://github.com/korczis/nette-benchmark" rel="noreferrer">repository</a> holds the application, the harness and the raw rounds. With Docker, Node 22 and four CPUs, <code class="rounded-sm bg-neutral-secondary-medium px-1">node bench/benchmark.mjs</code> measures one machine, and the Benchmark workflow measures all of them. <code class="rounded-sm bg-neutral-secondary-medium px-1">node bench/report.mjs</code> derives every measured number on this page from the raw files. The published run used commit {$results['commit']|substr:0,7} and nginx {$results['versions']['nginx']} on:</p>
 <ul class="mt-3 list-disc space-y-2 ps-6">
 	<li n:foreach="array_count_values(array_column($results['runners'], 'cpu')) as $cpu => $count">{$count} × {$cpu}</li>
 </ul>
