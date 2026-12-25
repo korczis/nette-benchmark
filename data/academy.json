@@ -27,7 +27,7 @@
     {
       "slug": "few-machines",
       "demo": "survey",
-      "title": "What an interval from a few machines means",
+      "title": "What a few machines can tell",
       "title_cs": "Co znamená interval z několika strojů",
       "summary": "Repeat the same survey forty times and count how often its interval misses the truth.",
       "summary_cs": "Zopakujte stejné měření čtyřicetkrát a spočítejte, kolikrát interval minul skutečnost."
