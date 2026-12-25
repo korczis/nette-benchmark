@@ -8,7 +8,7 @@
 <ol class="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
 	<li n:foreach="$lessons as $slug => $lesson" class="relative flex flex-col rounded-base border border-default bg-neutral-primary p-5 transition hover:border-brand">
 		<p class="text-base text-body-subtle">{$iterator->counter}. {if $lesson['demo']}{_'Interactive demo'}{else}{_'Tutorial'}{/if}</p>
-		<h2 class="mt-1 text-lg font-semibold text-heading"><a class="after:absolute after:inset-0" href="{page("/academy/$slug")}">{$lesson['title']}</a></h2>
+		<h2 class="mt-1 text-lg font-semibold text-heading"><a class="flex min-h-11 items-center after:absolute after:inset-0" href="{page("/academy/$slug")}">{$lesson['title']}</a></h2>
 		<p class="mt-2 text-base text-body">{$lesson['summary']}</p>
 	</li>
 </ol>
