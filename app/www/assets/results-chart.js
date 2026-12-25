@@ -1,14 +1,14 @@
 // The chart on /results. The metric lives in the URL, so a view is a link.
 (() => {
-  const { data, colours, ink, line, num, onTheme, loadOnView, setParam, reduced } = window.viz;
+  const { data, text, colours, ink, line, num, onTheme, loadOnView, setParam, reduced } = window.viz;
   const el = document.getElementById('results-chart');
   const buttons = [...document.querySelectorAll('[data-metric]')];
   // Capacity is measured per connection count, latency per offered load.
   const METRICS = {
-    rps: { name: 'Requests per second', rows: data.capacity, x: 'concurrency', y: 'rps' },
-    cpu: { name: 'CPU time per request (ms)', rows: data.capacity, x: 'concurrency', y: 'cpuMs' },
-    p50: { name: 'Latency p50 (ms)', rows: data.latency, x: 'load', y: 'p50' },
-    p99: { name: 'Latency p99 (ms)', rows: data.latency, x: 'load', y: 'p99' },
+    rps: { name: text('rps'), rows: data.capacity, x: 'concurrency', y: 'rps' },
+    cpu: { name: text('cpu'), rows: data.capacity, x: 'concurrency', y: 'cpuMs' },
+    p50: { name: text('p50'), rows: data.latency, x: 'load', y: 'p50' },
+    p99: { name: text('p99'), rows: data.latency, x: 'load', y: 'p99' },
   };
   const SYMBOLS = ['circle', 'rect', 'triangle', 'diamond'];
   let chart = null;
@@ -41,7 +41,7 @@
       },
       xAxis: {
         ...axis, type: 'category', nameGap: 30, axisLine: { lineStyle: { color: line() } },
-        name: m.x === 'load' ? 'Offered load, share of what Nette can serve' : 'Connections',
+        name: m.x === 'load' ? text('load') : text('connections'),
         data: steps.map((s) => (m.x === 'load' ? `${s * 100} %` : String(s))),
       },
       yAxis: {

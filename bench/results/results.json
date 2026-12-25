@@ -47,6 +47,7 @@
   },
   "runners": [
     {
+      "machine": 1,
       "cpu": "AMD EPYC 7763 64-Core Processor",
       "arch": "x86_64",
       "vcpus": 4,
@@ -58,6 +59,7 @@
       "cachedShare": 0.886178356366617
     },
     {
+      "machine": 2,
       "cpu": "AMD EPYC 9V74 80-Core Processor",
       "arch": "x86_64",
       "vcpus": 4,
@@ -69,6 +71,7 @@
       "cachedShare": 0.9040348704116963
     },
     {
+      "machine": 3,
       "cpu": "Intel(R) Xeon(R) 6975P-C",
       "arch": "x86_64",
       "vcpus": 4,
@@ -80,6 +83,7 @@
       "cachedShare": 0.9331581845646116
     },
     {
+      "machine": 4,
       "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
       "arch": "x86_64",
       "vcpus": 4,
@@ -91,6 +95,7 @@
       "cachedShare": 0.9349430950437159
     },
     {
+      "machine": 5,
       "cpu": "AMD EPYC 9V74 80-Core Processor",
       "arch": "x86_64",
       "vcpus": 4,
@@ -102,6 +107,7 @@
       "cachedShare": 0.8792443475636913
     }
   ],
+  "rejected": [],
   "arms": [
     {
       "id": "static",

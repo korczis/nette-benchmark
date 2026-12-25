@@ -98,6 +98,15 @@ final class ApiPresenter extends BasePresenter
         $this->sendResponse($this->json($results ?? ['error' => 'results not available in this deployment']));
     }
 
+    public function actionRounds(): void
+    {
+        $csv = $this->results->rounds() ?? $this->error('No measured runs in this deployment.');
+        $response = $this->getHttpResponse();
+        $response->setContentType('text/csv', 'UTF-8');
+        $response->setHeader('Access-Control-Allow-Origin', '*');
+        $this->sendResponse(new TextResponse($csv));
+    }
+
     public function actionOpenapi(): void
     {
         $base = $this->siteUrl();
@@ -125,6 +134,18 @@ final class ApiPresenter extends BasePresenter
                         'responses' => [
                             '200' => $this->jsonBody('The results.'),
                             '404' => $this->jsonBody('Results not bundled in this deployment.'),
+                        ],
+                    ],
+                ],
+                '/rounds.csv' => [
+                    'get' => [
+                        'summary' => 'Every single measured run on every machine.',
+                        'operationId' => 'getRounds',
+                        'responses' => [
+                            '200' => [
+                                'description' => 'One row per run.',
+                                'content' => ['text/csv' => ['schema' => ['type' => 'string']]],
+                            ],
                         ],
                     ],
                 ],

@@ -39,7 +39,8 @@ const docker = (...args) => execFileSync('docker', args, { encoding: 'utf8', max
 const inDriver = (...args) => docker('exec', DRIVER, ...args);
 const inServer = (script) => docker('exec', SERVER, 'sh', '-c', script).trim();
 const say = (text) => console.error(`==> ${text}`);
-const invalid = (reason) => { throw new Error(`INVALID RUN: ${reason}`); };
+class InvalidRun extends Error {}
+const invalid = (reason) => { throw new InvalidRun(reason); };
 
 /** Splits the CPUs in two without putting SMT siblings of one core on both sides. */
 function splitCpus() {
@@ -212,6 +213,8 @@ function main() {
       nginx: inServer('nginx -v 2>&1').replace(/.*\//, ''),
       nette: version('nette/application'),
       latte: version('latte/latte'),
+      wrk: inDriver('sh', '-c', 'wrk -v 2>&1 | head -1').split(' ')[1],
+      oha: inDriver('oha', '--version').trim().split(' ')[1],
     },
     footprint: {
       imageBytes: Number(docker('image', 'inspect', 'nette-bench:nette', '-f', '{{.Size}}')),
@@ -224,9 +227,23 @@ function main() {
     },
     rounds,
   };
+  write(result);
+}
+
+function write(result) {
   mkdirSync(dirname(resolve(opt.out)), { recursive: true });
   writeFileSync(opt.out, `${JSON.stringify(result, null, 1)}\n`);
   say(`Wrote ${opt.out}`);
 }
 
-try { main(); } finally { cleanup(); }
+try {
+  main();
+} catch (error) {
+  // A rejected machine leaves a file too, so the report can say how many there were and why.
+  if (error instanceof InvalidRun) {
+    write({ schema: 'nette-benchmark/raw/v2', generatedAt: new Date().toISOString(), seed, invalid: error.message });
+  }
+  throw error;
+} finally {
+  cleanup();
+}

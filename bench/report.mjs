@@ -17,12 +17,15 @@ export const ARMS = [
   { id: 'floor', name: 'PHP floor', what: 'PHP-FPM sends the prebuilt file, no framework' },
   { id: 'nette', name: 'Nette', what: 'Nette renders every request' },
 ];
-const MIN_RUNNERS = 3;
+// The range of n machines covers the true median with probability 1 - 2 / 2^n: 94 % for five,
+// but only 75 % for three.
+const MIN_RUNNERS = 5;
 
 /** Groups one measure as [runner][round], the shape estimate() resamples. */
 const grouped = (raws, match, measure) => raws.map((raw) => raw.rounds.filter(match).map(measure));
 
-export function summarise(raws) {
+export function summarise(all) {
+  const raws = all.filter((raw) => !raw.invalid);
   if (raws.length < MIN_RUNNERS) throw new Error(`needs at least ${MIN_RUNNERS} valid runners, got ${raws.length}`);
   if (raws.some((r) => r.quick)) throw new Error('a --quick run measures nothing and cannot be reported');
   if (new Set(raws.map((r) => r.commit)).size > 1) throw new Error('the runners measured different commits');
@@ -34,7 +37,9 @@ export function summarise(raws) {
   const at = (arm, concurrency) => (r) => r.kind === 'capacity' && r.arm === arm && r.concurrency === concurrency;
   const capacity = levels.flatMap((concurrency) => ARMS.map(({ id }) => {
     const pick = (measure) => estimate(grouped(raws, at(id, concurrency), measure));
-    const all = raws.flatMap((raw) => raw.rounds.filter(at(id, concurrency)));
+    const runs = raws.flatMap((raw) => raw.rounds.filter(at(id, concurrency)));
+    // wrk runs one thread per connection, at most two, so one connection can fill only one CPU.
+    const busy = limits.driverPercent * (Math.min(2, concurrency) / 2);
     return {
       arm: id,
       concurrency,
@@ -43,8 +48,8 @@ export function summarise(raws) {
       p50: pick((r) => r.p50),
       p99: pick((r) => r.p99),
       // The driver, not the server, set this number: the true capacity is at least this.
-      lowerBound: median(all.map((r) => r.driverPercent)) > limits.driverPercent
-        && median(all.map((r) => r.serverPercent)) < limits.serverPercent,
+      lowerBound: median(runs.map((r) => r.driverPercent)) > busy
+        && median(runs.map((r) => r.serverPercent)) < limits.serverPercent,
     };
   }));
   const latency = loads.flatMap((load) => ARMS.map(({ id }) => {
@@ -88,6 +93,7 @@ export function summarise(raws) {
       const { cpu: model, arch, vcpus, threadsPerCore, stealPercent } = raw.host;
       const rate = (arm) => median(raw.rounds.filter(at(arm, top)).map(rps));
       return {
+        machine: raw.machine,
         cpu: model, arch, vcpus, threadsPerCore, stealPercent,
         staticRps: rate('static'),
         netteRps: rate('nette'),
@@ -95,6 +101,7 @@ export function summarise(raws) {
         cachedShare: median(paired(raw, 'cached', 'static', rps)),
       };
     }),
+    rejected: all.filter((raw) => raw.invalid).map(({ machine, invalid }) => ({ machine, reason: invalid })),
     arms: ARMS,
     capacity,
     latency,
@@ -128,7 +135,7 @@ function readme(results) {
     '| --- | ---: | ---: | ---: |',
     ...rows,
     '',
-    `Medians with 95 % bootstrap intervals over ${results.plan.runners} GitHub-hosted runners, ${results.plan.rounds} rounds each, measured at commit \`${results.commit.slice(0, 7)}\`.`,
+    `Medians with 95 % bootstrap intervals over ${results.plan.runners} GitHub-hosted runners, ${results.plan.rounds} capacity and ${results.plan.latencyRounds} latency rounds each, measured at commit \`${results.commit.slice(0, 7)}\`.`,
     '',
     '![Requests per second and CPU time per request for the four arms, on logarithmic axes](docs/results.svg)',
   ].join('\n');
@@ -165,17 +172,47 @@ function figure(results, root) {
   return `${svg}\n`;
 }
 
+/** The raw files with the number of the machine from the file name, in numeric order. */
+export function load(dir) {
+  return readdirSync(dir).filter((f) => f.endsWith('.json'))
+    .map((f) => ({ ...JSON.parse(readFileSync(join(dir, f), 'utf8')), machine: Number(/(\d+)\.json$/.exec(f)[1]) }))
+    .sort((a, b) => a.machine - b.machine);
+}
+
+/** Every single run as one CSV row, in the order it was measured. */
+export function csv(raws) {
+  const columns = {
+    machine: (r, raw) => raw.machine,
+    kind: (r) => r.kind,
+    round: (r) => r.round,
+    arm: (r) => r.arm,
+    connections: (r) => r.concurrency,
+    load: (r) => r.load,
+    offered_rps: (r) => r.rate,
+    requests: (r) => r.requests,
+    rps: (r) => r.rps,
+    p50_ms: (r) => r.p50,
+    p99_ms: (r) => r.p99,
+    cpu_ms_per_request: (r) => r.cpuMsPerRequest,
+    server_cpu_percent: (r) => r.serverPercent,
+    driver_cpu_percent: (r) => r.driverPercent,
+  };
+  const lines = raws.filter((raw) => !raw.invalid)
+    .flatMap((raw) => raw.rounds.map((r) => Object.values(columns).map((get) => get(r, raw) ?? '').join(',')));
+  return `${[Object.keys(columns).join(','), ...lines].join('\n')}\n`;
+}
+
 function main() {
   const { values: opt } = parseArgs({ options: { check: { type: 'boolean', default: false } } });
   const root = resolve(fileURLToPath(import.meta.url), '../..');
-  const dir = join(root, 'bench/results/raw');
-  const raws = readdirSync(dir).filter((f) => f.endsWith('.json')).sort().map((f) => JSON.parse(readFileSync(join(dir, f), 'utf8')));
+  const raws = load(join(root, 'bench/results/raw'));
   const results = summarise(raws);
   const page = readFileSync(join(root, 'README.md'), 'utf8');
   const block = /(<!-- results:begin -->\n)[\s\S]*?(\n<!-- results:end -->)/;
   if (!block.test(page)) throw new Error('README.md has no results block');
   const files = {
     'bench/results/results.json': `${JSON.stringify(results, null, 2)}\n`,
+    'bench/results/rounds.csv': csv(raws),
     'docs/results.svg': figure(results, root),
     'README.md': page.replace(block, (_, begin, end) => begin + readme(results) + end),
   };

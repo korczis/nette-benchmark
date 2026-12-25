@@ -31,6 +31,21 @@ final class Catalogue
         $this->projects = $data['projects'];
     }
 
+    /** The catalogue with every text in the given language, under the same keys. */
+    public function in(string $language): self
+    {
+        $copy = clone $this;
+        foreach ($copy->categories as &$category) {
+            $category['name'] = $category["name_$language"] ?? $category['name'];
+            $category['description'] = $category["description_$language"] ?? $category['description'];
+        }
+        foreach ($copy->projects as &$project) {
+            $project['tagline'] = $project["tagline_$language"] ?? $project['tagline'];
+            $project['summary'] = $project["summary_$language"] ?? $project['summary'];
+        }
+        return $copy;
+    }
+
     public function source(): string
     {
         return $this->source;

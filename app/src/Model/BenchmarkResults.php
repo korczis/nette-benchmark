@@ -21,4 +21,11 @@ final class BenchmarkResults
             ? Json::decode(FileSystem::read($this->file), forceArrays: true)
             : null;
     }
+
+    /** Every single run as CSV, or null when not bundled. */
+    public function rounds(): ?string
+    {
+        $file = dirname($this->file) . '/rounds.csv';
+        return is_file($file) ? FileSystem::read($file) : null;
+    }
 }
