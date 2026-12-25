@@ -1,0 +1,16 @@
+{import '../../@parts.latte'}
+{var $cpu = array_column(array_filter($results['capacity'], fn($c) => $c['concurrency'] === $results['headline']['concurrency']), 'cpuMs', 'arm')}
+<p>Každá stránka tohoto webu je jeden požadavek, který projde čtyřmi kroky. Kód níže není opsaný. Stránka ho čte přímo z běžící aplikace, takže nemůže zastarat.</p>
+<h2 id="route">1. Router vybere presenter</h2>
+<p>Adresa se porovnává se seznamem cest odshora dolů. Poslední část každého řádku jmenuje presenter a jeho akci. Hranaté závorky znamenají, že jazyk je nepovinný, takže jeden řádek slouží oběma jazykům.</p>
+{include excerpt, method('App\Core\RouterFactory', 'createRouter')}
+<h2 id="presenter">2. Presenter shromáždí data</h2>
+<p>Pro stránku jedné kategorie zavolá Nette tuto metodu a předá jí kategorii z adresy. Neznámá kategorie skončí chybou 404. Zbytek jsou hodnoty předané šabloně.</p>
+{include excerpt, method('App\Presentation\Projects\ProjectsPresenter', 'renderCategory')}
+<h2 id="model">3. Model odpovídá na otázky</h2>
+<p>Presenter neví, kde jsou projekty uložené. Ptá se katalogu a ten je načetl z jediného souboru JSON.</p>
+{include excerpt, method('App\Model\Catalogue', 'byCategory')}
+<h2 id="template">4. Latte zapíše HTML</h2>
+<p>Latte šablonu jednou přeloží do třídy v PHP a tu pak spouští při každém požadavku. Každou vypsanou hodnotu ošetří podle místa, kde stojí, ať je to text, atribut nebo skript.</p>
+<h2 id="cost">Kolik to stojí</h2>
+<p>Bez jakékoli cache zaberou tyto kroky {$cpu['nette']['value']|num}&nbsp;ms procesorového času, kdežto odeslání téže stránky jako souboru {$cpu['static']['value']|num}&nbsp;ms. Celé srovnání je ve <a href="{page('/results')}">výsledcích</a>.</p>

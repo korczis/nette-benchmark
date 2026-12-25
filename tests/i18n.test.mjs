@@ -1,5 +1,5 @@
 // Every text of the site exists in every language: no text outside the dictionary, no missing or
-// unused entry, and the two versions of the paper hold the same sections, sources and numbers.
+// unused entry, and the two versions of the paper and of each lesson hold the same sections, sources and numbers.
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { test } from 'node:test';
@@ -7,12 +7,17 @@ import { test } from 'node:test';
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 const files = (dir, ext) => readdirSync(new URL(`../${dir}`, import.meta.url), { recursive: true })
   .filter((f) => f.endsWith(ext)).map((f) => `${dir}/${f}`);
-const PAPERS = ['en', 'cs'].map((language) => `app/src/Presentation/Paper/${language}.latte`);
+// Prose is translated as a whole page: pairs of an English and a Czech file.
+const LESSONS = 'app/src/Presentation/Academy/lessons';
+const PROSE = [
+  ['en', 'cs'].map((language) => `app/src/Presentation/Paper/${language}.latte`),
+  ...files(LESSONS, '.en.latte').map((file) => [file, file.replace('.en.', '.cs.')]),
+];
 const dictionary = JSON.parse(read('app/lang/cs.json'));
 const templates = files('app/src/Presentation', '.latte');
 
 // Names that are the same in every language.
-const NAMES = ['korczis', 'Nette benchmark', 'Nette', 'PHP', 'Latte · Tailwind · Flowbite', 'API', 'MCP ↗', 'llms.txt', 'JSON', 'CSV', 'commit', 'p50 ms', 'p99 ms'];
+const NAMES = ['korczis', 'Nette benchmark', 'Nette', 'PHP', 'Latte · Tailwind · Flowbite', 'API', 'MCP ↗', 'llms.txt', 'JSON', 'CSV', 'commit', 'README', 'p50 ms', 'p99 ms'];
 
 /** What a reader sees of a template outside its tags: text and the spoken or shown attributes. */
 export function literals(template) {
@@ -53,8 +58,8 @@ test('the check sees a text that is not in the dictionary', () => {
   assert.deepEqual(literals("<p class=\"a\" title=\"{_'Hello'}\">{_'text'} <b>PHP {$v}</b></p>{* note *}"), []);
 });
 
-test('no template outside the paper holds a text of its own', () => {
-  for (const file of templates.filter((f) => !PAPERS.includes(f))) {
+test('no template outside the translated prose holds a text of its own', () => {
+  for (const file of templates.filter((f) => !PROSE.flat().includes(f))) {
     assert.deepEqual(literals(read(file)), [], file);
   }
 });
@@ -66,7 +71,7 @@ test('the dictionary holds every text and nothing else', () => {
 });
 
 test('a translation keeps the placeholders and is not empty', () => {
-  const slots = (s) => (s.match(/%[ds]|\{n\}/g) ?? []).join();
+  const slots = (s) => (s.match(/%[ds]|\{\w+\}/g) ?? []).sort().join();
   for (const [english, czech] of Object.entries(dictionary)) {
     assert.ok(czech.trim(), english);
     assert.equal(slots(czech), slots(english), english);
@@ -79,7 +84,7 @@ test('the catalogue has every text in Czech', () => {
   for (const row of categories) for (const key of ['name', 'description']) assert.ok(row[`${key}_cs`], `${row.key} ${key}`);
 });
 
-test('both versions of the paper have the same sections, items, sources and numbers', () => {
+test('both versions of the paper and of every lesson have the same sections, items, sources and numbers', () => {
   const outline = (file) => {
     const text = read(file);
     return {
@@ -91,5 +96,5 @@ test('both versions of the paper have the same sections, items, sources and numb
         .map((m) => m[0].replace(/date:'[^']*'/, 'date')).sort(),
     };
   };
-  assert.deepEqual(outline(PAPERS[1]), outline(PAPERS[0]));
+  for (const [english, czech] of PROSE) assert.deepEqual(outline(czech), outline(english), czech);
 });

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Presentation\Api;
 
+use App\Core\Translator;
+use App\Model\Academy;
 use App\Model\BenchmarkResults;
 use App\Model\Catalogue;
 use App\Presentation\BasePresenter;
@@ -21,6 +23,7 @@ final class ApiPresenter extends BasePresenter
     public function __construct(
         private readonly Catalogue $catalogue,
         private readonly BenchmarkResults $results,
+        private readonly Academy $academy,
     ) {
         parent::__construct();
     }
@@ -89,6 +92,25 @@ final class ApiPresenter extends BasePresenter
         ]));
     }
 
+    public function actionAcademy(): void
+    {
+        $payload = ['commands' => $this->academy->commands('en'), 'lessons' => []];
+        foreach (array_keys(Translator::Languages) as $language) {
+            $address = $this->siteUrl() . (new Translator($language))->path('/academy/');
+            foreach ($this->academy->lessons($language) as $slug => $lesson) {
+                $payload['lessons'][] = [
+                    'slug' => $slug,
+                    'language' => $language,
+                    'title' => $lesson['title'],
+                    'summary' => $lesson['summary'],
+                    'demo' => $lesson['demo'],
+                    'url' => $address . $slug,
+                ];
+            }
+        }
+        $this->sendResponse($this->json($payload));
+    }
+
     public function actionResults(): void
     {
         $results = $this->results->load();
@@ -147,6 +169,13 @@ final class ApiPresenter extends BasePresenter
                                 'content' => ['text/csv' => ['schema' => ['type' => 'string']]],
                             ],
                         ],
+                    ],
+                ],
+                '/academy.json' => [
+                    'get' => [
+                        'summary' => 'The lessons of the academy in every language, and the commands they teach.',
+                        'operationId' => 'getAcademy',
+                        'responses' => ['200' => $this->jsonBody('Lessons and commands.')],
                     ],
                 ],
                 '/openapi.json' => [

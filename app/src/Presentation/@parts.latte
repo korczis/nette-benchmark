@@ -47,3 +47,19 @@
 	</table>
 </div>
 {/define}
+
+{define excerpt, App\Core\Excerpt $source}
+<figure class="mt-3 rounded-base border border-default bg-neutral-primary">
+	<figcaption class="border-b border-default px-3"><a class="inline-flex min-h-11 items-center break-all" href="{$source->url}" rel="noreferrer">{$source->path}</a></figcaption>
+	<pre class="overflow-x-auto p-3 text-sm leading-6 text-heading" tabindex="0" role="region" aria-label="{$source->path}">{$source->code}</pre>
+</figure>
+{/define}
+
+{define commandList, array $rows}
+<dl class="mt-3 space-y-4">
+	<div n:foreach="$rows as $row">
+		<dt><pre class="overflow-x-auto rounded-base border border-default bg-neutral-primary p-3 text-sm text-heading" tabindex="0" role="region" aria-label="{_'Command'}">{$row['run']}</pre></dt>
+		<dd class="mt-1 text-body-subtle">{$row['what']|firstUpper}{if $row['ci']} · {_'checked by CI'}{/if}</dd>
+	</div>
+</dl>
+{/define}

@@ -1,0 +1,15 @@
+{import '../../@parts.latte'}
+<p>I generátor zátěže je program a má svůj limit. Když je server rychlejší než generátor, měříte generátor. Dva servery, které jsou na něj oba příliš rychlé, pak vypadají stejně.</p>
+<h2 id="look">Čeho si všimnout</h2>
+<ul>
+<li>Posouvejte jezdec doprava, dokud se obě značky u všech variant nepotkají. Od té chvíle měříte servery.</li>
+<li>Posuňte ho doleva. Nejdřív se oříznou rychlé varianty, takže se poměr zmenší, i když se žádný server nezměnil.</li>
+</ul>
+<h2 id="happened">Stalo se to i tady</h2>
+<p>Jezdec začíná na 7 900 požadavcích za sekundu, což byl limit prvního generátoru v tomto benchmarku. První verze webu proto uváděla několikrát menší rozdíl, než jaký je. <a href="{page('/paper')}#correction">Opravu popisuje článek</a>.</p>
+<h2 id="guard">Jak se tomu bránit</h2>
+<p>Měřte, jak jsou vytížené procesory na obou stranách. Pokud je vytížený generátor a server ne, je číslo jen dolní mezí. Tento benchmark zapisuje obojí pro každý běh, ve sloupcích <code>server_cpu_percent</code> a <code>driver_cpu_percent</code> v <a href="/api/rounds.csv">souboru CSV</a>.</p>
+<details>
+<summary>Dva servery naměří shodně 7 900 požadavků za sekundu. Jsou stejně rychlé?</summary>
+<p>To nelze poznat. Pokud byl limitem generátor, zvládnou oba nejméně tolik a kterýkoli z nich může být mnohonásobně rychlejší.</p>
+</details>

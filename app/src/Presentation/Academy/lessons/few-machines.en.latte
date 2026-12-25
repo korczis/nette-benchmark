@@ -1,0 +1,16 @@
+{import '../../@parts.latte'}
+<p>Machines differ, so one machine is one opinion. Measure several and you get a range. How often does that range contain the value of the typical machine?</p>
+<h2 id="look">What to look for</h2>
+<ul>
+<li>Each bar is one survey, from its lowest machine to its highest. The line is the true value of the typical machine.</li>
+<li>Set three machines. Several surveys miss the line, and nothing in such a survey warns you.</li>
+<li>Add machines. The misses disappear, but the bars grow: more machines make the range safer, not narrower.</li>
+</ul>
+<h2 id="why">Where the percentage comes from</h2>
+<p>A machine is above the typical value with a chance of one half. The range misses only when all <var>n</var> machines fall on the same side, so it contains the value in 1&nbsp;−&nbsp;2/2<sup>n</sup> of cases.</p>
+<h2 id="here">What it means here</h2>
+<p>The published results come from {$results['plan']['runners']} machines. An interval drawn from them cannot be wider than their range, so it cannot be surer than the demo shows for that number. The bars of the demo are random numbers, not measurements.</p>
+<details>
+<summary>Would a hundred rounds on one machine help?</summary>
+<p>Only with the noise of that machine. They say nothing about how the next machine differs.</p>
+</details>

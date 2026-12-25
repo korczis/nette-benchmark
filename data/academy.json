@@ -1,0 +1,52 @@
+{
+  "lessons": [
+    {
+      "slug": "nette-page",
+      "demo": null,
+      "title": "How Nette renders a page",
+      "title_cs": "Jak Nette vykreslí stránku",
+      "summary": "Follow one request from the address to the HTML, in the code that serves this very site.",
+      "summary_cs": "Projděte jeden požadavek od adresy až k HTML, v kódu, který obsluhuje právě tento web."
+    },
+    {
+      "slug": "busy-generator",
+      "demo": "generator",
+      "title": "When the load generator is the limit",
+      "title_cs": "Když výsledek omezí generátor zátěže",
+      "summary": "Turn down a load generator and watch a real difference between two servers disappear.",
+      "summary_cs": "Uberte generátoru zátěže výkon a sledujte, jak skutečný rozdíl mezi servery mizí."
+    },
+    {
+      "slug": "open-and-closed-loop",
+      "demo": "loops",
+      "title": "Why a closed loop hides waiting",
+      "title_cs": "Proč uzavřená smyčka skrývá čekání",
+      "summary": "Stop a server for a moment and compare what two kinds of load generator report about it.",
+      "summary_cs": "Zastavte na chvíli server a porovnejte, co o tom řeknou dva druhy generátoru zátěže."
+    },
+    {
+      "slug": "few-machines",
+      "demo": "survey",
+      "title": "What an interval from a few machines means",
+      "title_cs": "Co znamená interval z několika strojů",
+      "summary": "Repeat the same survey forty times and count how often its interval misses the truth.",
+      "summary_cs": "Zopakujte stejné měření čtyřicetkrát a spočítejte, kolikrát interval minul skutečnost."
+    },
+    {
+      "slug": "cache-hits",
+      "demo": "cache",
+      "title": "How many hits a cache needs",
+      "title_cs": "Kolik zásahů cache potřebuje",
+      "summary": "See why a cache that answers nine requests in ten is still far from a static file.",
+      "summary_cs": "Podívejte se, proč má cache s devíti zásahy z deseti ke statickému souboru stále daleko."
+    },
+    {
+      "slug": "reproduce",
+      "demo": null,
+      "title": "Repeat the experiment yourself",
+      "title_cs": "Zopakujte si experiment sami",
+      "summary": "Check the setup, measure one machine, and derive every published number from raw data.",
+      "summary_cs": "Ověřte prostředí, změřte jeden stroj a odvoďte ze surových dat každé zveřejněné číslo."
+    }
+  ]
+}

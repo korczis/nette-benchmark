@@ -50,11 +50,14 @@ const paths = locs.map((u) => u.replace(/^https?:\/\/[^/]+/, '').replace(basePat
 console.log(`Building Pages site into ${outDir}${basePath ? ` (base ${basePath})` : ''}`);
 
 let count = 0;
+// The assets are the files the pages ask for, never a hand-kept list.
+const assets = new Set(['og.png']);
 for (const p of paths) {
   const res = await get(p);
   if (res.status !== 200) throw new Error(`${p}: HTTP ${res.status}`);
   // / -> index.html ; /projects -> projects.html ; /projects/ai -> projects/ai.html
   const rel = p === '/' ? 'index.html' : `${p.replace(/^\//, '')}.html`;
+  for (const [, name] of res.body.matchAll(/"\/assets\/([\w.-]+)/g)) assets.add(name);
   await write(rel, rewrite(res.body));
   count++;
 }
@@ -67,14 +70,14 @@ for (const f of ['sitemap.xml', 'robots.txt', 'llms.txt']) {
 }
 
 // JSON API endpoints: snapshot to flat files under /api (served as-is by Pages).
-for (const f of ['api/catalogue.json', 'api/results.json', 'api/rounds.csv', 'api/openapi.json']) {
+for (const f of ['api/catalogue.json', 'api/results.json', 'api/rounds.csv', 'api/academy.json', 'api/openapi.json']) {
   const res = await get('/' + f);
   if (res.status !== 200) throw new Error(`${f}: HTTP ${res.status}`);
   await write(f, res.body);
 }
 
 // Assets (binary-safe).
-for (const a of ['app.css', 'flowbite.min.js', 'alpine.min.js', 'echarts.min.js', 'p5.min.js', 'viz.js', 'results-chart.js', 'results-runs.js', 'results-simulator.js', 'theme.js', 'og.png']) {
+for (const a of assets) {
   const res = await get('/assets/' + a, { binary: true });
   if (res.status !== 200) throw new Error(`assets/${a}: HTTP ${res.status}`);
   await write('assets/' + a, res.body);

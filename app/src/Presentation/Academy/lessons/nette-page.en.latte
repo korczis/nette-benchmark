@@ -1,0 +1,16 @@
+{import '../../@parts.latte'}
+{var $cpu = array_column(array_filter($results['capacity'], fn($c) => $c['concurrency'] === $results['headline']['concurrency']), 'cpuMs', 'arm')}
+<p>Every page of this site is one request through four steps. The code below is not a copy. The page reads it from the running application, so it cannot go out of date.</p>
+<h2 id="route">1. The router picks a presenter</h2>
+<p>The address is matched against a list of routes, from the top. The last part of each line names the presenter and its action. The brackets make the language optional, so one line serves both languages.</p>
+{include excerpt, method('App\Core\RouterFactory', 'createRouter')}
+<h2 id="presenter">2. The presenter collects the data</h2>
+<p>For the page of one category, Nette calls this method with the category from the address. An unknown category ends as a 404. The rest are values handed to the template.</p>
+{include excerpt, method('App\Presentation\Projects\ProjectsPresenter', 'renderCategory')}
+<h2 id="model">3. The model answers questions</h2>
+<p>The presenter does not know where the projects are stored. It asks the catalogue, which has read them from one JSON file.</p>
+{include excerpt, method('App\Model\Catalogue', 'byCategory')}
+<h2 id="template">4. Latte writes the HTML</h2>
+<p>Latte compiles a template to a PHP class once and runs that class for each request. It escapes every printed value for the place where it stands, whether that is a text, an attribute or a script.</p>
+<h2 id="cost">What it costs</h2>
+<p>With nothing cached, these steps take {$cpu['nette']['value']|num}&nbsp;ms of CPU time, against {$cpu['static']['value']|num}&nbsp;ms for the same page sent as a file. The <a href="{page('/results')}">results</a> compare them in full.</p>

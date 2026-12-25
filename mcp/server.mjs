@@ -6,7 +6,7 @@
 //   node mcp/server.mjs            # speaks MCP over stdin/stdout
 //
 // Tools: list_categories, list_projects (optional category filter), get_project (by repo),
-// get_results (the committed benchmark results).
+// get_results (the committed benchmark results), list_lessons (the academy and its commands).
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
@@ -55,6 +55,11 @@ const TOOLS = [
     description: 'Get the committed benchmark results: throughput, latency, footprint.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
   },
+  {
+    name: 'list_lessons',
+    description: 'List the lessons of the academy, and the commands that reproduce the experiment.',
+    inputSchema: { type: 'object', properties: {}, additionalProperties: false },
+  },
 ];
 
 function runTool(name, args = {}) {
@@ -80,6 +85,7 @@ function runTool(name, args = {}) {
     return p;
   }
   if (name === 'get_results') return read('bench', 'results', 'results.json');
+  if (name === 'list_lessons') return { ...read('data', 'academy.json'), commands: read('data', 'commands.json') };
   throw new Error(`unknown tool '${name}'`);
 }
 

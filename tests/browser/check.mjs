@@ -181,6 +181,42 @@ for (const vp of widths) {
     console.log(`  ok   ${vp.tag} clean console`);
   }
 
+  // The academy: every lesson of the sitemap loads, and every demo answers its slider.
+  const lessonPaths = [...(await (await page.request.get(base + '/sitemap.xml')).text()).matchAll(/<loc>[^<]*?((?:\/cs)?\/academy[^<]*)</g)].map((m) => m[1]);
+  await step('academy: the sitemap lists lessons in both languages', async () => lessonPaths.some((p) => p.startsWith('/cs/')) && lessonPaths.some((p) => p.startsWith('/academy/')));
+  const demos = new Set();
+  for (const path of lessonPaths) {
+    await page.goto(base + path, { waitUntil: 'load' });
+    await step(`${path} shows its heading and does not scroll sideways`, () => page.evaluate(() => document.querySelector('h1').textContent.length > 0
+      && document.documentElement.scrollWidth <= innerWidth));
+    const chart = page.locator('#demo-chart');
+    if (!await chart.count()) continue;
+    demos.add(await chart.getAttribute('data-demo'));
+    await step(`${path} draws, and the slider changes the sentence, the figure and the address`, async () => {
+      await chart.scrollIntoViewIfNeeded();
+      const drawn = () => page.evaluate(() => {
+        const instance = window.echarts?.getInstanceByDom(document.getElementById('demo-chart'));
+        return instance && JSON.stringify(instance.getOption().series.map((s) => s.data));
+      });
+      await page.waitForFunction(() => window.echarts?.getInstanceByDom(document.getElementById('demo-chart')));
+      const before = [await page.locator('#demo-result').textContent(), await drawn()];
+      await page.locator('#demo-slider').focus();
+      await page.keyboard.press('Home');
+      const after = [await page.locator('#demo-result').textContent(), await drawn()];
+      const lowest = await page.locator('#demo-slider').getAttribute('min');
+      return before.every((text, i) => text && text !== after[i]) && !after[0].includes('{')
+        && new URL(page.url()).searchParams.get('value') === lowest;
+    });
+  }
+  await step('academy: all demos were tried', async () => demos.size === 4);
+  await page.goto(base + '/academy/few-machines?value=nonsense', { waitUntil: 'networkidle' });
+  await step('academy: an invalid value falls back', async () => await page.locator('#demo-slider').inputValue() === '5');
+  await page.setViewportSize({ width: 1024, height: 768 });
+  await page.goto(base + '/cs/academy', { waitUntil: 'load' });
+  await step('the Czech menu fits where it stops collapsing', () => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth
+    && [...document.querySelectorAll('header a')].every((a) => a.getBoundingClientRect().height < 60)));
+  await page.setViewportSize({ width: vp.w, height: vp.h });
+
   // Search engines cut a longer description; the sitemap names every page.
   await step('every page has a description of 50 to 170 characters', async () => {
     const paths = [...(await (await page.request.get(base + '/sitemap.xml')).text()).matchAll(/<loc>https?:\/\/[^/]+(?:\/nette-benchmark)?([^<]*)</g)].map((m) => m[1]);

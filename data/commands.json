@@ -1,0 +1,12 @@
+{
+  "measure": [
+    { "run": "node bench/benchmark.mjs --quick --out /tmp/quick.json", "ci": true, "what": "under a minute; checks the setup, its numbers mean nothing", "what_cs": "do minuty; ověří prostředí, čísla z něj nic neznamenají" },
+    { "run": "node bench/benchmark.mjs", "ci": false, "what": "about 12 minutes; measures one machine", "what_cs": "asi 12 minut; změří jeden stroj" },
+    { "run": "gh workflow run benchmark.yml", "ci": false, "what": "measures all machines on GitHub; download the artifact", "what_cs": "změří všechny stroje na GitHubu; výsledek si stáhněte jako artefakt" },
+    { "run": "npm ci --prefix app/assets && node bench/report.mjs", "ci": true, "what": "derives every published number from the raw files", "what_cs": "odvodí ze surových souborů každé zveřejněné číslo" }
+  ],
+  "app": [
+    { "run": "docker build -f docker/Dockerfile -t nette-bench:local .", "ci": true, "what": "builds the application", "what_cs": "sestaví aplikaci" },
+    { "run": "docker run --rm -p 127.0.0.1:8081:80 nette-bench:local", "ci": false, "what": "serves it at http://127.0.0.1:8081 until you stop it", "what_cs": "spustí ji na http://127.0.0.1:8081, dokud ji nezastavíte" }
+  ]
+}

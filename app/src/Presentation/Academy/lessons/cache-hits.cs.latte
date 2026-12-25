@@ -1,0 +1,15 @@
+{import '../../@parts.latte'}
+<p>Když cache zodpověděla každý požadavek, dosáhlo Nette {$results['headline']['cachedShare']['value'] * 100|num}&nbsp;% propustnosti statického souboru. Skutečná cache ale někdy stránku nemá a každé takové minutí stojí celé vykreslení.</p>
+<h2 id="look">Čeho si všimnout</h2>
+<ul>
+<li>Křivka zůstává nízko a zvedne se až na konci. Většina zisku je v posledních několika procentech.</li>
+<li>Porovnejte 90 a 99&nbsp;%. Minutí je desetkrát méně a kapacita několikrát vzroste.</li>
+</ul>
+<h2 id="why">Proč to není přímka</h2>
+<p>Sčítají se časy, ne rychlosti. Jedno vykreslení trvá stejně dlouho jako desítky odpovědí z cache, takže i málo minutí spotřebuje většinu procesoru.</p>
+<h2 id="limits">Co ukázka vynechává</h2>
+<p>Změřené jsou jen oba konce. Body mezi nimi jsou z nich dopočítané za předpokladu, že se zásah a minutí navzájem nezpomalují. Chybí také cena ukládání a vypršení stránek.</p>
+<details>
+<summary>Je lepší zrychlit vykreslování na dvojnásobek, nebo zvednout podíl zásahů z 90 na 95&nbsp;%?</summary>
+<p>Přinese to skoro totéž. Dokud většinu času zabírají minutí, je jedno, zda na polovinu klesne jejich počet, nebo jejich cena.</p>
+</details>

@@ -1,0 +1,13 @@
+{import '../../@parts.latte'}
+<p>Potřebujete Docker, Node 22 a nejméně čtyři procesory. Vše běží v kontejnerech a na váš stroj se nic neinstaluje. Začněte ve staženém <a href="https://github.com/korczis/nette-benchmark" rel="noreferrer">repozitáři</a>.</p>
+<h2 id="measure">1. Změřte</h2>
+<p>Začněte krátkým během. Projde celý experiment v malém a skončí chybou, pokud něco chybí.</p>
+{include commandList, $commands['measure']}
+<h2 id="read">2. Přečtěte si, jak běh dopadl</h2>
+<p>Běh buď splní všechny kontroly platnosti, nebo se celý vyřadí. Důvod pak najdete v jeho souboru, v poli <code>invalid</code>. Obvykle jsou to nezapsané změny v repozitáři nebo soused, který odebírá procesorový čas.</p>
+<h2 id="publish">3. Odvoďte čísla</h2>
+<p>Zpráva potřebuje nejméně pět platných strojů. Uložte jejich soubory do <code>bench/results/raw/</code> a ona přepíše tabulku v README, graf i data za každou zdejší stránkou.</p>
+<h2 id="app">Spusťte si samotný web</h2>
+{include commandList, $commands['app']}
+<h2 id="checked">Proč tutoriál zůstává správný</h2>
+<p>Příkazy pocházejí z jednoho souboru, který plní i README. Příkazy označené jako ověřované spouští CI při každé změně přesně tak, jak jsou tu napsané.</p>

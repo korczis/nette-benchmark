@@ -1,0 +1,13 @@
+{import '../../@parts.latte'}
+<p>You need Docker, Node 22 and at least four CPUs. Everything runs in containers and nothing is installed on your machine. Start in a checkout of the <a href="https://github.com/korczis/nette-benchmark" rel="noreferrer">repository</a>.</p>
+<h2 id="measure">1. Measure</h2>
+<p>Begin with the short run. It goes through the whole experiment in small and fails if something is missing.</p>
+{include commandList, $commands['measure']}
+<h2 id="read">2. Read the outcome</h2>
+<p>A run either passes every validity check or is rejected as a whole. The reason then stands in its file, in the field <code>invalid</code>. The usual ones are uncommitted changes and a neighbour that takes CPU time away.</p>
+<h2 id="publish">3. Derive the numbers</h2>
+<p>The report needs at least five valid machines. Put their files in <code>bench/results/raw/</code> and it rewrites the table in the README, the chart and the data behind every page here.</p>
+<h2 id="app">Run the site itself</h2>
+{include commandList, $commands['app']}
+<h2 id="checked">How this tutorial stays correct</h2>
+<p>The commands come from one file, which also fills the README. For every change, CI runs those marked as checked, exactly as they are written here.</p>
