@@ -31,7 +31,7 @@ function get(path, { binary = false } = {}) {
 
 // Prefix root-relative href/src with the base path; leave //, http(s) and # alone.
 function rewrite(html) {
-  return html.replace(/(href|src)="\/(?!\/)/g, `$1="${basePath}/`);
+  return html.replace(/(href|src|data-rows)="\/(?!\/)/g, `$1="${basePath}/`);
 }
 
 async function write(rel, body) {
@@ -67,14 +67,14 @@ for (const f of ['sitemap.xml', 'robots.txt', 'llms.txt']) {
 }
 
 // JSON API endpoints: snapshot to flat files under /api (served as-is by Pages).
-for (const f of ['api/catalogue.json', 'api/results.json', 'api/openapi.json']) {
+for (const f of ['api/catalogue.json', 'api/results.json', 'api/rounds.csv', 'api/openapi.json']) {
   const res = await get('/' + f);
   if (res.status !== 200) throw new Error(`${f}: HTTP ${res.status}`);
   await write(f, res.body);
 }
 
 // Assets (binary-safe).
-for (const a of ['app.css', 'flowbite.min.js', 'alpine.min.js', 'echarts.min.js', 'p5.min.js', 'viz.js', 'results-chart.js', 'results-simulator.js', 'theme.js', 'og.png']) {
+for (const a of ['app.css', 'flowbite.min.js', 'alpine.min.js', 'echarts.min.js', 'p5.min.js', 'viz.js', 'results-chart.js', 'results-runs.js', 'results-simulator.js', 'theme.js', 'og.png']) {
   const res = await get('/assets/' + a, { binary: true });
   if (res.status !== 200) throw new Error(`assets/${a}: HTTP ${res.status}`);
   await write('assets/' + a, res.body);

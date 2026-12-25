@@ -17,10 +17,29 @@ final class PaperPresenter extends BasePresenter
 
     public function renderDefault(): void
     {
-        $this->template->results = $this->results->load();
-        $this->template->breadcrumbs = [
-            ['name' => 'Home', 'path' => '/'],
-            ['name' => 'Paper', 'path' => '/paper'],
-        ];
+        $this->template->results = $this->localized($this->results->load());
+        $results = $this->template->results;
+        $title = $this->translator->language === 'cs'
+            ? 'Kolik stojí vykreslit stránku při každém požadavku?'
+            : 'What does rendering a page on every request cost?';
+        if ($results !== null) {
+            $this->template->citation = [
+                'title' => $title,
+                'author' => 'Korcak, Tomas',
+                'publication_date' => date('Y/m/d', (int) strtotime($results['generatedAt'])),
+                'language' => $this->translator->language,
+            ];
+            $this->template->about = [[
+                '@type' => 'ScholarlyArticle',
+                'headline' => $title,
+                'author' => ['@type' => 'Person', 'name' => 'Tomas Korcak', 'url' => 'https://korczis.github.io/'],
+                'datePublished' => substr($results['generatedAt'], 0, 10),
+                'inLanguage' => $this->translator->language,
+                'isBasedOn' => $this->siteUrl() . $this->translator->path('/results'),
+            ]];
+        }
+        // Prose is translated as a whole; tests/i18n.test.mjs keeps the versions in step.
+        $this->template->setFile(__DIR__ . "/{$this->translator->language}.latte");
+        $this->breadcrumbs([$this->t('Paper') => '/paper']);
     }
 }

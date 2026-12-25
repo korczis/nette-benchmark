@@ -2,7 +2,7 @@
 // and each arm serves them at its measured capacity; what it cannot serve queues up in front.
 // Arrivals are evenly spaced, so this shows capacity, not latency.
 (() => {
-  const { data, colours, ink, line, num, onTheme, loadOnView, setParam, reduced } = window.viz;
+  const { data, text, colours, ink, line, num, onTheme, loadOnView, setParam, reduced } = window.viz;
   const el = document.getElementById('simulator');
   const slider = document.getElementById('sim-rate');
   const output = document.getElementById('sim-rate-value');
@@ -38,13 +38,13 @@
 
   function describe() {
     const r = rate();
-    slider.setAttribute('aria-valuetext', `${num(r)} requests per second`);
-    output.textContent = `${num(r)} requests/s`;
+    slider.setAttribute('aria-valuetext', text('rate', num(r)));
+    output.textContent = text('rate', num(r));
     scale.textContent = num(r / DOTS_PER_SECOND);
     states.forEach((node, i) => {
       node.textContent = r <= capacity[i]
-        ? `keeps up, ${num((r / capacity[i]) * 100)} % busy`
-        : `falls behind by ${num(r - capacity[i])} requests every second`;
+        ? text('keepsUp', num((r / capacity[i]) * 100))
+        : text('fallsBehind', num(r - capacity[i]));
     });
   }
 
@@ -105,7 +105,7 @@
   }
 
   function label() {
-    pause.textContent = paused ? 'Play' : 'Pause';
+    pause.textContent = text(paused ? 'play' : 'pause');
   }
   slider.addEventListener('input', () => {
     describe();

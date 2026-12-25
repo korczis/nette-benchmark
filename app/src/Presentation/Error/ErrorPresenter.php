@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Presentation\Error;
 
 use App\Core\Assets;
+use App\Core\Translator;
 use Nette\Application\Request;
 use Nette\Application\Response;
 use Nette\Application\Responses\CallbackResponse;
@@ -33,13 +34,17 @@ final class ErrorPresenter implements \Nette\Application\IPresenter
             $httpResponse->setContentType('text/html', 'UTF-8');
             $css = Assets::url('app.css');
             $theme = Assets::url('theme.js');
-            $title = $code === 404 ? 'Page not found' : 'Something went wrong';
-            $lead = $code === 404
-                ? "This page is not in the benchmark replica. Only a representative subset of the hub is reimplemented here."
-                : "The page could not be rendered. If this persists, it is a bug worth reporting.";
+            $path = $httpRequest->getUrl()->getPath();
+            $translator = new Translator(preg_match('~^/cs(/|$)~', $path) ? 'cs' : 'en');
+            $title = $translator->translate($code === 404 ? 'Page not found' : 'Something went wrong');
+            $lead = $translator->translate($code === 404
+                ? 'This page is not in the benchmark. Only a part of the hub is reimplemented here.'
+                : 'The page could not be rendered. If this persists, it is a bug worth reporting.');
+            $home = $translator->translate('Home');
+            $projects = $translator->translate('Projects');
             echo <<<HTML
 <!doctype html>
-<html lang="en" class="scroll-smooth">
+<html lang="{$translator->language}" class="scroll-smooth">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -56,8 +61,8 @@ final class ErrorPresenter implements \Nette\Application\IPresenter
 <h1 class="mt-4 text-2xl font-bold text-heading">$title</h1>
 <p class="mt-3 text-body">$lead</p>
 <div class="mt-8 flex flex-wrap justify-center gap-3">
-<a href="/" class="inline-flex min-h-11 items-center rounded-base bg-brand px-5 font-medium text-white hover:bg-brand-strong">Home</a>
-<a href="/projects" class="inline-flex min-h-11 items-center rounded-base border border-default bg-neutral-primary px-5 font-medium text-body hover:bg-neutral-secondary">Projects</a>
+<a href="{$translator->path('/')}" class="inline-flex min-h-11 items-center rounded-base bg-brand px-5 font-medium text-white hover:bg-brand-strong">$home</a>
+<a href="{$translator->path('/projects')}" class="inline-flex min-h-11 items-center rounded-base border border-default bg-neutral-primary px-5 font-medium text-body hover:bg-neutral-secondary">$projects</a>
 </div>
 </main>
 </body>

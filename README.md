@@ -7,7 +7,8 @@ about PHP with a measurement that could have proved its author wrong.
 
 **[Paper](https://korczis.github.io/nette-benchmark/paper)** ·
 **[Results](https://korczis.github.io/nette-benchmark/results)** ·
-**[Site](https://korczis.github.io/nette-benchmark/)** (a static snapshot of the Nette app)
+**[Site](https://korczis.github.io/nette-benchmark/)** (a static snapshot of the Nette app) ·
+**[Česky](https://korczis.github.io/nette-benchmark/cs)**
 
 ## Results
 
@@ -57,6 +58,8 @@ docker run --rm -p 127.0.0.1:8081:80 nette-bench:local
 | --- | --- |
 | `/`, `/projects`, `/projects/<category>` | the measured pages, rendered from `data/projects.json` |
 | `/results`, `/paper` | the measurements and the write-up, rendered from `bench/results/results.json` |
+| `/cs`, `/cs/results`, … | every page in Czech |
+| `/api/rounds.csv` | every single measured run, [described here](docs/DATA.md) |
 | `/api/catalogue.json`, `/api/results.json`, `/api/openapi.json` | the same data as JSON, open to any origin |
 | `/sitemap.xml`, `/robots.txt`, `/llms.txt`, `/healthz` | derived from the routes and the catalogue |
 
@@ -65,7 +68,7 @@ Agents can read the same data through a [local MCP server](mcp/README.md).
 ## Test it
 
 ```bash
-node --test tests/*.test.mjs                          # statistics, report, MCP server
+node --test tests/*.test.mjs                          # statistics, report, translations, MCP server
 tests/smoke.sh http://127.0.0.1:8081                  # every route and header
 bench/security-check.sh http://127.0.0.1:8081         # writes docs/SECURITY.md
 docker run --rm --network host -v "$PWD:/repo" -w /repo/tests/browser \
@@ -83,7 +86,7 @@ bench/    benchmark.mjs (protocol), stats.mjs, report.mjs, server/ (the arms), d
 data/     projects.json, extracted from the hub by bench/extract-data.py
 deploy/   deploy.sh, for the live app on a private host
 docker/   the application image
-docs/     DECISIONS.md, SECURITY.md, screenshots
+docs/     DECISIONS.md, DATA.md, SECURITY.md, screenshots
 mcp/      the MCP server
 scripts/  build-pages.mjs, which snapshots the app for GitHub Pages
 tests/    unit, HTTP and browser tests

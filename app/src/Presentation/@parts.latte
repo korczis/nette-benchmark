@@ -1,11 +1,22 @@
-{* Shared by the results page and the paper. *}
+{* Shared by the pages. *}
+{define breadcrumb, array $breadcrumbs}
+<nav class="text-base text-body-subtle" aria-label="{_'Breadcrumb'}">
+	<ol class="flex flex-wrap items-center gap-2">
+		{foreach $breadcrumbs as $b}
+			{if $iterator->last}<li class="text-body">{$b['name']}</li>{else}<li><a class="inline-flex min-h-11 min-w-11 items-center hover:text-fg-brand hover:underline" href="{$b['path']}">{$b['name']}</a></li>
+			<li aria-hidden="true">/</li>{/if}
+		{/foreach}
+	</ol>
+</nav>
+{/define}
+
 {define est, array $e, string $unit = '', float $scale = 1.0}<span class="font-medium text-heading tabular-nums">{$e['value'] * $scale|num}{$unit}</span> <span class="text-body-subtle tabular-nums">({$e['low'] * $scale|num}–{$e['high'] * $scale|num})</span>{/define}
 
 {define hypotheses, array $results}
-<div class="mt-3 overflow-x-auto rounded-base border border-default" tabindex="0" role="region" aria-label="Hypotheses and verdicts">
+<div class="mt-3 overflow-x-auto rounded-base border border-default" tabindex="0" role="region" aria-label="{_'Hypotheses and verdicts'}">
 	<table class="w-full text-left text-base text-body">
 		<thead class="bg-neutral-secondary-medium text-xs uppercase tracking-wide text-body-subtle">
-			<tr><th scope="col" class="px-3 py-2">Hypothesis</th><th scope="col" class="px-3 py-2">Measured</th><th scope="col" class="px-3 py-2">Verdict</th></tr>
+			<tr><th scope="col" class="px-3 py-2">{_'Hypothesis'}</th><th scope="col" class="px-3 py-2">{_'Measured'}</th><th scope="col" class="px-3 py-2">{_'Verdict'}</th></tr>
 		</thead>
 		<tbody class="divide-y divide-default">
 			<tr n:foreach="$results['hypotheses'] as $h">
@@ -19,10 +30,10 @@
 {/define}
 
 {define machines, array $results}
-<div class="mt-3 overflow-x-auto rounded-base border border-default" tabindex="0" role="region" aria-label="Results per machine">
+<div class="mt-3 overflow-x-auto rounded-base border border-default" tabindex="0" role="region" aria-label="{_'Results per machine'}">
 	<table class="w-full text-left text-base text-body">
 		<thead class="bg-neutral-secondary-medium text-xs uppercase tracking-wide text-body-subtle">
-			<tr><th scope="col" class="px-3 py-2">Machine</th><th scope="col" class="px-3 py-2">Static req/s</th><th scope="col" class="px-3 py-2">Nette req/s</th><th scope="col" class="px-3 py-2">Static ÷ Nette</th><th scope="col" class="px-3 py-2">Cached ÷ static</th></tr>
+			<tr><th scope="col" class="px-3 py-2">{_'Machine'}</th><th scope="col" class="px-3 py-2">{_'Static req/s'}</th><th scope="col" class="px-3 py-2">{_'Nette req/s'}</th><th scope="col" class="px-3 py-2">{_'Static ÷ Nette'}</th><th scope="col" class="px-3 py-2">{_'Cached ÷ static'}</th></tr>
 		</thead>
 		<tbody class="divide-y divide-default">
 			<tr n:foreach="$results['runners'] as $m">

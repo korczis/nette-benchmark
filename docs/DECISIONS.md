@@ -33,6 +33,10 @@ Decisions made for this experiment, recorded with their reasons.
 - **p5.js stays on 1.x.** Version 2 fetches translations from a public CDN at run time, which the content
   security policy blocks.
 
+- **A missing translation is an error, not a fallback.** Every page exists in English and Czech.
+  `tests/i18n.test.mjs` refuses a text outside the dictionary, an unused entry, and two versions of the
+  paper that differ in sections, sources or numbers.
+
 ## Benchmark
 
 The method is described in the [paper](https://korczis.github.io/nette-benchmark/paper); these are

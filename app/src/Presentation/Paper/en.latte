@@ -2,13 +2,7 @@
 {var $title = 'Paper'}
 {var $metaDescription = 'What does rendering a page on every request cost, and does a response cache remove that cost? A controlled comparison of Nette, bare PHP, the nginx cache and static files.'}
 {block content}
-<nav class="text-base text-body-subtle" aria-label="Breadcrumb">
-	<ol class="flex flex-wrap items-center gap-2">
-		<li><a class="inline-flex min-h-11 min-w-11 items-center hover:text-fg-brand hover:underline" href="/">Home</a></li>
-		<li aria-hidden="true">/</li>
-		<li class="text-body">Paper</li>
-	</ol>
-</nav>
+{include breadcrumb, $breadcrumbs}
 
 {if $results === null}
 	<div class="mt-8 rounded-base border border-default bg-neutral-primary-soft p-6">
@@ -57,7 +51,7 @@
 <p class="mt-3">A hypothesis is supported or refuted only if its whole interval lies on one side of the bound. The A/A control measured {include est, $h['aa'], '×'}, where 1 is ideal, so differences of that size mean nothing here.</p>
 <p class="mt-3">Within one machine most rounds agree within a few percent. Between machines they do not: the factor between static and Nette ranges from {min(array_column($results['runners'], 'slowdown'))|num} to {max(array_column($results['runners'], 'slowdown'))|num}. It is a property of the processor as much as of the software, so no single number answers the question.</p>
 {include machines, $results}
-<p class="mt-3">Of the CPU time of a rendered request, {include est, $h['frameworkShare'], "\u{a0}%", 100.0} is spent above the PHP floor: in Nette, in the templates and in reading the catalogue. This experiment does not separate those three. The <a class="text-fg-brand underline" href="/results">results page</a> has every number and an interactive chart.</p>
+<p class="mt-3">Of the CPU time of a rendered request, {include est, $h['frameworkShare'], "\u{a0}%", 100.0} is spent above the PHP floor: in Nette, in the templates and in reading the catalogue. This experiment does not separate those three. The <a class="text-fg-brand underline" href="{page('/results')}">results page</a> has every number, every single run and interactive charts.</p>
 
 <h2 id="correction" class="mt-10 text-2xl font-bold text-heading">5. Correction of the first version</h2>
 <p class="mt-3">Until December 2026 this site said that static files were 3 to 5 times faster than Nette. That was wrong. The load generator was a single-threaded Node script that stopped at about 7,900 requests per second. wrk reached about 69,000 against the same server, so the published number described the generator. That version also took the queueing delay at 100 connections for rendering time, ran each measurement once, and had no check that could have caught any of this. The checks in section 3 exist because of it.</p>
@@ -78,6 +72,9 @@
 
 <h2 id="reproduce" class="mt-10 text-2xl font-bold text-heading">8. Reproduction</h2>
 <p class="mt-3">The <a class="text-fg-brand underline" href="https://github.com/korczis/nette-benchmark" rel="noreferrer">repository</a> holds the application, the harness and the raw rounds. With Docker, Node 22 and four CPUs, <code class="rounded-sm bg-neutral-secondary-medium px-1">node bench/benchmark.mjs</code> measures one machine, and the Benchmark workflow measures all of them. <code class="rounded-sm bg-neutral-secondary-medium px-1">node bench/report.mjs</code> derives every measured number on this page from the raw files. The published run used commit {$results['commit']|substr:0,7} and nginx {$results['versions']['nginx']} on the machines listed in section 4.</p>
+<h2 id="cite" class="mt-10 text-2xl font-bold text-heading">9. How to cite</h2>
+<p class="mt-3">T. Korcak. What does rendering a page on every request cost? Commit {$results['commit']|substr:0,7}, {$results['generatedAt']|date:'Y'}. {$siteUrl}{page('/paper')}</p>
+
 <h2 id="references" class="mt-10 text-2xl font-bold text-heading">References</h2>
 <ol class="mt-3 list-decimal space-y-2 ps-6">
 	<li id="ref-1">B. Schroeder, A. Wierman, M. Harchol-Balter. Open Versus Closed: A Cautionary Tale. NSDI 2006, 239–252. <a class="text-fg-brand underline" href="https://www.usenix.org/conference/nsdi-06/open-versus-closed-cautionary-tale" rel="noreferrer">www.usenix.org/conference/nsdi-06/open-versus-closed-cautionary-tale</a></li>

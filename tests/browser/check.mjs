@@ -17,6 +17,11 @@ const pages = [
   { path: '/projects/ai', name: 'category-ai', expect: 'AI engineering' },
   { path: '/results', name: 'results', expect: 'Benchmark results' },
   { path: '/paper', name: 'paper', expect: 'Threats to validity' },
+  { path: '/cs', name: 'cs-home', expect: 'Vybrané projekty' },
+  { path: '/cs/projects', name: 'cs-projects', expect: 'Projekty' },
+  { path: '/cs/projects/ai', name: 'cs-category-ai', expect: 'Další kategorie' },
+  { path: '/cs/results', name: 'cs-results', expect: 'Výsledky benchmarku' },
+  { path: '/cs/paper', name: 'cs-paper', expect: 'Co ohrožuje platnost' },
 ];
 const widths = [
   { w: 390, h: 844, tag: 'phone' },
@@ -134,6 +139,32 @@ for (const vp of widths) {
   await page.screenshot({ path: `${outDir}/simulator-max-${vp.tag}.png` });
   await page.keyboard.press('Escape');
   await step('simulator: Escape restores it', () => page.evaluate(() => !document.querySelector('dialog[open]')));
+  // Every run: the points on the chart are the rows of the CSV file.
+  await page.goto(base + '/results?connections=16', { waitUntil: 'networkidle' });
+  await page.locator('#runs-chart').scrollIntoViewIfNeeded();
+  const points = () => page.evaluate(() => window.echarts?.getInstanceByDom(document.getElementById('runs-chart'))
+    ?.getOption().series.reduce((n, s) => n + s.data.length, 0));
+  await step('runs: the chart holds every row of the CSV file', async () => {
+    await page.waitForFunction(() => window.echarts?.getInstanceByDom(document.getElementById('runs-chart')));
+    const csv = await (await page.request.get(new URL(await page.locator('#runs-chart').getAttribute('data-rows'), page.url()).href)).text();
+    const rows = csv.trim().split('\n').slice(1).map((l) => l.split(',')).filter((c) => c[1] === 'capacity' && c[4] === '16' && c[3] !== 'static-aa');
+    return rows.length > 0 && await points() === rows.length;
+  });
+  await page.locator('#runs-level').selectOption('64');
+  await step('runs: the choice is kept in the address', () => /connections=64/.test(page.url()));
+  await page.goto(base + '/results?connections=7', { waitUntil: 'networkidle' });
+  await step('runs: an invalid choice falls back', async () => await page.locator('#runs-level').inputValue() === '64');
+
+  // Languages: the switch leads to the same page, and the scripts speak the language of the page.
+  await page.goto(base + '/results', { waitUntil: 'networkidle' });
+  if (await menu.isVisible()) await menu.click();
+  await page.locator('header a[hreflang=cs]').click();
+  await page.waitForLoadState('networkidle');
+  await step('language: the switch opens the same page in Czech', async () => /\/cs\/results$/.test(page.url())
+    && await page.evaluate(() => document.documentElement.lang) === 'cs');
+  await step('language: the simulator speaks Czech', async () => /stíhá/.test(await nette.textContent())
+    && /požadavků/.test(await page.locator('#sim-rate-value').textContent()));
+
   await page.goto(base + '/results?load=nonsense', { waitUntil: 'networkidle' });
   await step('simulator: an invalid load falls back', async () => /2,000 requests/.test(await page.locator('#sim-rate-value').textContent()));
 

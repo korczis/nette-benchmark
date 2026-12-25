@@ -165,6 +165,28 @@ function figure(results, root) {
   return `${svg}\n`;
 }
 
+/** Every single run as one CSV row, in the order it was measured. */
+export function csv(raws) {
+  const columns = {
+    machine: (r, i) => i + 1,
+    kind: (r) => r.kind,
+    round: (r) => r.round,
+    arm: (r) => r.arm,
+    connections: (r) => r.concurrency,
+    load: (r) => r.load,
+    offered_rps: (r) => r.rate,
+    requests: (r) => r.requests,
+    rps: (r) => r.rps,
+    p50_ms: (r) => r.p50,
+    p99_ms: (r) => r.p99,
+    cpu_ms_per_request: (r) => r.cpuMsPerRequest,
+    server_cpu_percent: (r) => r.serverPercent,
+    driver_cpu_percent: (r) => r.driverPercent,
+  };
+  const lines = raws.flatMap((raw, i) => raw.rounds.map((r) => Object.values(columns).map((get) => get(r, i) ?? '').join(',')));
+  return `${[Object.keys(columns).join(','), ...lines].join('\n')}\n`;
+}
+
 function main() {
   const { values: opt } = parseArgs({ options: { check: { type: 'boolean', default: false } } });
   const root = resolve(fileURLToPath(import.meta.url), '../..');
@@ -176,6 +198,7 @@ function main() {
   if (!block.test(page)) throw new Error('README.md has no results block');
   const files = {
     'bench/results/results.json': `${JSON.stringify(results, null, 2)}\n`,
+    'bench/results/rounds.csv': csv(raws),
     'docs/results.svg': figure(results, root),
     'README.md': page.replace(block, (_, begin, end) => begin + readme(results) + end),
   };

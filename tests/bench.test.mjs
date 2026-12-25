@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { estimate, median, rng, shuffle } from '../bench/stats.mjs';
-import { interval, num, summarise } from '../bench/report.mjs';
+import { csv, interval, num, summarise } from '../bench/report.mjs';
 
 test('median, and a shuffle that a seed reproduces', () => {
   assert.equal(median([3, 1, 2]), 2);
@@ -59,4 +59,14 @@ test('numbers keep three significant digits', () => {
   assert.equal(num(96161), '96,200');
   assert.equal(num(0.018712), '0.0187');
   assert.equal(interval({ value: 2, low: 1.5, high: 2.25 }), '2 (1.5–2.25)');
+});
+
+test('the CSV file holds every run of every machine, with empty cells where nothing applies', () => {
+  const raws = [raw(), raw({ slow: 2 })];
+  const [head, ...rows] = csv(raws).trim().split('\n').map((line) => line.split(','));
+  assert.equal(rows.length, raws[0].rounds.length + raws[1].rounds.length);
+  assert.ok(rows.every((row) => row.length === head.length));
+  const cell = (row, name) => row[head.indexOf(name)];
+  assert.equal(cell(rows.at(-1), 'machine'), '2');
+  assert.equal(cell(rows.find((r) => cell(r, 'kind') === 'latency'), 'connections'), '');
 });

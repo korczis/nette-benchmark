@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Presentation\Seo;
 
+use App\Core\Translator;
 use App\Model\Catalogue;
 use App\Presentation\BasePresenter;
 use Nette\Application\Responses\TextResponse;
@@ -19,24 +20,40 @@ final class SeoPresenter extends BasePresenter
         parent::__construct();
     }
 
-    /** @return array<string, string> every public path => its name. Every category has a page
-     *  (an empty one still lists its siblings), so every link from the home grid resolves. */
-    private function paths(): array
+    /**
+     * Every category has a page (an empty one still lists its siblings), so every link from the
+     * home grid resolves.
+     * @return array<string, string> every public path => its name, in one language
+     */
+    private function paths(Translator $translator): array
     {
-        $paths = ['/' => 'Home', '/projects' => 'Projects', '/results' => 'Results', '/paper' => 'Paper'];
-        foreach ($this->catalogue->categories() as $key => $category) {
-            $paths['/projects/' . $key] = $category['name'];
+        $paths = [];
+        foreach (['/' => 'Home', '/projects' => 'Projects', '/results' => 'Results', '/paper' => 'Paper'] as $path => $name) {
+            $paths[$translator->path($path)] = $translator->translate($name);
+        }
+        foreach ($this->catalogue->in($translator->language)->categories() as $key => $category) {
+            $paths[$translator->path("/projects/$key")] = $category['name'];
         }
         return $paths;
     }
 
     public function actionSitemap(): void
     {
-        $base = $this->siteUrl();
+        $base = htmlspecialchars($this->siteUrl(), ENT_XML1);
+        $languages = [];
+        foreach (array_keys(Translator::Languages) as $code) {
+            $languages[$code] = array_keys($this->paths(new Translator($code)));
+        }
         $xml = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n"
-            . "<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n";
-        foreach (array_keys($this->paths()) as $p) {
-            $xml .= '  <url><loc>' . htmlspecialchars($base . $p, ENT_XML1) . "</loc></url>\n";
+            . '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">' . "\n";
+        foreach ($languages as $paths) {
+            foreach ($paths as $i => $path) {
+                $xml .= "  <url><loc>$base$path</loc>";
+                foreach ($languages as $code => $twins) {
+                    $xml .= "<xhtml:link rel=\"alternate\" hreflang=\"$code\" href=\"$base$twins[$i]\"/>";
+                }
+                $xml .= "</url>\n";
+            }
         }
         $xml .= "</urlset>\n";
         $this->sendResponse($this->text($xml, 'application/xml'));
@@ -57,15 +74,18 @@ final class SeoPresenter extends BasePresenter
             '> A representative subset of korczis.github.io, reimplemented on the Nette PHP framework and',
             '> measured against bare PHP, a response cache and static files. Source and reproducible method are public.',
             '',
-            '## Pages',
         ];
-        foreach ($this->paths() as $p => $label) {
-            $lines[] = "- [$label]($base$p)";
+        foreach (Translator::Languages as $code => $name) {
+            array_push($lines, "## Pages ($name)", '');
+            foreach ($this->paths(new Translator($code)) as $p => $label) {
+                $lines[] = "- [$label]($base$p)";
+            }
+            $lines[] = '';
         }
-        $lines[] = '';
         $lines[] = '## API';
         $lines[] = "- [Catalogue JSON]($base/api/catalogue.json)";
         $lines[] = "- [Results JSON]($base/api/results.json)";
+        $lines[] = "- [Every measured run, CSV]($base/api/rounds.csv)";
         $lines[] = "- [OpenAPI]($base/api/openapi.json)";
         $lines[] = '- [MCP server](https://github.com/korczis/nette-benchmark/tree/main/mcp)';
         $lines[] = '';

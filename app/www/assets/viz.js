@@ -2,6 +2,8 @@
 // maximizing a figure. The page's JSON script tag holds the estimates from results.json.
 window.viz = (() => {
   const data = JSON.parse(document.getElementById('bench-data').textContent);
+  /** A text of the page's language, with {n} filled in. */
+  const text = (key, n) => data.texts[key].replace('{n}', n);
   const isDark = () => document.documentElement.classList.contains('dark');
 
   /** One colour per arm, in the order of data.arms. */
@@ -12,7 +14,7 @@ window.viz = (() => {
   const line = () => (isDark() ? '#334155' : '#e2e8f0');
 
   /** Three significant digits, as bench/report.mjs prints them. */
-  const num = (v) => Number(v.toPrecision(3)).toLocaleString('en-US', { maximumFractionDigits: 6 });
+  const num = (v) => Number(v.toPrecision(3)).toLocaleString(data.lang, { maximumFractionDigits: 6 });
 
   function onTheme(run) {
     let was = isDark();
@@ -23,15 +25,23 @@ window.viz = (() => {
     }).observe(document.documentElement, { attributeFilter: ['class'] });
   }
 
+  const loading = {};
+  function library(src) {
+    loading[src] ??= new Promise((resolve) => {
+      const script = document.createElement('script');
+      script.src = src;
+      script.onload = resolve;
+      document.head.append(script);
+    });
+    return loading[src];
+  }
+
   /** Fetches the library named in data-src when the element nears the viewport. */
   function loadOnView(el, run) {
     new IntersectionObserver((entries, observer) => {
       if (!entries.some((e) => e.isIntersecting)) return;
       observer.disconnect();
-      const script = document.createElement('script');
-      script.src = el.dataset.src;
-      script.onload = run;
-      document.head.append(script);
+      library(el.dataset.src).then(run);
     }, { rootMargin: '200px' }).observe(el);
   }
 
@@ -52,17 +62,17 @@ window.viz = (() => {
       if (dialog.open) { dialog.close(); return; }
       dialog.append(frame);
       canvas.classList.replace('h-90', 'h-full');
-      button.textContent = 'Close';
+      button.textContent = text('close');
       dialog.showModal();
     });
     dialog.addEventListener('close', () => {
       home.prepend(frame);
       canvas.classList.replace('h-full', 'h-90');
-      button.textContent = 'Maximize';
+      button.textContent = text('maximize');
       button.focus();
     });
   }
 
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  return { data, colours, ink, line, num, onTheme, loadOnView, setParam, reduced };
+  return { data, text, colours, ink, line, num, onTheme, loadOnView, setParam, reduced };
 })();

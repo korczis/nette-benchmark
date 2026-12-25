@@ -1,79 +1,73 @@
 {import '../@parts.latte'}
-{var $title = 'Results'}
-{var $metaDescription = 'What rendering a page with Nette costs, against the same page sent as a file, by PHP alone and from the nginx cache. Throughput, CPU time and latency with intervals.'}
+{var $title = ('Results'|translate)}
+{var $metaDescription = ('What rendering a page with Nette costs, against the same page sent as a file, by PHP alone and from the nginx cache. Throughput, CPU time and latency with intervals.'|translate)}
 {block content}
-<nav class="text-base text-body-subtle" aria-label="Breadcrumb">
-	<ol class="flex flex-wrap items-center gap-2">
-		<li><a class="inline-flex min-h-11 min-w-11 items-center hover:text-fg-brand hover:underline" href="/">Home</a></li>
-		<li aria-hidden="true">/</li>
-		<li class="text-body">Results</li>
-	</ol>
-</nav>
+{include breadcrumb, $breadcrumbs}
 
 <header class="mt-4">
-	<h1 class="text-3xl font-extrabold tracking-tight text-heading">Benchmark results</h1>
-	<p class="mt-3 max-w-2xl text-base text-body">The same three pages, byte for byte, produced in four ways and load-tested on separate machines. The <a class="text-fg-brand underline" href="/paper">paper</a> explains the method and its limits.</p>
+	<h1 class="text-3xl font-extrabold tracking-tight text-heading">{_'Benchmark results'}</h1>
+	<p class="mt-3 max-w-2xl text-base text-body">{_'The same three pages, byte for byte, produced in four ways and load-tested on separate machines.'} <a class="text-fg-brand underline" href="{page('/paper')}">{_'Method and limits'}</a></p>
 </header>
 
 {if $results === null}
 	<div class="mt-8 rounded-base border border-default bg-neutral-primary-soft p-6">
-		<p class="text-base text-body">The results file is not bundled in this deployment. The <a class="text-fg-brand underline" href="https://github.com/korczis/nette-benchmark#results" rel="noreferrer">README</a> has the latest measured numbers.</p>
+		<p class="text-base text-body"><a class="text-fg-brand underline" href="https://github.com/korczis/nette-benchmark#results" rel="noreferrer">{_'This deployment has no results; see the README.'}</a></p>
 	</div>
 {else}
 	{var $h = $results['headline']}
-	<section class="mt-6 grid gap-4 sm:grid-cols-3" aria-label="Headline">
+	<section class="mt-6 grid gap-4 sm:grid-cols-3" aria-label="{_'Headline'}">
 		<div class="rounded-base border border-default bg-neutral-primary-soft p-4">
 			<p class="text-3xl font-extrabold tabular-nums text-heading">{$h['slowdown']['value']|num}×</p>
-			<p class="mt-1 text-base text-body">as many requests per second from a static file as from Nette rendering each one</p>
+			<p class="mt-1 text-base text-body">{_'as many requests per second from a static file as from Nette rendering each one'}</p>
 		</div>
 		<div class="rounded-base border border-default bg-neutral-primary-soft p-4">
 			<p class="text-3xl font-extrabold tabular-nums text-heading">{$h['cachedShare']['value'] * 100|num}&nbsp;%</p>
-			<p class="mt-1 text-base text-body">of static throughput once nginx caches the Nette response</p>
+			<p class="mt-1 text-base text-body">{_'of static throughput once nginx caches the Nette response'}</p>
 		</div>
 		<div class="rounded-base border border-default bg-neutral-primary-soft p-4">
 			<p class="text-3xl font-extrabold tabular-nums text-heading">{$h['frameworkShare']['value'] * 100|num}&nbsp;%</p>
-			<p class="mt-1 text-base text-body">of the CPU time of a Nette request is spent above the bare PHP floor</p>
+			<p class="mt-1 text-base text-body">{_'of the CPU time of a Nette request is spent above the bare PHP floor'}</p>
 		</div>
 	</section>
 
 	<section class="mt-8" aria-labelledby="sim-title">
 		<div id="sim-frame" class="flex h-full flex-col">
-			<h2 id="sim-title" class="text-xl font-bold text-heading">Try a load</h2>
-			<p class="mt-2 max-w-3xl text-base text-body">Set how many requests arrive. Each arm serves them at its measured capacity, and what it cannot serve waits in front of it.</p>
+			<h2 id="sim-title" class="text-xl font-bold text-heading">{_'Try a load'}</h2>
+			<p class="mt-2 max-w-3xl text-base text-body">{_'Set how many requests arrive. Each arm serves them at its measured capacity, and what it cannot serve waits in front of it.'}</p>
 			<div class="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
-				<label for="sim-rate" class="text-base font-medium text-heading">Arriving</label>
+				<label for="sim-rate" class="text-base font-medium text-heading">{_'Arriving'}</label>
 				<input type="range" id="sim-rate" min="2" max="5.3" step="0.05" value="3.3" class="h-11 w-full max-w-80 accent-brand">
 				<output id="sim-rate-value" for="sim-rate" class="min-w-44 text-base font-semibold tabular-nums text-heading"></output>
-				<button type="button" id="sim-pause" class="min-h-11 rounded-base border border-default px-3 text-base font-medium text-heading hover:bg-neutral-tertiary-medium">Pause</button>
-				<button type="button" data-maximize="sim-frame" aria-haspopup="dialog" class="min-h-11 rounded-base border border-default px-3 text-base font-medium text-heading hover:bg-neutral-tertiary-medium">Maximize</button>
+				<button type="button" id="sim-pause" class="min-h-11 rounded-base border border-default px-3 text-base font-medium text-heading hover:bg-neutral-tertiary-medium">{_'Pause'}</button>
+				<button type="button" data-maximize="sim-frame" aria-haspopup="dialog" class="min-h-11 rounded-base border border-default px-3 text-base font-medium text-heading hover:bg-neutral-tertiary-medium">{_'Maximize'}</button>
 			</div>
 			<div class="mt-3 min-h-0 flex-1 rounded-base border border-default bg-neutral-primary p-3">
-				<div id="simulator" data-canvas class="h-90 w-full overflow-hidden" role="img" data-src="{asset('p5.min.js')}" aria-label="Animation of requests passing through the four arms; the list below states the result"></div>
-				<noscript><p class="text-base text-body">The simulator needs JavaScript; the measured capacities are in the table below.</p></noscript>
+				<div id="simulator" data-canvas class="h-90 w-full overflow-hidden" role="img" data-src="{asset('p5.min.js')}" aria-label="{_'Animation of requests passing through the four arms; the list below states the result'}"></div>
+				<noscript><p class="text-base text-body">{_'The simulator needs JavaScript; the measured capacities are in the table below.'}</p></noscript>
 			</div>
 			<dl class="mt-3 grid gap-x-6 gap-y-1 text-base sm:grid-cols-2">
 				<div n:foreach="$results['arms'] as $arm" class="flex flex-wrap gap-x-2"><dt class="font-medium text-heading">{$arm['name']}</dt><dd data-sim-arm class="tabular-nums text-body"></dd></div>
 			</dl>
-			<p class="mt-2 text-base text-body-subtle">One dot stands for <span id="sim-scale"></span> requests. Arrivals are evenly spaced, so this shows capacity, not latency.</p>
+			<p class="mt-2 text-base text-body-subtle">{_'Requests per dot:'} <span id="sim-scale"></span>. {_'Arrivals are evenly spaced, so this shows capacity, not latency.'}</p>
 		</div>
 		<dialog aria-labelledby="sim-title" class="m-0 h-dvh max-h-none w-screen max-w-none overflow-y-auto bg-neutral-primary-soft p-4 text-body"></dialog>
 	</section>
 
 	<section class="mt-8" aria-labelledby="chart-title">
 		<div id="chart-frame" class="flex h-full flex-col">
-			<h2 id="chart-title" class="text-xl font-bold text-heading">The four arms under load</h2>
+			<h2 id="chart-title" class="text-xl font-bold text-heading">{_'The four arms under load'}</h2>
 			<div class="mt-3 flex flex-wrap items-center gap-2">
-				<div class="flex flex-wrap gap-2" role="group" aria-label="Metric">
-					<button n:foreach="['rps' => 'Throughput', 'cpu' => 'CPU per request', 'p50' => 'p50 latency', 'p99' => 'p99 latency'] as $key => $label" type="button" data-metric="{$key}" aria-pressed="false"
+				<div class="flex flex-wrap gap-2" role="group" aria-label="{_'Metric'}">
+					<button n:foreach="['rps' => ('Throughput'|translate), 'cpu' => ('CPU per request'|translate), 'p50' => ('p50 latency'|translate), 'p99' => ('p99 latency'|translate)] as $key => $label" type="button" data-metric="{$key}" aria-pressed="false"
 						class="min-h-11 rounded-base border border-default px-3 text-base font-medium text-heading hover:bg-neutral-tertiary-medium aria-pressed:bg-brand aria-pressed:text-white">{$label}</button>
 				</div>
-				<button type="button" id="chart-max" data-maximize="chart-frame" aria-haspopup="dialog" class="min-h-11 rounded-base border border-default px-3 text-base font-medium text-heading hover:bg-neutral-tertiary-medium">Maximize</button>
+				<button type="button" id="chart-max" data-maximize="chart-frame" aria-haspopup="dialog" class="min-h-11 rounded-base border border-default px-3 text-base font-medium text-heading hover:bg-neutral-tertiary-medium">{_'Maximize'}</button>
 			</div>
 			<div class="mt-3 min-h-0 flex-1 rounded-base border border-default bg-neutral-primary p-3">
 				{* data-src carries the ECharts URL, so the Pages build rewrites it for the subpath. *}
 				<div id="results-chart" data-canvas class="h-90 w-full" role="img" data-src="{asset('echarts.min.js')}"
-					aria-label="Line chart of the four arms on a logarithmic axis; the tables below have every value"></div>
-				<noscript><p class="text-base text-body">The chart needs JavaScript; every value is in the tables below.</p></noscript>
+					aria-label="{_'Line chart of the four arms on a logarithmic axis; the tables below have every value'}"></div>
+				<noscript><p class="text-base text-body">{_'The chart needs JavaScript; every value is in the tables below.'}</p></noscript>
 			</div>
 		</div>
 		<dialog id="chart-dialog" aria-labelledby="chart-title" class="m-0 h-dvh max-h-none w-screen max-w-none bg-neutral-primary-soft p-4 text-body"></dialog>
@@ -81,12 +75,12 @@
 
 	{var $names = array_column($results['arms'], 'name', 'id')}
 	<section class="mt-8" aria-labelledby="capacity-title">
-		<h2 id="capacity-title" class="text-xl font-bold text-heading">Capacity</h2>
-		<p class="mt-2 max-w-3xl text-base text-body">Every connection sends its next request as soon as the last one is answered. Medians, with 95&nbsp;% intervals in brackets.</p>
+		<h2 id="capacity-title" class="text-xl font-bold text-heading">{_'Capacity'}</h2>
+		<p class="mt-2 max-w-3xl text-base text-body">{_'Every connection sends its next request as soon as the last one is answered. Medians, with 95 % intervals in brackets.'}</p>
 		<div class="mt-3 overflow-x-auto rounded-base border border-default" tabindex="0" role="region" aria-labelledby="capacity-title">
 			<table class="w-full text-left text-base text-body">
 				<thead class="bg-neutral-secondary-medium text-xs uppercase tracking-wide text-body-subtle">
-					<tr><th scope="col" class="px-3 py-2">Arm</th><th scope="col" class="px-3 py-2">Connections</th><th scope="col" class="px-3 py-2">Requests/s</th><th scope="col" class="px-3 py-2">CPU ms per request</th></tr>
+					<tr><th scope="col" class="px-3 py-2">{_'Arm'}</th><th scope="col" class="px-3 py-2">{_'Connections'}</th><th scope="col" class="px-3 py-2">{_'Requests/s'}</th><th scope="col" class="px-3 py-2">{_'CPU ms per request'}</th></tr>
 				</thead>
 				<tbody class="divide-y divide-default">
 					<tr n:foreach="$results['capacity'] as $c">
@@ -98,16 +92,16 @@
 				</tbody>
 			</table>
 		</div>
-		<p n:if="array_filter(array_column($results['capacity'], 'lowerBound'))" class="mt-2 text-base text-body-subtle">≥ marks a run that the load generator limited, so the server could do more.</p>
+		<p n:if="array_filter(array_column($results['capacity'], 'lowerBound'))" class="mt-2 text-base text-body-subtle">{_'≥ marks a run that the load generator limited, so the server could do more.'}</p>
 	</section>
 
 	<section class="mt-8" aria-labelledby="latency-title">
-		<h2 id="latency-title" class="text-xl font-bold text-heading">Latency at a fixed request rate</h2>
-		<p class="mt-2 max-w-3xl text-base text-body">All arms receive the same rate, set as a share of what Nette can serve, so the static, cached and floor arms are far from busy.</p>
+		<h2 id="latency-title" class="text-xl font-bold text-heading">{_'Latency at a fixed request rate'}</h2>
+		<p class="mt-2 max-w-3xl text-base text-body">{_'All arms receive the same rate, set as a share of what Nette can serve, so the static, cached and floor arms are far from busy.'}</p>
 		<div class="mt-3 overflow-x-auto rounded-base border border-default" tabindex="0" role="region" aria-labelledby="latency-title">
 			<table class="w-full text-left text-base text-body">
 				<thead class="bg-neutral-secondary-medium text-xs uppercase tracking-wide text-body-subtle">
-					<tr><th scope="col" class="px-3 py-2">Arm</th><th scope="col" class="px-3 py-2">Load</th><th scope="col" class="px-3 py-2">Requests/s</th><th scope="col" class="px-3 py-2">p50 ms</th><th scope="col" class="px-3 py-2">p99 ms</th></tr>
+					<tr><th scope="col" class="px-3 py-2">{_'Arm'}</th><th scope="col" class="px-3 py-2">{_'Load'}</th><th scope="col" class="px-3 py-2">{_'Requests/s'}</th><th scope="col" class="px-3 py-2">p50 ms</th><th scope="col" class="px-3 py-2">p99 ms</th></tr>
 				</thead>
 				<tbody class="divide-y divide-default">
 					<tr n:foreach="$results['latency'] as $l">
@@ -123,35 +117,56 @@
 	</section>
 
 	<section class="mt-8" aria-labelledby="hypotheses-title">
-		<h2 id="hypotheses-title" class="text-xl font-bold text-heading">Hypotheses</h2>
+		<h2 id="hypotheses-title" class="text-xl font-bold text-heading">{_'Hypotheses'}</h2>
 		{include hypotheses, $results}
 	</section>
 
 	<section class="mt-8" aria-labelledby="machines-title">
-		<h2 id="machines-title" class="text-xl font-bold text-heading">Machine by machine</h2>
-		<p class="mt-2 max-w-3xl text-base text-body">Medians at {$h['concurrency']} connections. The wide intervals above come from the differences between these processors.</p>
+		<h2 id="machines-title" class="text-xl font-bold text-heading">{_'Machine by machine'}</h2>
+		<p class="mt-2 max-w-3xl text-base text-body">{_'Medians at %d connections. The wide intervals above come from the differences between these processors.', $h['concurrency']}</p>
 		{include machines, $results}
 	</section>
 
+	<section class="mt-8" aria-labelledby="runs-title">
+		<div id="runs-frame" class="flex h-full flex-col">
+			<h2 id="runs-title" class="text-xl font-bold text-heading">{_'Every run'}</h2>
+			<p class="mt-2 max-w-3xl text-base text-body">{_'Each point is one measured run. Nothing is averaged or left out.'}</p>
+			<div class="mt-3 flex flex-wrap items-center gap-2">
+				<label for="runs-level" class="text-base font-medium text-heading">{_'Connections'}</label>
+				<select id="runs-level" class="min-h-11 rounded-base border border-default bg-neutral-primary px-3 pe-10 text-base text-heading">
+					<option n:foreach="$results['plan']['levels'] as $level" value="{$level}" n:attr="selected: $level === $h['concurrency']">{$level}</option>
+				</select>
+				<button type="button" data-maximize="runs-frame" aria-haspopup="dialog" class="min-h-11 rounded-base border border-default px-3 text-base font-medium text-heading hover:bg-neutral-tertiary-medium">{_'Maximize'}</button>
+				<a href="/api/rounds.csv" download class="inline-flex min-h-11 items-center rounded-base border border-default px-3 text-base font-medium text-heading hover:bg-neutral-tertiary-medium">{_'Download CSV'}</a>
+			</div>
+			<div class="mt-3 min-h-0 flex-1 rounded-base border border-default bg-neutral-primary p-3">
+				<div id="runs-chart" data-canvas class="h-90 w-full" role="img" data-src="{asset('echarts.min.js')}" data-rows="/api/rounds.csv" aria-label="{_'Requests per second of every single run, by arm and machine; the CSV file has every value'}"></div>
+				<noscript><p class="text-base text-body">{_'The chart needs JavaScript; every value is in the CSV file.'}</p></noscript>
+			</div>
+		</div>
+		<dialog aria-labelledby="runs-title" class="m-0 h-dvh max-h-none w-screen max-w-none bg-neutral-primary-soft p-4 text-body"></dialog>
+	</section>
+
 	<section class="mt-8" aria-labelledby="footprint-title">
-		<h2 id="footprint-title" class="text-xl font-bold text-heading">Size of the Nette side</h2>
+		<h2 id="footprint-title" class="text-xl font-bold text-heading">{_'Size of the Nette side'}</h2>
 		{var $f = $results['footprint']}
 		<dl class="mt-3 max-w-xl divide-y divide-default rounded-base border border-default text-base">
 			<div n:foreach="[
-				'Memory after the test (nginx, PHP-FPM, opcache)' => \App\Presentation\BasePresenter::num($f['memoryBytes'] / 1e6) . ' MB',
-				'Container image' => \App\Presentation\BasePresenter::num($f['imageBytes'] / 1e6) . ' MB',
-				'PHP code' => $f['phpLines'] . ' lines',
-				'Latte templates' => $f['templateLines'] . ' lines',
-				'Composer packages' => (string) $f['composerPackages'],
-				'Home page, HTML and CSS uncompressed' => \App\Presentation\BasePresenter::num(($f['homeHtmlBytes'] + $f['cssBytes']) / 1e3) . ' kB',
+				('Memory after the test (nginx, PHP-FPM, opcache)'|translate) => ($f['memoryBytes'] / 1e6|num) . ' MB',
+				('Container image'|translate) => ($f['imageBytes'] / 1e6|num) . ' MB',
+				('PHP code'|translate) => ('%d lines'|translate: $f['phpLines']),
+				('Latte templates'|translate) => ('%d lines'|translate: $f['templateLines']),
+				('Composer packages'|translate) => (string) $f['composerPackages'],
+				('Home page, HTML and CSS uncompressed'|translate) => (($f['homeHtmlBytes'] + $f['cssBytes']) / 1e3|num) . ' kB',
 			] as $label => $value" class="flex justify-between gap-4 px-3 py-2"><dt class="text-body">{$label}</dt><dd class="whitespace-nowrap tabular-nums text-heading">{$value}</dd></div>
 		</dl>
 	</section>
 
-	<p class="mt-8 text-base text-body-subtle">Measured {$results['generatedAt']|date:'j F Y'} at commit <a class="text-fg-brand underline" href="https://github.com/korczis/nette-benchmark/tree/{$results['commit']}" rel="noreferrer">{$results['commit']|substr:0,7}</a>. Also available as <a class="text-fg-brand underline" href="/api/results.json">JSON</a>.</p>
+	<p class="mt-8 text-base text-body-subtle">{_'Measured on'} {$results['generatedAt']|date:($lang === 'cs' ? 'j. n. Y' : 'j F Y')}, commit <a class="text-fg-brand underline" href="https://github.com/korczis/nette-benchmark/tree/{$results['commit']}" rel="noreferrer">{$results['commit']|substr:0,7}</a>. {_'Data:'} <a class="text-fg-brand underline" href="/api/results.json">JSON</a>, <a class="text-fg-brand underline" href="/api/rounds.csv">CSV</a>.</p>
 
-	<script type="application/json" id="bench-data">{=['arms' => $results['arms'], 'capacity' => $results['capacity'], 'latency' => $results['latency']]}</script>
+	<script type="application/json" id="bench-data">{=['lang' => $lang, 'texts' => $texts, 'arms' => $results['arms'], 'capacity' => $results['capacity'], 'latency' => $results['latency']]}</script>
 	<script defer src="{asset('viz.js')}"></script>
 	<script defer src="{asset('results-chart.js')}"></script>
+	<script defer src="{asset('results-runs.js')}"></script>
 	<script defer src="{asset('results-simulator.js')}"></script>
 {/if}

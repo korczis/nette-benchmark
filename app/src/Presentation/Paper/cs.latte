@@ -1,0 +1,88 @@
+{import '../@parts.latte'}
+{var $title = 'Článek'}
+{var $metaDescription = 'Kolik stojí vykreslit stránku při každém požadavku a odstraní tu cenu cache odpovědí? Řízené srovnání Nette, samotného PHP, cache nginx a statických souborů.'}
+{block content}
+{include breadcrumb, $breadcrumbs}
+
+{if $results === null}
+	<div class="mt-8 rounded-base border border-default bg-neutral-primary-soft p-6">
+		<p class="text-base text-body">Toto nasazení neobsahuje výsledky; jsou v <a class="text-fg-brand underline" href="https://github.com/korczis/nette-benchmark#results" rel="noreferrer">README</a>.</p>
+	</div>
+{else}
+{var $h = $results['headline']}
+{var $plan = $results['plan']}
+<article class="mt-4 max-w-3xl text-base leading-7 text-body">
+<h1 class="text-3xl font-extrabold tracking-tight text-heading">Kolik stojí vykreslit stránku při každém požadavku?</h1>
+<p class="mt-2 text-body-subtle">Řízené srovnání Nette, samotného PHP, cache odpovědí a statických souborů. Tomas Korcak, {$results['generatedAt']|date:'n/Y'}.</p>
+
+<h2 id="abstract" class="mt-10 text-2xl font-bold text-heading">Abstrakt</h2>
+<p class="mt-3">Malý obsahový web může framework vykreslovat při každém požadavku, nebo se jednou sestaví a posílá jako soubory. Rozdíl měříme na třech stránkách skutečného webu, napsaných v Nette {$results['versions']['nette']} na PHP {$results['versions']['php']}. Za jednou konfigurací nginx běží čtyři způsoby, jak vytvořit odpověď shodnou do posledního bajtu: statický soubor, Nette za cache odpovědí v nginx, skript v PHP, který soubor jen pošle, a Nette, které vykreslí každý požadavek. Při souběhu {$h['concurrency']} spojení zvládne statický soubor {include est, $h['slowdown'], '×'} tolik požadavků za sekundu co vykreslovaná stránka. S cache odpovědí dosáhne Nette {include est, $h['cachedShare'], "\u{a0}%", 100.0} propustnosti statického souboru. V závorkách jsou 95% intervaly; počet virtuálních strojů: {$plan['runners']}.</p>
+
+<h2 id="question" class="mt-10 text-2xl font-bold text-heading">1. Otázka a hypotézy</h2>
+<p class="mt-3">Poslat soubor bude vždy levnější než stránku vykreslit, takže srovnání jen těchto dvou možností mnoho neřekne. Užitečné otázky jsou, jak velká ta cena je, kolik z ní připadá na framework a kolik na samotné PHP, a zda ji odstraní běžná cache. Čtyři hypotézy jsme zapsali do repozitáře před měřením, poté co krátký pilotní běh na pracovní stanici ukázal jejich přibližnou velikost:</p>
+<ul class="mt-3 list-disc space-y-2 ps-6">
+	<li n:foreach="$results['hypotheses'] as $x"><strong class="font-semibold text-heading">{$x['id']}.</strong> {$x['claim']}</li>
+</ul>
+
+<h2 id="systems" class="mt-10 text-2xl font-bold text-heading">2. Co se srovnává</h2>
+<ul class="mt-3 list-disc space-y-2 ps-6">
+	<li n:foreach="$results['arms'] as $arm"><strong class="font-semibold text-heading">{$arm['name']}.</strong> {$arm['what']}.</li>
+</ul>
+<p class="mt-3">Všechny varianty sdílejí jeden kontejner, jeden nginx se dvěma pracovními procesy a jeden pool PHP-FPM s osmi pevnými procesy. Každá varianta má vlastní port a několik vlastních řádků konfigurace nginx (<a class="text-fg-brand underline" href="https://github.com/korczis/nette-benchmark/blob/main/bench/server/nginx.conf" rel="noreferrer">konfigurace</a>). Opcache i její trasovací JIT jsou zapnuté. Pátý port obsluhuje statickou variantu podruhé. Je to kontrola A/A: jakýkoli rozdíl mezi nimi je šum.</p>
+<p class="mt-3">Zátěž tvoří úvodní stránka, seznam projektů a jedna stránka kategorie, požadované střídavě. Vykreslují katalog 21 projektů ze souboru JSON. Není tu databáze, relace ani formulář.</p>
+
+<h2 id="method" class="mt-10 text-2xl font-bold text-heading">3. Metoda</h2>
+<p class="mt-3"><strong class="font-semibold text-heading">Kapacitu</strong> měří wrk, generátor s uzavřenou smyčkou, při {implode(', ', array_slice($plan['levels'], 0, -1))} a {$h['concurrency']} spojeních; délka běhu v sekundách: {$plan['seconds']}. Uzavřená smyčka zpomaluje spolu se serverem, a tím skrývá čekání ve frontě <a class="text-fg-brand underline" href="#ref-1">[1]</a>, takže se nehodí na latenci. <strong class="font-semibold text-heading">Latenci</strong> proto měří zvlášť oha při pevném počtu požadavků za sekundu, s korekcí na koordinované vynechání <a class="text-fg-brand underline" href="#ref-6">[6]</a>. Zátěž je 25, 50 a 75&nbsp;% propustnosti, které Nette na daném stroji dosáhlo při 16 spojeních; tu nazýváme jeho kapacitou. Pro všechny varianty je stejná.</p>
+<p class="mt-3"><strong class="font-semibold text-heading">Cena.</strong> Procesorový čas na požadavek čteme z řídicí skupiny (cgroup) kontejneru se serverem. Je to veličina, která se nejlépe přenáší na jiný počet procesorů, i když jsme zkoušeli jen dva.</p>
+<p class="mt-3"><strong class="font-semibold text-heading">Oddělení.</strong> Server a generátor zátěže jsou připnuté k různým fyzickým jádrům. Vlákna jednoho jádra nikdy neskončí na obou stranách.</p>
+<p class="mt-3"><strong class="font-semibold text-heading">Opakování.</strong> Celý experiment běží na samostatných virtuálních strojích, jejich počet je {$plan['runners']}. Na každém se měří kapacita v {$plan['rounds']} kolech a latence ve {$plan['latencyRounds']} kolech, pokaždé v novém náhodném pořadí, protože pevné pořadí může výsledek zkreslit <a class="text-fg-brand underline" href="#ref-4">[4]</a>. Uvádíme medián z mediánů strojů. Intervaly pocházejí z bootstrapu, který nejdřív vybírá stroje a teprve potom kola, protože kola na jednom stroji nejsou nezávislá <a class="text-fg-brand underline" href="#ref-2">[2]</a> <a class="text-fg-brand underline" href="#ref-3">[3]</a>. Poměry se počítají uvnitř jednoho kola.</p>
+<p class="mt-3"><strong class="font-semibold text-heading">Platnost.</strong> Celý běh se zahodí, pokud neplatí kterákoli z podmínek:</p>
+<ul class="mt-3 list-disc space-y-2 ps-6">
+	<li>každá stránka má ve všech variantách stejný otisk SHA-256, před měřením i po něm;</li>
+	<li>každý zodpovězený požadavek vrátí stav 200 a očekávanou velikost, bez chyby spojení a vypršení času; požadavky rozpracované na konci běhu se nepočítají;</li>
+	<li>před měřením i po něm odpovídá varianta s cache ze své cache a žádná jiná ne;</li>
+	<li>každá varianta dosáhne nejméně 95&nbsp;% předepsaného počtu požadavků za sekundu;</li>
+	<li>hypervizor neodebere více než {$plan['limits']['stealPercent']}&nbsp;% procesorového času.</li>
+</ul>
+<p class="mt-3">Pokud je vytížený generátor zátěže, a server ne, je propustnost jen dolní mezí a na stránce s výsledky má značku ≥.</p>
+
+<h2 id="results" class="mt-10 text-2xl font-bold text-heading">4. Výsledky</h2>
+{include hypotheses, $results}
+<p class="mt-3">Hypotézu považujeme za potvrzenou nebo vyvrácenou jen tehdy, když celý její interval leží na jedné straně meze. Kontrola A/A naměřila {include est, $h['aa'], '×'}, kde ideál je 1, takže rozdíly této velikosti tu nic neznamenají.</p>
+<p class="mt-3">Na jednom stroji se většina kol shoduje na několik procent. Mezi stroji ne: poměr mezi statickým souborem a Nette sahá od {min(array_column($results['runners'], 'slowdown'))|num} do {max(array_column($results['runners'], 'slowdown'))|num}. Je to vlastnost procesoru stejně jako softwaru, takže jedno číslo na otázku neodpoví.</p>
+{include machines, $results}
+<p class="mt-3">Z procesorového času vykresleného požadavku připadá {include est, $h['frameworkShare'], "\u{a0}%", 100.0} na práci navíc oproti samotnému PHP: na Nette, na šablony a na čtení katalogu. Tento experiment je od sebe neodděluje. Na <a class="text-fg-brand underline" href="{page('/results')}">stránce s výsledky</a> jsou všechna čísla, každý jednotlivý běh a interaktivní grafy.</p>
+
+<h2 id="correction" class="mt-10 text-2xl font-bold text-heading">5. Oprava první verze</h2>
+<p class="mt-3">Do prosince 2026 tento web tvrdil, že statické soubory jsou 3krát až 5krát rychlejší než Nette. Bylo to špatně. Zátěž generoval jednovláknový skript v Node, který se zastavil asi na 7 900 požadavcích za sekundu. wrk dosáhl proti témuž serveru asi 69 000, takže zveřejněné číslo popisovalo generátor. První verze také vydávala čekání ve frontě při 100 spojeních za dobu vykreslení, každé měření provedla jen jednou a neměla žádnou kontrolu, která by něco z toho odhalila. Kontroly z oddílu 3 vznikly kvůli tomu.</p>
+
+<h2 id="limits" class="mt-10 text-2xl font-bold text-heading">6. Co ohrožuje platnost</h2>
+<ul class="mt-3 list-disc space-y-2 ps-6">
+	<li><strong class="font-semibold text-heading">Sdílené stroje.</strong> Jde o virtuální stroje s neznámými sousedy. Absolutní čísla budou jinde jiná a oddíl 4 ukazuje, že poměry také. Při tak malém počtu strojů neznáme skutečné pokrytí intervalů.</li>
+	<li><strong class="font-semibold text-heading">Jen lokální smyčka.</strong> Chybí síťová latence, TLS, komprese i prohlížeč. Pro návštěvníka může být několik milisekund vykreslování neviditelných.</li>
+	<li><strong class="font-semibold text-heading">Malá zátěž.</strong> Tři stránky a 21 projektů, žádná databáze a žádný zápis. Nic z toho neurčuje pořadí frameworků ani nepředpovídá chování větší aplikace.</li>
+	<li><strong class="font-semibold text-heading">Nejlepší případ pro cache.</strong> Cache je před měřením naplněná a nic v ní nevyprší. Cenu nezasažených požadavků, zneplatnění a stránek na míru neměříme.</li>
+	<li><strong class="font-semibold text-heading">Jedna konfigurace.</strong> Opcache, JIT a velikost poolu jsou součástí toho, co se testovalo, a neměnily se.</li>
+	<li><strong class="font-semibold text-heading">Různé hlavičky.</strong> Těla odpovědí jsou shodná; hlavičky se mezi variantami liší nejvýše asi o 100 bajtů z přibližně 25 000.</li>
+	<li><strong class="font-semibold text-heading">Jeden autor.</strong> Kód v Nette vznikl pro tento experiment s pomocí AI a neposoudil ho odborník na Nette. Lepší implementace může být rychlejší.</li>
+</ul>
+
+<h2 id="related" class="mt-10 text-2xl font-bold text-heading">7. Související práce</h2>
+<p class="mt-3">TechEmpower <a class="text-fg-brand underline" href="#ref-5">[5]</a> srovnává mnoho frameworků na umělých úlohách, jako je serializace do JSON a databázové dotazy. My srovnáváme způsoby, jak obsloužit jednu skutečnou sadu stránek, a přidáváme samotné PHP a cache, aby bylo vidět, kde cena vzniká. Metoda vychází z prací o otevřených a uzavřených modelech zátěže <a class="text-fg-brand underline" href="#ref-1">[1]</a>, o opakovaném měření a intervalech <a class="text-fg-brand underline" href="#ref-2">[2]</a> <a class="text-fg-brand underline" href="#ref-3">[3]</a> a o skrytém zkreslení v uspořádání experimentu <a class="text-fg-brand underline" href="#ref-4">[4]</a>.</p>
+
+<h2 id="reproduce" class="mt-10 text-2xl font-bold text-heading">8. Jak měření zopakovat</h2>
+<p class="mt-3">V <a class="text-fg-brand underline" href="https://github.com/korczis/nette-benchmark" rel="noreferrer">repozitáři</a> je aplikace, měřicí nástroje i surová data ze všech kol. S Dockerem, Node 22 a čtyřmi procesory změří <code class="rounded-sm bg-neutral-secondary-medium px-1">node bench/benchmark.mjs</code> jeden stroj a workflow Benchmark všechny. <code class="rounded-sm bg-neutral-secondary-medium px-1">node bench/report.mjs</code> odvodí ze surových souborů každé naměřené číslo na této stránce. Zveřejněný běh použil commit {$results['commit']|substr:0,7} a nginx {$results['versions']['nginx']} na strojích z oddílu 4.</p>
+<h2 id="cite" class="mt-10 text-2xl font-bold text-heading">9. Jak práci citovat</h2>
+<p class="mt-3">T. Korcak. Kolik stojí vykreslit stránku při každém požadavku? Commit {$results['commit']|substr:0,7}, {$results['generatedAt']|date:'Y'}. {$siteUrl}{page('/paper')}</p>
+
+<h2 id="references" class="mt-10 text-2xl font-bold text-heading">Literatura</h2>
+<ol class="mt-3 list-decimal space-y-2 ps-6">
+	<li id="ref-1">B. Schroeder, A. Wierman, M. Harchol-Balter. Open Versus Closed: A Cautionary Tale. NSDI 2006, 239–252. <a class="text-fg-brand underline" href="https://www.usenix.org/conference/nsdi-06/open-versus-closed-cautionary-tale" rel="noreferrer">www.usenix.org/conference/nsdi-06/open-versus-closed-cautionary-tale</a></li>
+	<li id="ref-2">A. Georges, D. Buytaert, L. Eeckhout. Statistically Rigorous Java Performance Evaluation. OOPSLA 2007, 57–76. <a class="text-fg-brand underline" href="https://doi.org/10.1145/1297105.1297033" rel="noreferrer">doi.org/10.1145/1297105.1297033</a></li>
+	<li id="ref-3">T. Kalibera, R. Jones. Rigorous Benchmarking in Reasonable Time. ISMM 2013, 63–74. <a class="text-fg-brand underline" href="https://doi.org/10.1145/2464157.2464160" rel="noreferrer">doi.org/10.1145/2464157.2464160</a></li>
+	<li id="ref-4">T. Mytkowicz, A. Diwan, M. Hauswirth, P. F. Sweeney. Producing Wrong Data Without Doing Anything Obviously Wrong! ASPLOS 2009, 265–276. <a class="text-fg-brand underline" href="https://doi.org/10.1145/1508284.1508275" rel="noreferrer">doi.org/10.1145/1508284.1508275</a></li>
+	<li id="ref-5">TechEmpower Framework Benchmarks. <a class="text-fg-brand underline" href="https://www.techempower.com/benchmarks/" rel="noreferrer">www.techempower.com/benchmarks/</a></li>
+	<li id="ref-6">G. Tene. wrk2: a constant throughput, correct latency recording variant of wrk. <a class="text-fg-brand underline" href="https://github.com/giltene/wrk2" rel="noreferrer">github.com/giltene/wrk2</a></li>
+</ol>
+</article>
+{/if}

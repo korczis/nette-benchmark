@@ -1,0 +1,12 @@
+cff-version: 1.2.0
+message: If you use this benchmark or its data, please cite it.
+title: What does rendering a page on every request cost?
+abstract: >-
+  A controlled comparison of Nette, bare PHP, a response cache and static files,
+  with the harness, the raw measurements and the derivation of every number.
+type: dataset
+authors:
+  - family-names: Korcak
+    given-names: Tomas
+url: https://korczis.github.io/nette-benchmark/paper
+repository-code: https://github.com/korczis/nette-benchmark

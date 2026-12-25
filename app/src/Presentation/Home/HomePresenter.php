@@ -16,11 +16,11 @@ final class HomePresenter extends BasePresenter
 
     public function renderDefault(): void
     {
-        $this->template->featured = $this->catalogue->featured();
-        $this->template->counts = $this->catalogue->counts();
-        $this->template->categories = $this->catalogue->categories();
-        $this->template->projectCount = count($this->catalogue->projects());
-        $this->template->source = $this->catalogue->source();
+        $catalogue = $this->catalogue->in($this->translator->language);
+        $this->template->featured = $catalogue->featured();
+        $this->template->counts = $catalogue->counts();
+        $this->template->categories = $catalogue->categories();
+        $this->template->projectCount = count($catalogue->projects());
     }
 
     public function actionHealth(): void

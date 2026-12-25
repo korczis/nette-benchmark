@@ -16,13 +16,14 @@ final class RouterFactory
         $router->addRoute('llms.txt', 'Seo:llms');
         $router->addRoute('api/catalogue.json', 'Api:catalogue');
         $router->addRoute('api/results.json', 'Api:results');
+        $router->addRoute('api/rounds.csv', 'Api:rounds');
         $router->addRoute('api/openapi.json', 'Api:openapi');
-        $router->addRoute('results', 'Results:default');
-        $router->addRoute('paper', 'Paper:default');
-        $router->addRoute('projects/<category [a-z-]+>', 'Projects:category');
-        $router->addRoute('projects', 'Projects:default');
+        $router->addRoute('[<lang cs>/]results', 'Results:default');
+        $router->addRoute('[<lang cs>/]paper', 'Paper:default');
+        $router->addRoute('[<lang cs>/]projects/<category [a-z-]+>', 'Projects:category');
+        $router->addRoute('[<lang cs>/]projects', 'Projects:default');
         $router->addRoute('healthz', 'Home:health');
-        $router->addRoute('', 'Home:default');
+        $router->addRoute('[<lang cs>]', 'Home:default');
         return $router;
     }
 }
