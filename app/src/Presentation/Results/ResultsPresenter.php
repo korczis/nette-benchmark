@@ -46,6 +46,7 @@ final class ResultsPresenter extends BasePresenter
                 'creator' => ['@type' => 'Person', 'name' => 'Tomas Korcak', 'url' => 'https://korczis.github.io/'],
                 'dateModified' => substr($results['generatedAt'], 0, 10),
                 'version' => $results['commit'],
+                'license' => 'https://creativecommons.org/licenses/by/4.0/',
                 'distribution' => array_map(fn(string $type, string $path) => [
                     '@type' => 'DataDownload',
                     'encodingFormat' => $type,

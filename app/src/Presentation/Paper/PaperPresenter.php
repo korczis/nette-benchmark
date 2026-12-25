@@ -35,6 +35,7 @@ final class PaperPresenter extends BasePresenter
                 'author' => ['@type' => 'Person', 'name' => 'Tomas Korcak', 'url' => 'https://korczis.github.io/'],
                 'datePublished' => substr($results['generatedAt'], 0, 10),
                 'inLanguage' => $this->translator->language,
+                'license' => 'https://creativecommons.org/licenses/by/4.0/',
                 'isBasedOn' => $this->siteUrl() . $this->translator->path('/results'),
             ]];
         }
