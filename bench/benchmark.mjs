@@ -23,8 +23,12 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const seed = Number(opt.seed);
 const random = rng(seed);
 
-const ARMS = { static: 8001, 'static-aa': 8002, floor: 8003, cached: 8004, nette: 8005 };
-const PATHS = { '/': 'home', '/projects': 'projects', '/projects/ai': 'category' };
+const ARMS = {
+  static: 8001, 'static-aa': 8002, floor: 8003, cached: 8004, nette: 8005,
+  rust: 8006, elixir: 8007, 'rust-reload': 8008, 'elixir-reload': 8009,
+};
+const RENDERED = ['nette', 'rust', 'elixir', 'rust-reload', 'elixir-reload']; // they serve every page
+const PATHS = { '/hub': 'hub', '/projects': 'projects', '/projects/ai': 'category' };
 const LEVELS = [1, 16, 64];
 const LOADS = [0.25, 0.5, 0.75]; // of the nette arm's own capacity, the same rates for every arm
 const plan = opt.quick
@@ -128,6 +132,35 @@ function assertSameBodies() {
   }
 }
 
+/** The arms that render must agree on every page of the catalogue, in both languages. */
+function assertSameSite() {
+  const keys = JSON.parse(readFileSync(`${root}/data/projects.json`, 'utf8')).categories.map((c) => c.key);
+  const paths = ['', '/cs'].flatMap((language) => ['/hub', '/projects', ...keys.map((k) => `/projects/${k}`)].map((p) => language + p));
+  const sums = (arm) => inServer(`for p in ${paths.join(' ')}; do curl -fsS "http://127.0.0.1:${ARMS[arm]}$p" | sha256sum; done`).split('\n');
+  const want = sums('nette');
+  for (const arm of RENDERED) {
+    const different = sums(arm).findIndex((sum, i) => sum !== want[i]);
+    if (different >= 0) invalid(`${arm} ${paths[different]}: body differs from Nette`);
+  }
+  return paths.length;
+}
+
+/** Memory of each program after the load, in bytes: private pages, and shared ones counted once. */
+function memory() {
+  const out = {};
+  for (const line of inServer("awk 'FNR == 1 { if (name) print name, anon, shared; name = anon = shared = 0 } /^Name:/ { name = $2 } /^RssAnon:/ { anon = $2 } /^RssShmem:/ { shared = $2 } END { print name, anon, shared }' /proc/[0-9]*/status").split('\n')) {
+    const [name, anon, shared] = line.split(' ');
+    out[name] ??= { anon: 0, shared: 0 };
+    out[name].anon += Number(anon);
+    out[name].shared = Math.max(out[name].shared, Number(shared));
+  }
+  const bytes = (name) => {
+    if (!out[name]) invalid(`${name} is not running after the measurement`);
+    return (out[name].anon + out[name].shared) * 1024;
+  };
+  return { nette: bytes('php-fpm'), rust: bytes('bench-rust'), elixir: bytes('beam.smp') };
+}
+
 function cleanup() {
   try { docker('rm', '-f', SERVER, DRIVER); } catch { /* not running */ }
 }
@@ -139,20 +172,23 @@ function main() {
   say('Building the images');
   const commit = process.env.GITHUB_SHA ?? execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim();
   docker('build', '-q', '-f', `${root}/docker/Dockerfile`, '-t', 'nette-bench:nette', root);
+  docker('build', '-q', '-f', `${root}/bench/server/Dockerfile`, '-t', 'nette-bench:server', `${root}/bench/arms`);
   docker('build', '-q', '-t', 'nette-bench:driver', `${root}/bench/driver`);
 
   const cpus = splitCpus();
   docker('run', '-d', '--name', SERVER, '--cpuset-cpus', cpus.server, '--no-healthcheck', '-v', `${root}/bench:/bench:ro`,
-    '--entrypoint', 'sh', 'nette-bench:nette', '-c', 'php-fpm --daemonize && exec nginx -c /bench/server/nginx.conf -g "daemon off;"');
+    '--entrypoint', '/bench/server/start.sh', 'nette-bench:server');
   docker('run', '-d', '--name', DRIVER, '--cpuset-cpus', cpus.driver, '--network', `container:${SERVER}`,
     '-v', `${root}/bench:/bench:ro`, 'nette-bench:driver');
 
   say('Taking the snapshot from the nette arm and checking that all arms agree');
-  inServer(`for i in $(seq 1 50); do curl -fsS -o /dev/null http://127.0.0.1:${ARMS.nette}/ 2>/dev/null && break; sleep 0.2; done; mkdir -p /tmp/snapshot`);
+  for (const arm of RENDERED) inServer(`curl -fsS -o /dev/null --retry 40 --retry-delay 1 --retry-all-errors http://127.0.0.1:${ARMS[arm]}/hub`);
+  inServer('mkdir -p /tmp/snapshot');
   for (const [path, name] of Object.entries(PATHS)) {
     inServer(`curl -fsS 'http://127.0.0.1:${ARMS.nette}${path}' > /tmp/snapshot/${name}.html && curl -fsS -o /dev/null 'http://127.0.0.1:${ARMS.cached}${path}'`);
   }
   assertSameBodies();
+  const comparedPages = assertSameSite();
   pageBytes = Number(inServer('cat /tmp/snapshot/*.html | wc -c')) / Object.keys(PATHS).length;
   for (const [arm, port] of Object.entries(ARMS)) {
     inDriver('sh', '-c', `printf '%s\\n' ${Object.keys(PATHS).map((p) => `http://127.0.0.1:${port}${p}`).join(' ')} > /tmp/urls-${arm}`);
@@ -160,7 +196,7 @@ function main() {
 
   say('Warming up');
   for (const arm of ['static', 'floor', 'cached']) capacity(arm, 16, 1);
-  capacity('nette', 16, plan.warmupSeconds);
+  for (const arm of RENDERED) capacity(arm, 16, plan.warmupSeconds);
 
   const rounds = [];
   for (let round = 0; round < plan.rounds; round++) {
@@ -187,15 +223,14 @@ function main() {
   const stealPercent = (stolen / total) * 100;
   if (stealPercent > LIMITS.stealPercent) invalid(`the hypervisor stole ${stealPercent.toFixed(1)} % of the CPU time`);
 
-  const memory = inServer('cat /sys/fs/cgroup/memory.stat');
-  const bytesOf = (key) => Number(new RegExp(`^${key} (\\d+)`, 'm').exec(memory)[1]);
   const lock = JSON.parse(readFileSync(`${root}/app/composer.lock`, 'utf8'));
   const version = (name) => lock.packages.find((p) => p.name === name).version.replace(/^v/, '');
+  const locked = (pattern, file) => pattern.exec(readFileSync(`${root}/bench/arms/${file}`, 'utf8'))[1];
   const lines = (...ext) => Number(inServer(`find /var/www/app/src ${ext.map((e) => `-name '*.${e}'`).join(' -o ')} | xargs cat | wc -l`));
   const size = (path) => Number(inServer(`curl -fsS 'http://127.0.0.1:${ARMS.nette}${path}' | wc -c`));
   const css = Number(inServer('wc -c < /var/www/app/www/assets/app.css'));
   const result = {
-    schema: 'nette-benchmark/raw/v2',
+    schema: 'nette-benchmark/raw/v3',
     generatedAt: new Date().toISOString(),
     commit,
     quick: opt.quick,
@@ -213,16 +248,19 @@ function main() {
       nginx: inServer('nginx -v 2>&1').replace(/.*\//, ''),
       nette: version('nette/application'),
       latte: version('latte/latte'),
+      axum: locked(/name = "axum"\nversion = "([^"]+)"/, 'rust/Cargo.lock'),
+      bandit: locked(/:bandit, "([^"]+)"/, 'elixir/mix.lock'),
       wrk: inDriver('sh', '-c', 'wrk -v 2>&1 | head -1').split(' ')[1],
       oha: inDriver('oha', '--version').trim().split(' ')[1],
     },
     footprint: {
       imageBytes: Number(docker('image', 'inspect', 'nette-bench:nette', '-f', '{{.Size}}')),
-      memoryBytes: bytesOf('anon') + bytesOf('shmem'),
+      memoryBytes: memory(),
+      comparedPages,
       composerPackages: lock.packages.length,
       phpLines: lines('php'),
       templateLines: lines('latte'),
-      homeHtmlBytes: size('/'),
+      homeHtmlBytes: size('/hub'),
       cssBytes: css,
     },
     rounds,
@@ -241,7 +279,7 @@ try {
 } catch (error) {
   // A rejected machine leaves a file too, so the report can say how many there were and why.
   if (error instanceof InvalidRun) {
-    write({ schema: 'nette-benchmark/raw/v2', generatedAt: new Date().toISOString(), seed, invalid: error.message });
+    write({ schema: 'nette-benchmark/raw/v3', generatedAt: new Date().toISOString(), seed, invalid: error.message });
   }
   throw error;
 } finally {

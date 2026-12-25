@@ -1,0 +1,119 @@
+{import '../@parts.latte'}
+{var $title = null}
+{var $h = $results['headline'] ?? null}
+{block content}
+<section class="rounded-base border border-default bg-neutral-primary p-6 sm:p-10">
+	<p class="inline-flex items-center rounded-full bg-brand px-3 py-1 text-xs font-semibold uppercase tracking-wide text-white">Otevřený a opakovatelný výzkum</p>
+	<h1 class="mt-4 max-w-4xl text-3xl font-extrabold tracking-tight text-heading sm:text-5xl">Kolik stojí vykreslit stránku při každém požadavku?</h1>
+	<p class="mt-4 max-w-3xl text-base text-body sm:text-lg">Framework sestaví stránku znovu pro každého návštěvníka. Statický web ji sestaví jednou. O rozdílu se vedou spory; tato studie ho měří, a to na stránkách shodných do posledního bajtu.</p>
+	{if $h === null}
+	<p class="mt-4 max-w-3xl text-base text-body">Soubor s výsledky není součástí tohoto nasazení. Poslední naměřená čísla jsou v <a class="text-fg-brand underline" href="https://github.com/korczis/nette-benchmark#results" rel="noreferrer">README</a>.</p>
+	{else}
+	<p class="mt-4 max-w-3xl border-s-4 border-brand ps-4 text-base text-body sm:text-lg">Statický soubor server odeslal {include est, $h['slowdown'], '×'} častěji za sekundu než stránku vykreslenou v Nette. S běžnou cache odpovědí dosáhlo Nette {include est, $h['cachedShare'], "\u{a0}%", 100.0} propustnosti statického souboru.</p>
+	{/if}
+	<div class="mt-6 flex flex-wrap gap-3">
+		<a href="{page('/paper')}" class="inline-flex min-h-11 items-center rounded-base px-5 text-base font-medium bg-brand text-white hover:bg-brand-strong focus:outline-none focus:ring-4 focus:ring-brand-soft">Přečíst článek</a>
+		<a href="{page('/results')}" class="inline-flex min-h-11 items-center rounded-base px-5 text-base font-medium border border-default bg-neutral-primary text-heading hover:bg-neutral-secondary">Prohlédnout výsledky</a>
+		<a href="{page('/academy/reproduce')}" class="inline-flex min-h-11 items-center rounded-base px-5 text-base font-medium border border-default bg-neutral-primary text-heading hover:bg-neutral-secondary">Zopakovat měření</a>
+	</div>
+</section>
+
+<div class="mt-12 grid gap-10 lg:grid-cols-3">
+	<section class="lg:col-span-2" aria-labelledby="why">
+		<h2 id="why" class="text-2xl font-bold tracking-tight text-heading">Proč</h2>
+		<p class="mt-3 text-base leading-7 text-body">Jestli malý obsahový web potřebuje framework, se obvykle rozhoduje podle vkusu. Citovaná čísla málokdy říkají, co se vlastně měřilo: generátor zátěže často nestačí serveru, nebo jeden běh na jednom stroji zastupuje všechny.</p>
+		<p class="mt-3 text-base leading-7 text-body">Stejnou chybu udělala i první verze této studie. Tvrdila, že statické soubory jsou 3 až 5krát rychlejší, a přitom měřila vlastní generátor zátěže. Číslo jsme stáhli a <a class="text-fg-brand underline" href="{page('/paper')}#correction">zveřejnili opravu</a>.</p>
+	</section>
+	<section aria-labelledby="goal">
+		<h2 id="goal" class="text-2xl font-bold tracking-tight text-heading">Cíl</h2>
+		<p class="mt-3 text-base leading-7 text-body">Dát tomu, kdo provozuje malý web, čísla, podle kterých se může rozhodnout. A tomu, kdo o nich pochybuje, vše potřebné ke kontrole: kód, surová data, metodu i její meze.</p>
+	</section>
+</div>
+
+<section n:if="$h !== null" class="mt-12" aria-labelledby="questions">
+	<h2 id="questions" class="text-2xl font-bold tracking-tight text-heading">Otázky a odpovědi</h2>
+	<p class="mt-3 max-w-3xl text-base leading-7 text-body">Z každé otázky vznikla hypotéza s mezí. Meze byly zapsané dřív, než proběhlo měření, které o nich rozhoduje.</p>
+	{include hypotheses, $results}
+</section>
+
+<section class="mt-12" aria-labelledby="trust">
+	<h2 id="trust" class="text-2xl font-bold tracking-tight text-heading">Proč tomu věřit</h2>
+	<ul class="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+		<li class="rounded-base border border-default bg-neutral-primary p-5">
+			<h3 class="text-lg font-semibold text-heading">Stejná stránka</h3>
+			<p class="mt-2 text-base text-body">Každá varianta vrací stejné bajty. Kontrolní součty se porovnávají před každým měřením i po něm.</p>
+		</li>
+		<li class="rounded-base border border-default bg-neutral-primary p-5">
+			<h3 class="text-lg font-semibold text-heading">Více strojů</h3>
+			<p class="mt-2 text-base text-body">Pokus se opakuje na oddělených strojích, protože jeden stroj je jeden názor. Intervaly ukazují, jak moc se stroje liší.</p>
+		</li>
+		<li class="rounded-base border border-default bg-neutral-primary p-5">
+			<h3 class="text-lg font-semibold text-heading">Běh může neuspět</h3>
+			<p class="mt-2 text-base text-body">Rušivý soused, špatná stránka nebo ztracený požadavek vyřadí celý stroj a důvod se zveřejní.</p>
+		</li>
+		<li class="rounded-base border border-default bg-neutral-primary p-5">
+			<h3 class="text-lg font-semibold text-heading">Generátor je pod dohledem</h3>
+			<p class="mt-2 text-base text-body">Pokud je limitem generátor zátěže, číslo se označí jako dolní mez.</p>
+		</li>
+		<li class="rounded-base border border-default bg-neutral-primary p-5">
+			<h3 class="text-lg font-semibold text-heading">Klíčové kroky jsou dokázané</h3>
+			<p class="mt-2 text-base text-body">Vytížený generátor může rozdíl jen zmenšit, nikdy ho nevytvoří. To i pokrytí našich intervalů je <a class="text-fg-brand underline" href="https://github.com/korczis/nette-benchmark/blob/main/proofs/Method.lean" rel="noreferrer">dokázáno v Leanu</a>.</p>
+		</li>
+		<li class="rounded-base border border-default bg-neutral-primary p-5">
+			<h3 class="text-lg font-semibold text-heading">Vše je odvozené</h3>
+			<p class="mt-2 text-base text-body">Každé číslo na tomto webu pochází ze surových měření. CI odmítne stránku, která jim neodpovídá.</p>
+		</li>
+	</ul>
+</section>
+
+<section class="mt-12" aria-labelledby="limits">
+	<h2 id="limits" class="text-2xl font-bold tracking-tight text-heading">Co z toho neplyne</h2>
+	<ul class="mt-3 max-w-3xl list-disc space-y-2 ps-6 text-base leading-7 text-body">
+		<li>Studie neřadí frameworky ani jazyky. Obsluhuje tři stránky jednoho malého webu bez databáze.</li>
+		<li>Neměří, co pocítí návštěvník. Mezi generátorem a serverem není žádná síť.</li>
+		<li>Mluví o těchto konkrétních implementacích. Odborník na kteroukoli z nich možná napíše rychlejší a je <a class="text-fg-brand underline" href="https://github.com/korczis/nette-benchmark" rel="noreferrer">zván</a>.</li>
+	</ul>
+</section>
+
+<nav class="mt-12" aria-labelledby="next">
+	<h2 id="next" class="text-2xl font-bold tracking-tight text-heading">Kam dál</h2>
+	<ul class="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+		<li>
+			<a href="{page('/results')}" class="block h-full rounded-base border border-default bg-neutral-primary p-5 transition hover:border-brand">
+				<span class="text-lg font-semibold text-heading">Chci čísla</span>
+				<span class="mt-1 block text-base text-body-subtle">Interaktivní grafy, každý stroj a každý jednotlivý běh.</span>
+			</a>
+		</li>
+		<li>
+			<a href="{page('/paper')}" class="block h-full rounded-base border border-default bg-neutral-primary p-5 transition hover:border-brand">
+				<span class="text-lg font-semibold text-heading">Chci argumentaci</span>
+				<span class="mt-1 block text-base text-body-subtle">Hypotézy, metoda, výsledky, meze platnosti a literatura.</span>
+			</a>
+		</li>
+		<li>
+			<a href="{page('/academy')}" class="block h-full rounded-base border border-default bg-neutral-primary p-5 transition hover:border-brand">
+				<span class="text-lg font-semibold text-heading">Chci se to naučit</span>
+				<span class="mt-1 block text-base text-body-subtle">Krátké lekce s ukázkami, které běží na naměřených datech.</span>
+			</a>
+		</li>
+		<li>
+			<a href="{page('/academy/reproduce')}" class="block h-full rounded-base border border-default bg-neutral-primary p-5 transition hover:border-brand">
+				<span class="text-lg font-semibold text-heading">Chci to zopakovat</span>
+				<span class="mt-1 block text-base text-body-subtle">Čtyři příkazy od prázdné složky k vlastnímu výsledku.</span>
+			</a>
+		</li>
+		<li>
+			<a href="{page('/hub')}" class="block h-full rounded-base border border-default bg-neutral-primary p-5 transition hover:border-brand">
+				<span class="text-lg font-semibold text-heading">Chci vidět, co se měřilo</span>
+				<span class="mt-1 block text-base text-body-subtle">Replika rozcestníku, jejíž stránky obsluhuje každá varianta.</span>
+			</a>
+		</li>
+		<li>
+			<a href="/api/rounds.csv" class="block h-full rounded-base border border-default bg-neutral-primary p-5 transition hover:border-brand">
+				<span class="text-lg font-semibold text-heading">Chci surová data</span>
+				<span class="mt-1 block text-base text-body-subtle">Jeden řádek pro každý běh, volně k použití pod CC BY 4.0.</span>
+			</a>
+		</li>
+	</ul>
+</nav>
+{/block}

@@ -13,7 +13,7 @@ jobs:
   measure:
     name: Runner ${{ matrix.runner }}
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 50
     strategy:
       # An invalid run (for example a noisy neighbour) does not stop the others; its reason is kept.
       fail-fast: false

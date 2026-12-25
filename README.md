@@ -25,7 +25,7 @@ Behind nginx's response cache, Nette reached **90.4 %** of static throughput.
 
 Medians with 95 % bootstrap intervals over 5 GitHub-hosted runners, 5 capacity and 3 latency rounds each, measured at commit `c64f038`.
 
-![Requests per second and CPU time per request for the four arms, on logarithmic axes](docs/results.svg)
+![Requests per second and CPU time per request for each arm, on logarithmic axes](docs/results.svg)
 <!-- results:end -->
 
 Until December 2026 this page claimed that static files were 3 to 5 times faster. That number
@@ -54,8 +54,8 @@ You need Docker, Node 22 and at least four CPUs.
 
 <!-- measure:begin -->
 ```bash
-node bench/benchmark.mjs --quick --out /tmp/quick.json  # under a minute; checks the setup, its numbers mean nothing
-node bench/benchmark.mjs                                # about 12 minutes; measures one machine
+node bench/benchmark.mjs --quick --out /tmp/quick.json  # a few minutes, most of them the build; checks the setup, its numbers mean nothing
+node bench/benchmark.mjs                                # about 25 minutes; measures one machine
 gh workflow run benchmark.yml                           # measures all machines on GitHub; download the artifact
 npm ci --prefix app/assets && node bench/report.mjs     # derives every published number from the raw files
 ```
@@ -78,7 +78,8 @@ docker run --rm -p 127.0.0.1:8081:80 nette-bench:local    # serves it at http://
 
 | Address | What it is |
 | --- | --- |
-| `/`, `/projects`, `/projects/<category>` | the measured pages, rendered from `data/projects.json` |
+| `/` | the study at a glance: why, what it asks, what it found and why to believe it |
+| `/hub`, `/projects`, `/projects/<category>` | the measured pages, rendered from `data/projects.json` |
 | `/academy`, `/academy/<lesson>` | lessons and demos, from `data/academy.json` |
 | `/results`, `/paper` | the measurements and the write-up, rendered from `bench/results/results.json` |
 | `/cs`, `/cs/results`, … | every page in Czech |
@@ -91,7 +92,10 @@ Agents can read the same data through a [local MCP server](mcp/README.md).
 ## Test it
 
 ```bash
-node --test tests/*.test.mjs                          # statistics, report, demos, translations, MCP server
+node --test tests/*.test.mjs                          # statistics, report, arms, demos, translations, MCP server
+(cd bench/arms/rust && cargo test)                    # the Rust arm
+(cd bench/arms/elixir && APP_DIR=../../../app DATA_DIR=../../../data mix test)  # the Elixir arm; build app/assets first
+lean proofs/Method.lean                               # silent when the proofs hold
 tests/smoke.sh http://127.0.0.1:8081                  # every route and header
 bench/security-check.sh http://127.0.0.1:8081         # writes docs/SECURITY.md
 docker run --rm --network host -v "$PWD:/repo" -w /repo/tests/browser \
@@ -105,12 +109,14 @@ deployed only when they pass, and is then tested again in a browser at its publi
 
 ```
 app/      the Nette application; app/assets builds the CSS and vendor scripts
-bench/    benchmark.mjs (protocol), stats.mjs, report.mjs, server/ (the arms), driver/ (load generators)
+bench/    benchmark.mjs (protocol), stats.mjs, report.mjs, server/ (nginx and the image), driver/ (load generators),
+          arms/ (the Rust and Elixir arms, and port.mjs, which writes their templates from the Latte ones)
 data/     projects.json (extracted from the hub by bench/extract-data.py), academy.json, commands.json
 deploy/   deploy.sh, for the live app on a private host
 docker/   the application image
 docs/     DECISIONS.md, DATA.md, SECURITY.md, screenshots
 mcp/      the MCP server
+proofs/   Method.lean: a slow generator cannot invent a difference, and what the intervals cover
 scripts/  build-pages.mjs snapshots the app for GitHub Pages; docs.mjs keeps this page in step
 tests/    unit, HTTP and browser tests
 ```

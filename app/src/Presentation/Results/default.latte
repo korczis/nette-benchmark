@@ -6,7 +6,7 @@
 
 <header class="mt-4">
 	<h1 class="text-3xl font-extrabold tracking-tight text-heading">{_'Benchmark results'}</h1>
-	<p class="mt-3 max-w-2xl text-base text-body">{_'The same three pages, byte for byte, produced in four ways and load-tested on separate machines.'} <a class="text-fg-brand underline" href="{page('/paper')}">{_'Method and limits'}</a></p>
+	<p class="mt-3 max-w-2xl text-base text-body">{_'The same three pages, byte for byte, produced in different ways and load-tested on separate machines.'} <a class="text-fg-brand underline" href="{page('/paper')}">{_'Method and limits'}</a></p>
 </header>
 
 {if $results === null}
@@ -42,7 +42,7 @@
 				<button type="button" data-maximize="sim-frame" aria-haspopup="dialog" class="min-h-11 rounded-base border border-default px-3 text-base font-medium text-heading hover:bg-neutral-tertiary-medium">{_'Maximize'}</button>
 			</div>
 			<div class="mt-3 min-h-0 flex-1 rounded-base border border-default bg-neutral-primary p-3">
-				<div id="simulator" data-canvas class="h-90 w-full overflow-hidden" role="img" data-src="{asset('p5.min.js')}" aria-label="{_'Animation of requests passing through the four arms; the list below states the result'}"></div>
+				<div id="simulator" data-canvas class="h-90 w-full overflow-hidden" role="img" data-src="{asset('p5.min.js')}" aria-label="{_'Animation of requests passing through the arms; the list below states the result'}"></div>
 				<noscript><p class="text-base text-body">{_'The simulator needs JavaScript; the measured capacities are in the table below.'}</p></noscript>
 			</div>
 			<dl class="mt-3 grid gap-x-6 gap-y-1 text-base sm:grid-cols-2">
@@ -55,7 +55,7 @@
 
 	<section class="mt-8" aria-labelledby="chart-title">
 		<div id="chart-frame" class="flex h-full flex-col">
-			<h2 id="chart-title" class="text-xl font-bold text-heading">{_'The four arms under load'}</h2>
+			<h2 id="chart-title" class="text-xl font-bold text-heading">{_'The arms under load'}</h2>
 			<div class="mt-3 flex flex-wrap items-center gap-2">
 				<div class="flex flex-wrap gap-2" role="group" aria-label="{_'Metric'}">
 					<button n:foreach="['rps' => ('Throughput'|translate), 'cpu' => ('CPU per request'|translate), 'p50' => ('p50 latency'|translate), 'p99' => ('p99 latency'|translate)] as $key => $label" type="button" data-metric="{$key}" aria-pressed="false"
@@ -66,7 +66,7 @@
 			<div class="mt-3 min-h-0 flex-1 rounded-base border border-default bg-neutral-primary p-3">
 				{* data-src carries the ECharts URL, so the Pages build rewrites it for the subpath. *}
 				<div id="results-chart" data-canvas class="h-90 w-full" role="img" data-src="{asset('echarts.min.js')}"
-					aria-label="{_'Line chart of the four arms on a logarithmic axis; the tables below have every value'}"></div>
+					aria-label="{_'Line chart of the arms on a logarithmic axis; the tables below have every value'}"></div>
 				<noscript><p class="text-base text-body">{_'The chart needs JavaScript; every value is in the tables below.'}</p></noscript>
 			</div>
 		</div>
@@ -152,7 +152,7 @@
 		{var $f = $results['footprint']}
 		<dl class="mt-3 max-w-xl divide-y divide-default rounded-base border border-default text-base">
 			<div n:foreach="[
-				('Memory after the test (nginx, PHP-FPM, opcache)'|translate) => ($f['memoryBytes'] / 1e6|num) . ' MB',
+				('Memory after the test (PHP-FPM with opcache)'|translate) => ((is_array($f['memoryBytes']) ? $f['memoryBytes']['nette'] : $f['memoryBytes']) / 1e6|num) . ' MB',
 				('Container image'|translate) => ($f['imageBytes'] / 1e6|num) . ' MB',
 				('PHP code'|translate) => ('%d lines'|translate: $f['phpLines']),
 				('Latte templates'|translate) => ('%d lines'|translate: $f['templateLines']),

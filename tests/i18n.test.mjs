@@ -10,6 +10,7 @@ const files = (dir, ext) => readdirSync(new URL(`../${dir}`, import.meta.url), {
 // Prose is translated as a whole page: pairs of an English and a Czech file.
 const LESSONS = 'app/src/Presentation/Academy/lessons';
 const PROSE = [
+  ['en', 'cs'].map((language) => `app/src/Presentation/Home/${language}.latte`),
   ['en', 'cs'].map((language) => `app/src/Presentation/Paper/${language}.latte`),
   ...files(LESSONS, '.en.latte').map((file) => [file, file.replace('.en.', '.cs.')]),
 ];
@@ -46,10 +47,10 @@ function keys() {
       for (const m of call[1].matchAll(/'((?:\\'|[^'])*)'/g)) found.add(unquote(m[1]));
     }
   }
-  const results = JSON.parse(read('bench/results/results.json'));
-  for (const arm of results.arms) { found.add(arm.name); found.add(arm.what); }
-  for (const h of results.hypotheses) found.add(h.claim);
-  for (const verdict of ['supported', 'refuted', 'undecided']) found.add(verdict);
+  // The names of the arms, the claims and the verdicts that the report can write.
+  const report = read('bench/report.mjs');
+  for (const m of report.matchAll(/\b(?:name|what|claim): '((?:\\'|[^'])*)'/g)) found.add(unquote(m[1]));
+  for (const m of report.matchAll(/'(supported|refuted|undecided)'/g)) found.add(m[1]);
   return found;
 }
 

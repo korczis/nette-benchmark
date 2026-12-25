@@ -13,8 +13,9 @@ status() { curl -s -o /dev/null -w '%{http_code}' "$1"; }
 
 echo "Smoke test against $BASE"
 check "home 200"            "200" "$(status "$BASE/")"
-check "home has featured"   "Featured work" "$(curl -s "$BASE/")"
-check "home renders count"  "shows 21 projects" "$(curl -s "$BASE/")"
+check "home states why"     "id=\"why\"" "$(curl -s "$BASE/")"
+check "hub has featured"    "Featured work" "$(curl -s "$BASE/hub")"
+check "hub renders count"   "shows 21 projects" "$(curl -s "$BASE/hub")"
 check "home canonical"      'rel="canonical"' "$(curl -s "$BASE/")"
 check "home og:image"       'property="og:image"' "$(curl -s "$BASE/")"
 check "home json-ld"        "BreadcrumbList" "$(curl -s "$BASE/")"

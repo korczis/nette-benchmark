@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="{{ view.lang|attr }}" class="scroll-smooth">
+<head>
+	<meta charset="utf-8">
+	<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; style-src-attr 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>{{ view.page_title|text }}</title>
+	<meta name="description" content="{{ view.desc|attr }}">
+	<link rel="canonical" href="{{ view.canonical|attr }}">
+{% for a in view.alternates %}	<link rel="alternate" hreflang="{{ a.code|attr }}" href="{{ view.site_url|attr }}{{ a.path|attr }}">
+{% endfor %}	<link rel="alternate" hreflang="x-default" href="{{ view.site_url|attr }}{{ view.alternates[0].path|attr }}">
+	<meta name="robots" content="index,follow">
+	<meta name="color-scheme" content="light dark">
+	<meta name="theme-color" content="#4f46e5">
+
+	<meta property="og:type" content="website">
+	<meta property="og:locale" content="{{ view.locale()|attr }}">
+	<meta property="og:site_name" content="Nette benchmark">
+	<meta property="og:title" content="{{ view.og_title()|attr }}">
+	<meta property="og:description" content="{{ view.desc|attr }}">
+	<meta property="og:url" content="{{ view.canonical|attr }}">
+	<meta property="og:image" content="{{ view.site_url|attr }}/assets/og.png">
+	<meta name="twitter:card" content="summary_large_image">
+	<meta name="twitter:title" content="{{ view.og_title()|attr }}">
+	<meta name="twitter:description" content="{{ view.desc|attr }}">
+	<meta name="twitter:image" content="{{ view.site_url|attr }}/assets/og.png">
+
+	<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚗️</text></svg>">
+	<link rel="stylesheet" href="{{ view.asset("app.css")|attr }}">
+
+	<script src="{{ view.asset("theme.js")|attr }}"></script>
+
+
+	<script type="application/ld+json">{{ view.json_ld }}</script>
+</head>
+<body class="min-h-screen bg-neutral-primary-soft text-body antialiased">
+<a class="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:m-3 focus:rounded-base focus:bg-brand focus:px-4 focus:py-2 focus:text-white" href="#main">{{ view.t("Skip to content")|text }}</a>
+
+<header class="sticky top-0 z-40 border-b border-default bg-neutral-primary/90 backdrop-blur-sm" x-data="{ open: false }">
+	<nav class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3" aria-label="{{ view.t("Primary")|attr }}">
+		<a href="{{ view.page("/")|attr }}" class="flex min-h-11 items-center gap-2 text-lg font-semibold text-heading">
+			<span aria-hidden="true" class="grid size-9 place-items-center rounded-base bg-brand text-white">⚗️</span>
+			<span>korczis <span class="font-normal text-body-subtle">· {{ view.t("Nette replica")|text }}</span></span>
+		</a>
+
+		<button type="button" @click="open = !open" :aria-expanded="open ? 'true' : 'false'"
+			class="inline-flex size-11 items-center justify-center rounded-base text-body-subtle hover:bg-neutral-secondary lg:hidden"
+			aria-controls="nav-menu" aria-label="{{ view.t("Toggle navigation")|attr }}">
+			<svg class="size-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+		</button>
+
+		<div id="nav-menu" x-cloak :class="open ? 'flex' : 'hidden'"
+			class="absolute inset-x-0 top-full flex-col gap-1 border-b border-default bg-neutral-primary p-4 lg:static lg:flex lg:w-auto lg:flex-row lg:items-center lg:gap-2 lg:border-0 lg:bg-transparent lg:p-0">
+			<ul class="flex flex-col gap-1 lg:flex-row lg:items-center lg:gap-2">
+				<li><a href="{{ view.page("/")|attr }}" @click="open = false" class="flex min-h-11 items-center rounded-base px-3 text-base font-medium {{ view.nav(["Home"], "bg-brand text-white", "text-body hover:bg-neutral-secondary")|attr }}">{{ view.t("Home")|text }}</a></li>
+			<li><a href="{{ view.page("/results")|attr }}" @click="open = false" class="flex min-h-11 items-center rounded-base px-3 text-base font-medium {{ view.nav(["Results"], "bg-brand text-white", "text-body hover:bg-neutral-secondary")|attr }}">{{ view.t("Results")|text }}</a></li>
+			<li><a href="{{ view.page("/academy")|attr }}" @click="open = false" class="flex min-h-11 items-center rounded-base px-3 text-base font-medium {{ view.nav(["Academy"], "bg-brand text-white", "text-body hover:bg-neutral-secondary")|attr }}">{{ view.t("Academy")|text }}</a></li>
+			<li><a href="{{ view.page("/paper")|attr }}" @click="open = false" class="flex min-h-11 items-center rounded-base px-3 text-base font-medium {{ view.nav(["Paper"], "bg-brand text-white", "text-body hover:bg-neutral-secondary")|attr }}">{{ view.t("Paper")|text }}</a></li>
+			<li><a href="{{ view.page("/hub")|attr }}" @click="open = false" class="flex min-h-11 items-center rounded-base px-3 text-base font-medium {{ view.nav(["Hub", "Projects"], "bg-brand text-white", "text-body hover:bg-neutral-secondary")|attr }}">{{ view.t("Replica")|text }}</a></li>
+			<li><a href="https://github.com/korczis/nette-benchmark" rel="noreferrer" @click="open = false" class="flex min-h-11 items-center rounded-base px-3 text-base font-medium text-body hover:bg-neutral-secondary">{{ view.t("Source ↗")|text }}</a></li>
+			</ul>
+{% for a in view.alternates %}{% if a.code != view.lang %}			<a href="{{ a.path|attr }}" hreflang="{{ a.code|attr }}" lang="{{ a.code|attr }}" class="flex min-h-11 items-center rounded-base px-3 text-base font-medium text-body hover:bg-neutral-secondary">{{ a.name|text }}</a>
+{% endif %}{% endfor %}			<button type="button" data-theme-toggle aria-label="{{ view.t("Dark mode")|attr }}"
+				class="flex min-h-11 items-center gap-2 rounded-base px-3 text-base font-medium text-body hover:bg-neutral-secondary">
+				<svg class="size-5 dark:hidden" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true"><path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"></path></svg>
+				<svg class="hidden size-5 dark:block" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 000 2h1z"></path></svg>
+				<span class="lg:sr-only">{{ view.t("Theme")|text }}</span>
+			</button>
+		</div>
+	</nav>
+</header>
+
+<main id="main" class="mx-auto max-w-6xl px-4 py-8 sm:py-12">
+<section class="rounded-base border border-default bg-neutral-primary p-6 sm:p-10">
+	<p class="inline-flex items-center rounded-full bg-brand px-3 py-1 text-xs font-semibold uppercase tracking-wide text-white">{{ view.t("Benchmark replica")|text }}</p>
+	<h1 class="mt-4 text-3xl font-extrabold tracking-tight text-heading sm:text-5xl">{{ view.t("Software for evidence.")|text }}</h1>
+	<p class="mt-4 max-w-2xl text-base text-body sm:text-lg">{{ view.t2("AI agents that prove their work, honest instruments in the browser, knowledge you can check. This page shows %d projects in %d categories: the catalogue of the static hub, rendered here by Nette.", &view.project_count, &view.categories.len())|text }}</p>
+	<div class="mt-6 flex flex-wrap gap-3">
+		<a href="{{ view.page("/projects")|attr }}" class="inline-flex min-h-11 items-center rounded-base bg-brand px-5 font-medium text-white hover:bg-brand-strong focus:outline-none focus:ring-4 focus:ring-brand-soft">{{ view.t("Browse projects")|text }}</a>
+		<a href="https://korczis.github.io" rel="noreferrer" class="inline-flex min-h-11 items-center rounded-base border border-default bg-neutral-primary px-5 font-medium text-body hover:bg-neutral-secondary">{{ view.t("The real hub ↗")|text }}</a>
+	</div>
+</section>
+
+<section aria-labelledby="featured-h" class="mt-12">
+	<h2 id="featured-h" class="text-xl font-bold text-heading">{{ view.t("Featured work")|text }}</h2>
+	<ul class="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+{% for p in featured %}		<li class="flex flex-col rounded-base border border-default bg-neutral-primary p-5 transition hover:border-brand">
+			<div class="flex items-start justify-between gap-3">
+				<h3 class="text-lg font-semibold text-heading">{{ p.name|text }}</h3>
+				<span class="shrink-0 rounded-full bg-brand px-2.5 py-0.5 text-xs font-medium text-white">{{ view.category_name(&p.category)|text }}</span>
+			</div>
+			<p class="mt-2 text-base font-medium text-body">{{ p.tagline|text }}</p>
+			<p class="mt-2 grow text-base text-body-subtle">{{ p.summary|text }}</p>
+			<ul class="mt-4 flex flex-wrap gap-1.5">
+{% for tech in p.stack %}				<li class="rounded bg-neutral-secondary px-2 py-0.5 text-xs text-body-subtle">{{ tech|text }}</li>
+{% endfor %}			</ul>
+			<p class="mt-4 space-x-3 text-sm">
+				<a class="inline-flex min-h-11 min-w-11 items-center justify-center text-fg-brand hover:underline" href="{{ view.category_page(&p.category)|attr }}">{{ view.t1("Category: %s", &view.category_name(&p.category))|text }}</a>
+{% if let Some(url) = p.url %}				<a class="inline-flex min-h-11 min-w-11 items-center justify-center text-fg-brand hover:underline" href="{{ url|attr }}" rel="noreferrer">{{ view.t("Live ↗")|text }}</a>{% endif %}
+				<a class="inline-flex min-h-11 min-w-11 items-center justify-center text-fg-brand hover:underline" href="https://github.com/korczis/{{ p.repo|attr }}" rel="noreferrer">{{ view.t("Repository ↗")|text }}</a>
+			</p>
+		</li>
+{% endfor %}	</ul>
+</section>
+
+<section aria-labelledby="cats-h" class="mt-12">
+	<h2 id="cats-h" class="text-xl font-bold text-heading">{{ view.t("By category")|text }}</h2>
+	<ul class="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+{% for cat in view.categories %}		<li>
+			<a href="{{ view.category_page(&cat.key)|attr }}" class="flex min-h-20 flex-col justify-center rounded-base border border-default bg-neutral-primary p-4 transition hover:border-brand">
+				<span class="text-2xl font-extrabold text-heading">{{ view.count(&cat.key)|text }}</span>
+				<span class="mt-1 text-sm text-body-subtle">{{ cat.name|text }}</span>
+			</a>
+		</li>
+{% endfor %}	</ul>
+</section>
+</main>
+
+<footer class="mt-16 border-t border-default bg-neutral-primary">
+	<div class="mx-auto grid max-w-6xl gap-8 px-4 py-10 sm:grid-cols-2 lg:grid-cols-4">
+		<div class="sm:col-span-2 lg:col-span-1">
+			<p class="flex items-center gap-2 text-base font-semibold text-heading"><span aria-hidden="true">⚗️</span> Nette benchmark</p>
+			<p class="mt-3 text-sm text-body-subtle">{{ view.t("A part of the hub, reimplemented in Nette and measured against the same pages as static files.")|text }}</p>
+		</div>
+		<nav aria-label="{{ view.t("Pages")|attr }}">
+			<p class="text-xs font-semibold uppercase tracking-wide text-body-subtle">{{ view.t("Pages")|text }}</p>
+			<ul class="mt-3 space-y-2 text-sm">
+				<li><a class="inline-flex min-h-11 min-w-11 items-center text-body hover:text-fg-brand hover:underline" href="{{ view.page("/")|attr }}">{{ view.t("Home")|text }}</a></li>
+				<li><a class="inline-flex min-h-11 min-w-11 items-center text-body hover:text-fg-brand hover:underline" href="{{ view.page("/hub")|attr }}">{{ view.t("Replica")|text }}</a></li>
+				<li><a class="inline-flex min-h-11 min-w-11 items-center text-body hover:text-fg-brand hover:underline" href="{{ view.page("/projects")|attr }}">{{ view.t("Projects")|text }}</a></li>
+				<li><a class="inline-flex min-h-11 min-w-11 items-center text-body hover:text-fg-brand hover:underline" href="{{ view.page("/results")|attr }}">{{ view.t("Results")|text }}</a></li>
+				<li><a class="inline-flex min-h-11 min-w-11 items-center text-body hover:text-fg-brand hover:underline" href="{{ view.page("/academy")|attr }}">{{ view.t("Academy")|text }}</a></li>
+				<li><a class="inline-flex min-h-11 min-w-11 items-center text-body hover:text-fg-brand hover:underline" href="{{ view.page("/paper")|attr }}">{{ view.t("Paper")|text }}</a></li>
+				<li><a class="inline-flex min-h-11 min-w-11 items-center text-body hover:text-fg-brand hover:underline" href="/llms.txt">llms.txt</a></li>
+			</ul>
+		</nav>
+		<nav aria-label="{{ view.t("Project")|attr }}">
+			<p class="text-xs font-semibold uppercase tracking-wide text-body-subtle">{{ view.t("Project")|text }}</p>
+			<ul class="mt-3 space-y-2 text-sm">
+				<li><a class="inline-flex min-h-11 min-w-11 items-center text-body hover:text-fg-brand hover:underline" href="https://github.com/korczis/nette-benchmark" rel="noreferrer">{{ view.t("Source ↗")|text }}</a></li>
+				<li><a class="inline-flex min-h-11 min-w-11 items-center text-body hover:text-fg-brand hover:underline" href="/api/catalogue.json">API</a></li>
+				<li><a class="inline-flex min-h-11 min-w-11 items-center text-body hover:text-fg-brand hover:underline" href="https://github.com/korczis/nette-benchmark/tree/main/mcp" rel="noreferrer">MCP ↗</a></li>
+				<li><a class="inline-flex min-h-11 min-w-11 items-center text-body hover:text-fg-brand hover:underline" href="/sitemap.xml">{{ view.t("Sitemap")|text }}</a></li>
+			</ul>
+		</nav>
+		<nav aria-label="{{ view.t("Stack")|attr }}">
+			<p class="text-xs font-semibold uppercase tracking-wide text-body-subtle">{{ view.t("Rendered by")|text }}</p>
+			<ul class="mt-3 space-y-2 text-sm text-body-subtle">
+				<li><a class="inline-flex min-h-11 items-center hover:text-fg-brand hover:underline" href="https://nette.org" rel="noreferrer">Nette {{ view.nette_version|text }}</a></li>
+				<li>PHP {{ view.php_version|text }}</li>
+				<li>Latte · Tailwind · Flowbite</li>
+			</ul>
+		</nav>
+	</div>
+	<div class="border-t border-default">
+		<p class="mx-auto max-w-6xl px-4 py-5 text-xs text-body-subtle">{{ view.t("Content derived from the hub's own catalogue. This is a benchmark, not the live hub.")|text }}</p>
+	</div>
+</footer>
+
+<script defer src="{{ view.asset("flowbite.min.js")|attr }}"></script>
+<script defer src="{{ view.asset("alpine.min.js")|attr }}"></script>
+</body>
+</html>
+

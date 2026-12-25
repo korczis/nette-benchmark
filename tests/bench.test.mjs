@@ -50,6 +50,20 @@ test('the summary pairs the arms, so a slow runner does not move a ratio', () =>
   assert.ok(!s.capacity.some((c) => c.arm === 'static-aa'));
 });
 
+test('the arms of other runtimes add their ratios and hypotheses', () => {
+  Object.assign(RPS, { rust: 400, elixir: 60, 'rust-reload': 160, 'elixir-reload': 30 });
+  const s = summarise(five());
+  for (const arm of ['rust', 'elixir', 'rust-reload', 'elixir-reload']) delete RPS[arm];
+  const round = (v) => Number(v.value.toFixed(9));
+  assert.deepEqual(Object.fromEntries(Object.entries(s.headline.runtimes).map(([k, v]) => [k, round(v)])),
+    { rust: 20, elixir: 3, rustReading: 8, elixirReading: 1.5, rustKept: 0.4, elixirKept: 0.5 });
+  assert.deepEqual(s.hypotheses.slice(4).map((h) => [h.id, h.verdict]),
+    [['H5', 'supported'], ['H6', 'supported'], ['H7', 'refuted'], ['H8', 'refuted']]);
+  assert.equal(s.arms.length, 8);
+  assert.equal(s.runners[0].rustRps, 400);
+  assert.equal(summarise(five()).headline.runtimes, undefined);
+});
+
 test('a saturated driver marks the result as a lower bound', () => {
   const bounds = (driverPercent) => summarise(five({ driverPercent })).capacity.map((c) => [c.concurrency, c.lowerBound]);
   assert.ok(bounds(95).every(([, bound]) => bound));

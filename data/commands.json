@@ -1,7 +1,7 @@
 {
   "measure": [
-    { "run": "node bench/benchmark.mjs --quick --out /tmp/quick.json", "ci": true, "what": "under a minute; checks the setup, its numbers mean nothing", "what_cs": "do minuty; ověří prostředí, čísla z něj nic neznamenají" },
-    { "run": "node bench/benchmark.mjs", "ci": false, "what": "about 12 minutes; measures one machine", "what_cs": "asi 12 minut; změří jeden stroj" },
+    { "run": "node bench/benchmark.mjs --quick --out /tmp/quick.json", "ci": true, "what": "a few minutes, most of them the build; checks the setup, its numbers mean nothing", "what_cs": "několik minut, většinu zabere sestavení; ověří prostředí, čísla z něj nic neznamenají" },
+    { "run": "node bench/benchmark.mjs", "ci": false, "what": "about 25 minutes; measures one machine", "what_cs": "asi 25 minut; změří jeden stroj" },
     { "run": "gh workflow run benchmark.yml", "ci": false, "what": "measures all machines on GitHub; download the artifact", "what_cs": "změří všechny stroje na GitHubu; výsledek si stáhněte jako artefakt" },
     { "run": "npm ci --prefix app/assets && node bench/report.mjs", "ci": true, "what": "derives every published number from the raw files", "what_cs": "odvodí ze surových souborů každé zveřejněné číslo" }
   ],

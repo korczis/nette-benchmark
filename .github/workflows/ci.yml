@@ -34,6 +34,8 @@ jobs:
         run: |
           shellcheck --severity=warning bench/*.sh tests/*.sh deploy/*.sh docker/*.sh
           docker run --rm -v "$PWD:/repo:ro" -w /repo rhysd/actionlint:1.7.7@sha256:887a259a5a534f3c4f36cb02dca341673c6089431057242cdc931e9f133147e9 -color
+      - name: The templates of the Rust and Elixir arms match the Latte ones
+        run: node bench/arms/port.mjs --check
       - name: The README matches the lessons and commands
         run: node scripts/docs.mjs --check
       - name: Unit tests (statistics, report, demos, translations, MCP server)
@@ -109,6 +111,30 @@ jobs:
         run: |
           docker exec app sh -c 'cat /var/www/app/log/* 2>/dev/null' | tee php.log
           [ ! -s php.log ]
+
+  arms:
+    name: Rust and Elixir arms, and the proofs
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Rust, format, lints and tests
+        working-directory: bench/arms/rust
+        run: |
+          cargo fmt --check
+          cargo clippy --locked --all-targets -- -D warnings
+          cargo test --locked
+      - name: Elixir, format, warnings and tests
+        run: |
+          docker run --rm -v "$PWD:/repo" -w /repo/bench/arms/elixir -e APP_DIR=/repo/app -e DATA_DIR=/repo/data \
+            elixir:1.20-otp-29-alpine@sha256:fe198b3efe7cd206a4489d1ec043d6691bf4b95f59993714343dedf32b8bb86c sh -c \
+            'mkdir -p /repo/app/www/assets && cd /repo/app/www/assets && for f in app.css flowbite.min.js alpine.min.js; do [ -e $f ] || touch $f; done
+             cd /repo/bench/arms/elixir && mix local.hex --force && mix local.rebar --force && mix deps.get --check-locked && mix hex.audit
+             mix format --check-formatted && mix compile --warnings-as-errors && mix test'
+      - name: The proofs hold
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/v4.1.2/elan-init.sh | sh -s -- -y --default-toolchain none
+          ~/.elan/bin/lean +leanprover/lean4:v4.36.0 proofs/Method.lean
+          if grep -nE '\b(sorry|axiom|native_decide)\b' proofs/Method.lean; then exit 1; fi
 
   harness:
     name: The benchmark harness runs end to end
