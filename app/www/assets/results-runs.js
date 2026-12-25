@@ -7,8 +7,8 @@
   const SYMBOLS = ['circle', 'rect', 'triangle', 'diamond', 'roundRect'];
   // One colour per machine; the arms are on the axis.
   const machineColours = () => (document.documentElement.classList.contains('dark')
-    ? ['#3987e5', '#d95926', '#199e70', '#c98500', '#d55181']
-    : ['#2a78d6', '#eb6834', '#1baf7a', '#eda100', '#e87ba4']);
+    ? ['#3987e5', '#d95926', '#199e70', '#c98500', '#d55181', '#008300', '#9085e9', '#e66767']
+    : ['#2a78d6', '#eb6834', '#1baf7a', '#eda100', '#e87ba4', '#008300', '#6250d6', '#e34948']);
   let rows = null;
   let chart = null;
 
@@ -25,13 +25,14 @@
     }
     const shown = rows.filter((r) => r.kind === 'capacity' && r.connections === level.value);
     const machines = [...new Set(rows.map((r) => r.machine))];
+    const step = 0.85 / machines.length; // the width of one machine within an arm
     const axis = { nameLocation: 'middle', nameTextStyle: { color: ink() }, axisLabel: { color: ink() } };
     chart.setOption({
       color: machineColours(),
       animation: !reduced,
       aria: { enabled: true, label: { description: el.getAttribute('aria-label') } },
       grid: { left: 72, right: 16, top: 64, bottom: 48 },
-      legend: { top: 0, textStyle: { color: ink() } },
+      legend: { type: 'scroll', top: 0, textStyle: { color: ink() } },
       tooltip: {
         confine: true,
         formatter: ({ marker, seriesName, data: point }) => `${marker} ${seriesName}, ${text('round', point.round)}<br>${point.arm}: <b>${num(point.value[1])}</b>`,
@@ -47,7 +48,7 @@
         // agree so closely that they would hide each other.
         data: shown.filter((r) => r.machine === m && data.arms.some((a) => a.id === r.arm)).map((r) => {
           const arm = data.arms.findIndex((a) => a.id === r.arm);
-          return { value: [arm + (i - (machines.length - 1) / 2) * 0.17 + (Number(r.round) - 2) * 0.03, Number(r.rps)], round: r.round, arm: data.arms[arm].name };
+          return { value: [arm + (i - (machines.length - 1) / 2) * step + (Number(r.round) - 2) * step * 0.18, Number(r.rps)], round: r.round, arm: data.arms[arm].name };
         }),
       })),
     }, true);
@@ -65,7 +66,9 @@
   onTheme(draw);
   fromAddress();
   loadOnView(el, async () => {
-    rows = parse(await (await fetch(el.dataset.rows)).text());
+    const response = await fetch(el.dataset.rows);
+    if (!response.ok) throw new Error(`${el.dataset.rows}: HTTP ${response.status}`);
+    rows = parse(await response.text());
     draw();
   });
 })();

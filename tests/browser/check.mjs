@@ -62,6 +62,7 @@ for (const vp of widths) {
   const wasDark = await dark();
   await page.locator('[data-theme-toggle]').first().click();
   await step('the theme button switches the theme', async () => await dark() !== wasDark);
+  await step('and tells a screen reader so', async () => await page.locator('[data-theme-toggle]').first().getAttribute('aria-pressed') === String(!wasDark));
   await page.reload({ waitUntil: 'networkidle' });
   await step('the theme survives a reload', async () => await dark() !== wasDark);
   await page.evaluate(() => localStorage.clear());
@@ -178,6 +179,19 @@ for (const vp of widths) {
     failures++;
   } else {
     console.log(`  ok   ${vp.tag} clean console`);
+  }
+
+  // A library or a data file that does not arrive leaves a sentence, not an empty box.
+  for (const [what, pattern, figure] of [['library', '**/echarts.min.js*', '#results-chart'], ['data', '**/rounds.csv*', '#runs-chart']]) {
+    const offline = await ctx.newPage();
+    await offline.route(pattern, (route) => route.fulfill({ status: 503, body: '' }));
+    await offline.goto(base + '/results', { waitUntil: 'networkidle' });
+    await offline.locator(figure).scrollIntoViewIfNeeded();
+    await step(`a ${what} that fails to load is reported in the figure`, async () => {
+      await offline.waitForFunction((s) => /could not be loaded/.test(document.querySelector(s).textContent), figure, { timeout: 5000 });
+      return true;
+    });
+    await offline.close();
   }
   await ctx.close();
 }

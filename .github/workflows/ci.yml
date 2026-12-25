@@ -117,3 +117,9 @@ jobs:
         with:
           node-version: 22
       - run: node bench/benchmark.mjs --quick --out quick.json
+      - name: A rejected run fails and leaves its reason
+        run: |
+          echo changed >> README.md
+          if node bench/benchmark.mjs --out rejected.json; then exit 1; fi
+          git checkout README.md
+          node -e "if (!/uncommitted changes/.test(require('./rejected.json').invalid)) process.exit(1)"

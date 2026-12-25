@@ -27,10 +27,11 @@ window.viz = (() => {
 
   const loading = {};
   function library(src) {
-    loading[src] ??= new Promise((resolve) => {
+    loading[src] ??= new Promise((resolve, reject) => {
       const script = document.createElement('script');
       script.src = src;
       script.onload = resolve;
+      script.onerror = () => reject(new Error(`cannot load ${src}`));
       document.head.append(script);
     });
     return loading[src];
@@ -41,7 +42,11 @@ window.viz = (() => {
     new IntersectionObserver((entries, observer) => {
       if (!entries.some((e) => e.isIntersecting)) return;
       observer.disconnect();
-      library(el.dataset.src).then(run);
+      // The text and the tables hold the same facts, so a figure that cannot load says so and stops.
+      library(el.dataset.src).then(run).catch((error) => {
+        console.error(error);
+        el.textContent = text('failed');
+      });
     }, { rootMargin: '200px' }).observe(el);
   }
 

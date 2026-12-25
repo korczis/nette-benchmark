@@ -39,7 +39,8 @@ final class SeoPresenter extends BasePresenter
 
     public function actionSitemap(): void
     {
-        $base = htmlspecialchars($this->siteUrl(), ENT_XML1);
+        $base = $this->siteUrl();
+        $xmlText = static fn(string $url): string => htmlspecialchars($url, ENT_XML1 | ENT_QUOTES, 'UTF-8');
         $languages = [];
         foreach (array_keys(Translator::Languages) as $code) {
             $languages[$code] = array_keys($this->paths(new Translator($code)));
@@ -48,9 +49,9 @@ final class SeoPresenter extends BasePresenter
             . '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">' . "\n";
         foreach ($languages as $paths) {
             foreach ($paths as $i => $path) {
-                $xml .= "  <url><loc>$base$path</loc>";
+                $xml .= "  <url><loc>" . $xmlText($base . $path) . '</loc>';
                 foreach ($languages as $code => $twins) {
-                    $xml .= "<xhtml:link rel=\"alternate\" hreflang=\"$code\" href=\"$base$twins[$i]\"/>";
+                    $xml .= "<xhtml:link rel=\"alternate\" hreflang=\"$code\" href=\"" . $xmlText($base . $twins[$i]) . '"/>';
                 }
                 $xml .= "</url>\n";
             }

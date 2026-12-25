@@ -22,6 +22,7 @@ final class ResultsPresenter extends BasePresenter
         $this->template->texts = [
             'maximize' => $this->t('Maximize'),
             'close' => $this->t('Close'),
+            'failed' => $this->t('The figure could not be loaded. The tables on this page hold the same numbers.'),
             'play' => $this->t('Play'),
             'pause' => $this->t('Pause'),
             'rps' => $this->t('Requests per second'),

@@ -21,13 +21,14 @@
   let lanes = [];
   let paused = reduced;
   let sketch = null;
-  const reset = () => { lanes = capacity.map(() => ({ arriving: [], queue: 0, leaving: [], credit: 0 })); };
+  const reset = () => { lanes = capacity.map(() => ({ arriving: [], queue: 0, leaving: [], credit: 0, due: 1 })); };
 
   function step(seconds) {
     const perDot = rate() / DOTS_PER_SECOND;
     lanes.forEach((lane, i) => {
-      if (!lane.arriving.length || lane.arriving.at(-1) >= 1 / DOTS_PER_SECOND) lane.arriving.push(0);
       lane.arriving = lane.arriving.map((t) => t + seconds);
+      // Carrying the fraction over keeps the rate exact at any frame rate.
+      for (lane.due += seconds * DOTS_PER_SECOND; lane.due >= 1; lane.due--) lane.arriving.push(0);
       while (lane.arriving[0] >= TRAVEL) { lane.arriving.shift(); lane.queue++; }
       // Unused capacity is lost, not saved up.
       lane.credit = Math.min(lane.credit + (capacity[i] / perDot) * seconds, Math.max(1, lane.queue));

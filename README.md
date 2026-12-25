@@ -23,7 +23,7 @@ Behind nginx's response cache, Nette reached **90.4 %** of static throughput.
 | **PHP floor**: PHP-FPM sends the prebuilt file, no framework | 6,040 (4,550–10,000) | 0.329 (0.199–0.436) | 0.568 (0.415–0.698) |
 | **Nette**: Nette renders every request | 1,140 (969–1,350) | 1.78 (1.49–2.09) | 2.86 (2.47–3.03) |
 
-Medians with 95 % bootstrap intervals over 5 GitHub-hosted runners, 5 rounds each, measured at commit `c64f038`.
+Medians with 95 % bootstrap intervals over 5 GitHub-hosted runners, 5 capacity and 3 latency rounds each, measured at commit `c64f038`.
 
 ![Requests per second and CPU time per request for the four arms, on logarithmic axes](docs/results.svg)
 <!-- results:end -->
