@@ -1,190 +1,184 @@
 #!/usr/bin/env node
-// Turns the concurrency-sweep load results and the collected static metrics into one
-// results.json, a derived Markdown report, and a derived SVG chart. Every number comes
-// from a measurement; nothing is typed by hand.
-import fs from 'node:fs';
-import path from 'node:path';
+// Combines the raw files of several runners into bench/results/results.json, the figure
+// docs/results.svg and the results block of README.md. Every published number comes from here.
+//
+//   node bench/report.mjs            # write
+//   node bench/report.mjs --check    # exit 1 when a committed file is stale (CI)
+import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { parseArgs } from 'node:util';
+import { estimate, median } from './stats.mjs';
 
-const argv = process.argv.slice(2);
-const get = (name, def = '') => {
-  const i = argv.indexOf(`--${name}`);
-  return i === -1 ? def : argv[i + 1];
-};
-const num = (name) => Number(get(name, '0')) || 0;
-const readJsonl = (file) =>
-  fs
-    .readFileSync(file, 'utf8')
-    .split('\n')
-    .map((l) => l.trim())
-    .filter(Boolean)
-    .map((l) => JSON.parse(l));
+export const ARMS = [
+  { id: 'static', name: 'Static', what: 'nginx sends a prebuilt file' },
+  { id: 'cached', name: 'Nette, cached', what: 'Nette behind nginx fastcgi_cache, always a hit' },
+  { id: 'floor', name: 'PHP floor', what: 'PHP-FPM sends the prebuilt file, no framework' },
+  { id: 'nette', name: 'Nette', what: 'Nette renders every request' },
+];
+const MIN_RUNNERS = 3;
 
-const netteSweep = readJsonl(get('netteFile')).sort((a, b) => a.concurrency - b.concurrency);
-const staticSweep = readJsonl(get('staticFile')).sort((a, b) => a.concurrency - b.concurrency);
-const levels = netteSweep.map((r) => r.concurrency);
+/** Groups one measure as [runner][round], the shape estimate() resamples. */
+const grouped = (raws, match, measure) => raws.map((raw) => raw.rounds.filter(match).map(measure));
 
-// Headline reference level: the highest concurrency measured.
-const ref = levels[levels.length - 1];
-const nAt = (sweep, c) => sweep.find((r) => r.concurrency === c);
-const nette = nAt(netteSweep, ref);
-const stat = nAt(staticSweep, ref);
+export function summarise(raws) {
+  if (raws.length < MIN_RUNNERS) throw new Error(`needs at least ${MIN_RUNNERS} valid runners, got ${raws.length}`);
+  if (raws.some((r) => r.quick)) throw new Error('a --quick run measures nothing and cannot be reported');
+  if (new Set(raws.map((r) => r.commit)).size > 1) throw new Error('the runners measured different commits');
+  if (new Set(raws.map((r) => JSON.stringify(r.plan))).size > 1) throw new Error('the runners used different plans');
+  const [first] = raws;
+  const { levels, loads, limits } = first.plan;
+  const top = levels.at(-1);
 
-const sweep = levels.map((c) => {
-  const n = nAt(netteSweep, c);
-  const s = nAt(staticSweep, c);
-  return {
-    concurrency: c,
-    nette: { rps: n.rps, p50: n.latencyMs.p50, p99: n.latencyMs.p99, failed: n.failed },
-    static: { rps: s.rps, p50: s.latencyMs.p50, p99: s.latencyMs.p99, failed: s.failed },
-    staticVsNetteRps: n.rps ? Number((s.rps / n.rps).toFixed(2)) : null,
+  const at = (arm, concurrency) => (r) => r.kind === 'capacity' && r.arm === arm && r.concurrency === concurrency;
+  const capacity = levels.flatMap((concurrency) => ARMS.map(({ id }) => {
+    const pick = (measure) => estimate(grouped(raws, at(id, concurrency), measure));
+    const all = raws.flatMap((raw) => raw.rounds.filter(at(id, concurrency)));
+    return {
+      arm: id,
+      concurrency,
+      rps: pick((r) => r.rps),
+      cpuMs: pick((r) => r.cpuMsPerRequest),
+      p50: pick((r) => r.p50),
+      p99: pick((r) => r.p99),
+      // The driver, not the server, set this number: the true capacity is at least this.
+      lowerBound: median(all.map((r) => r.driverPercent)) > limits.driverPercent
+        && median(all.map((r) => r.serverPercent)) < limits.serverPercent,
+    };
+  }));
+  const latency = loads.flatMap((load) => ARMS.map(({ id }) => {
+    const match = (r) => r.kind === 'latency' && r.arm === id && r.load === load;
+    return {
+      arm: id,
+      load,
+      rate: median(raws.flatMap((raw) => raw.rounds.filter(match).map((r) => r.rate))),
+      p50: estimate(grouped(raws, match, (r) => r.p50)),
+      p99: estimate(grouped(raws, match, (r) => r.p99)),
+    };
+  }));
+
+  /** a's measure over b's, paired within each round, so what a whole round shares cancels. */
+  const ratio = (a, b, concurrency, measure) => estimate(raws.map((raw) => raw.rounds.filter(at(a, concurrency)).map((x) => {
+    const y = raw.rounds.find((r) => at(b, concurrency)(r) && r.round === x.round);
+    return measure(x) / measure(y);
+  })));
+  const rps = (r) => r.rps;
+  const cpu = (r) => r.cpuMsPerRequest;
+  const aa = ratio('static-aa', 'static', top, rps);
+  const slowdown = ratio('static', 'nette', top, rps);
+  const cachedShare = ratio('cached', 'static', top, rps);
+  const frameworkShare = estimate(raws.map((raw) => raw.rounds.filter(at('nette', top)).map((x) => {
+    const floor = raw.rounds.find((r) => at('floor', top)(r) && r.round === x.round);
+    return 1 - cpu(floor) / cpu(x);
+  })));
+  const p99Half = latency.find((l) => l.arm === 'nette' && l.load === 0.5).p99;
+
+  // A hypothesis holds or fails only when the whole interval is on one side of its bound.
+  const judge = (e, bound, side) => {
+    if (side === 'above') return e.low > bound ? 'supported' : e.high < bound ? 'refuted' : 'undecided';
+    return e.high < bound ? 'supported' : e.low > bound ? 'refuted' : 'undecided';
   };
-});
-
-const results = {
-  generatedAt: new Date().toISOString(),
-  host: get('host'),
-  php: get('phpVer'),
-  referenceConcurrency: ref,
-  sweep,
-  headline: {
-    concurrency: ref,
-    rps: { nette: nette.rps, static: stat.rps },
-    latencyP50Ms: { nette: nette.latencyMs.p50, static: stat.latencyMs.p50 },
-    latencyP99Ms: { nette: nette.latencyMs.p99, static: stat.latencyMs.p99 },
-    staticVsNetteRpsRatio: nette.rps ? Number((stat.rps / nette.rps).toFixed(2)) : null,
-    netteRenderOverheadMsP50: Number((nette.latencyMs.p50 - stat.latencyMs.p50).toFixed(2)),
-  },
-  footprint: {
-    netteResidentMemoryMb: Number((num('netteMemKb') / 1024).toFixed(1)),
-    netteImageMb: Number((num('netteImg') / 1048576).toFixed(1)),
-    staticImageMb: Number((num('staticImg') / 1048576).toFixed(1)),
-  },
-  complexity: {
-    appLinesOfCode: num('appLoc'),
-    appPhpLinesOfCode: num('appPhpLoc'),
-    composerDependencies: num('deps'),
-    homeHtmlBytes: num('homeBytes'),
-    cssBytes: num('cssBytes'),
-    firstLoadBytes: num('homeBytes') + num('cssBytes'),
-  },
-  security: { headers: get('headers').split('\n').map((s) => s.trim()).filter(Boolean) },
-};
-
-const outDir = path.resolve('bench/results');
-fs.mkdirSync(outDir, { recursive: true });
-fs.writeFileSync(path.join(outDir, 'results.json'), JSON.stringify(results, null, 2) + '\n');
-
-// --- Derived SVG: throughput (req/s) versus concurrency, both series -----------
-function chart() {
-  const W = 720;
-  const H = 320;
-  const pad = { l: 64, r: 16, t: 36, b: 44 };
-  const plotW = W - pad.l - pad.r;
-  const plotH = H - pad.t - pad.b;
-  const maxRps = Math.max(...sweep.flatMap((d) => [d.nette.rps, d.static.rps])) * 1.1;
-  const xs = (i) => pad.l + (sweep.length === 1 ? plotW / 2 : (i / (sweep.length - 1)) * plotW);
-  const ys = (v) => pad.t + plotH - (v / maxRps) * plotH;
-  const line = (sel, color) =>
-    `<polyline fill="none" stroke="${color}" stroke-width="2.5" points="${sweep
-      .map((d, i) => `${xs(i).toFixed(1)},${ys(sel(d)).toFixed(1)}`)
-      .join(' ')}"/>` +
-    sweep
-      .map((d, i) => `<circle cx="${xs(i).toFixed(1)}" cy="${ys(sel(d)).toFixed(1)}" r="3.5" fill="${color}"/>`)
-      .join('');
-  const yTicks = 4;
-  const grid = Array.from({ length: yTicks + 1 }, (_, k) => {
-    const v = (maxRps / yTicks) * k;
-    const y = ys(v).toFixed(1);
-    return `<line x1="${pad.l}" y1="${y}" x2="${W - pad.r}" y2="${y}" stroke="#e2e8f0"/>` +
-      `<text x="${pad.l - 8}" y="${(+y + 4).toFixed(1)}" text-anchor="end" font-size="11" fill="#64748b">${Math.round(v)}</text>`;
-  }).join('');
-  const xLabels = sweep
-    .map((d, i) => `<text x="${xs(i).toFixed(1)}" y="${H - pad.b + 20}" text-anchor="middle" font-size="11" fill="#64748b">${d.concurrency}</text>`)
-    .join('');
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" font-family="system-ui,sans-serif" role="img" aria-label="Throughput versus concurrency">
-<rect width="${W}" height="${H}" fill="#ffffff"/>
-<text x="${pad.l}" y="22" font-size="14" font-weight="700" fill="#0f172a">Throughput (req/s) versus concurrency</text>
-${grid}
-${line((d) => d.static.rps, '#0ea5e9')}
-${line((d) => d.nette.rps, '#4338ca')}
-${xLabels}
-<text x="${W / 2}" y="${H - 6}" text-anchor="middle" font-size="11" fill="#64748b">concurrency</text>
-<g font-size="12">
-<rect x="${W - 200}" y="34" width="12" height="12" fill="#4338ca"/><text x="${W - 184}" y="44" fill="#0f172a">Nette (dynamic)</text>
-<rect x="${W - 200}" y="52" width="12" height="12" fill="#0ea5e9"/><text x="${W - 184}" y="62" fill="#0f172a">Static (nginx)</text>
-</g>
-</svg>`;
+  return {
+    schema: 'nette-benchmark/results/v2',
+    generatedAt: raws.map((r) => r.generatedAt).sort().at(-1),
+    commit: first.commit,
+    plan: { ...first.plan, runners: raws.length },
+    versions: first.versions,
+    footprint: first.footprint,
+    runners: raws.map((r) => ({ cpu: r.host.cpu, arch: r.host.arch, vcpus: r.host.vcpus, threadsPerCore: r.host.threadsPerCore, stealPercent: r.host.stealPercent })),
+    arms: ARMS,
+    capacity,
+    latency,
+    headline: { concurrency: top, slowdown, cachedShare, frameworkShare, aa },
+    hypotheses: [
+      { id: 'H1', claim: 'Static serves more than 10 times as many requests per second as Nette.', unit: '×', estimate: slowdown, verdict: judge(slowdown, 10, 'above') },
+      { id: 'H2', claim: 'Behind nginx fastcgi_cache, Nette reaches more than 90 % of static throughput.', unit: '×', estimate: cachedShare, verdict: judge(cachedShare, 0.9, 'above') },
+      { id: 'H3', claim: 'More than half of the CPU time of a Nette request is spent above the PHP floor.', unit: 'share', estimate: frameworkShare, verdict: judge(frameworkShare, 0.5, 'above') },
+      { id: 'H4', claim: 'At half of its own capacity, Nette answers 99 % of requests within 50 ms.', unit: 'ms', estimate: p99Half, verdict: judge(p99Half, 50, 'below') },
+    ],
+  };
 }
-fs.mkdirSync(path.resolve('docs'), { recursive: true });
-fs.writeFileSync(path.resolve('docs/results-chart.svg'), chart());
 
-// --- Derived Markdown ----------------------------------------------------------
-const h = results.headline;
-const f = results.footprint;
-const c = results.complexity;
-const kb = (n) => `${(n / 1024).toFixed(1)}&nbsp;KB`;
-const sweepRows = sweep
-  .map(
-    (d) =>
-      `| ${d.concurrency} | ${d.nette.rps} | ${d.static.rps} | ${d.staticVsNetteRps}× | ${d.nette.p50} | ${d.static.p50} | ${d.nette.p99} | ${d.static.p99} |`,
-  )
-  .join('\n');
+/** Three significant digits, thousands separated. */
+export const num = (v) => Number(v.toPrecision(3)).toLocaleString('en-US', { maximumFractionDigits: 6 });
+export const interval = (e) => `${num(e.value)} (${num(e.low)}–${num(e.high)})`;
 
-const md = `# Benchmark results
+function readme(results) {
+  const { concurrency, slowdown, cachedShare } = results.headline;
+  const cell = (list, arm, key) => list.find((c) => c.arm === arm && (c.concurrency ?? c.load) === key);
+  const rows = results.arms.map(({ id, name, what }) => {
+    const c = cell(results.capacity, id, concurrency);
+    return `| **${name}**: ${what} | ${c.lowerBound ? '≥ ' : ''}${interval(c.rps)} | ${interval(c.cpuMs)} | ${interval(cell(results.latency, id, 0.5).p99)} |`;
+  });
+  return [
+    `Static served **${num(slowdown.value)} times** as many requests per second as Nette rendering every request.`,
+    `Behind nginx's response cache, Nette reached **${num(cachedShare.value * 100)} %** of static throughput.`,
+    '',
+    `| Arm | Requests/s at ${concurrency} connections | CPU ms per request | p99 ms at half of Nette's capacity |`,
+    '| --- | ---: | ---: | ---: |',
+    ...rows,
+    '',
+    `Medians with 95 % bootstrap intervals over ${results.plan.runners} GitHub-hosted runners, ${results.plan.rounds} rounds each, measured at commit \`${results.commit.slice(0, 7)}\`.`,
+    '',
+    '![Requests per second and CPU time per request for the four arms, on logarithmic axes](docs/results.svg)',
+  ].join('\n');
+}
 
-> Generated ${results.generatedAt} on \`${results.host}\`, PHP ${results.php}.
-> Regenerate with \`bench/benchmark.sh\`; this file is derived and must not be edited by hand.
+function figure(results, root) {
+  const echarts = createRequire(join(root, 'app/assets/package.json'))('echarts');
+  const { concurrency } = results.headline;
+  const names = results.arms.map((a) => a.name).reverse();
+  const values = (key) => results.arms.map((a) => {
+    const c = results.capacity.find((x) => x.arm === a.id && x.concurrency === concurrency);
+    return { value: [c[key].value, a.name], label: { formatter: `${c.lowerBound && key === 'rps' ? '≥ ' : ''}${num(c[key].value)}` } };
+  }).reverse();
+  const chart = echarts.init(null, null, { renderer: 'svg', ssr: true, width: 900, height: 300 });
+  const label = { show: true, position: 'right', color: '#475569', fontSize: 14 };
+  const text = { color: '#475569', fontSize: 14 };
+  chart.setOption({
+    animation: false,
+    backgroundColor: '#ffffff',
+    title: [
+      { text: `Requests per second, ${concurrency} connections`, left: 130, top: 8, textStyle: { fontSize: 15, color: '#0f172a' } },
+      { text: 'CPU ms per request', left: 560, top: 8, textStyle: { fontSize: 15, color: '#0f172a' } },
+    ],
+    grid: [{ left: 130, width: 330, top: 44, bottom: 36 }, { left: 560, width: 260, top: 44, bottom: 36 }],
+    xAxis: [0, 1].map((gridIndex) => ({ gridIndex, type: 'log', ...[{ min: 100, max: 1e6 }, { min: 0.01, max: 10 }][gridIndex], axisLabel: { ...text, fontSize: 12 }, splitLine: { lineStyle: { color: '#e2e8f0' } } })),
+    // Points, not bars: on a logarithmic axis the length of a bar means nothing.
+    yAxis: [0, 1].map((gridIndex) => ({ gridIndex, type: 'category', data: names, axisLabel: { ...text, show: gridIndex === 0 }, axisTick: { show: false } })),
+    series: ['rps', 'cpuMs'].map((key, i) => ({
+      type: 'scatter', symbolSize: 14, xAxisIndex: i, yAxisIndex: i, data: values(key), label, itemStyle: { color: i ? '#eb6834' : '#2a78d6' },
+    })),
+  });
+  const svg = chart.renderToSVGString().replace(/zr\d+-/g, 'c-');
+  chart.dispose(); // its timers would keep the process alive
+  return `${svg}\n`;
+}
 
-**What is compared.** The same three pages (home, projects index, one category),
-rendering the same catalogue, served two ways on one host: **Nette** renders each
-request through its presenters and Latte templates; **static** serves the identical
-HTML snapshot through plain nginx. The gap between them is the cost of rendering
-dynamically rather than shipping a prebuilt file.
+function main() {
+  const { values: opt } = parseArgs({ options: { check: { type: 'boolean', default: false } } });
+  const root = resolve(fileURLToPath(import.meta.url), '../..');
+  const dir = join(root, 'bench/results/raw');
+  const raws = readdirSync(dir).filter((f) => f.endsWith('.json')).sort().map((f) => JSON.parse(readFileSync(join(dir, f), 'utf8')));
+  const results = summarise(raws);
+  const page = readFileSync(join(root, 'README.md'), 'utf8');
+  const block = /(<!-- results:begin -->\n)[\s\S]*?(\n<!-- results:end -->)/;
+  if (!block.test(page)) throw new Error('README.md has no results block');
+  const files = {
+    'bench/results/results.json': `${JSON.stringify(results, null, 2)}\n`,
+    'docs/results.svg': figure(results, root),
+    'README.md': page.replace(block, (_, begin, end) => begin + readme(results) + end),
+  };
+  const stale = Object.entries(files).filter(([file, text]) => {
+    if (!opt.check) { writeFileSync(join(root, file), text); return false; }
+    return readFileSync(join(root, file), 'utf8') !== text;
+  });
+  if (stale.length) {
+    console.error(`stale, run node bench/report.mjs: ${stale.map(([file]) => file).join(', ')}`);
+    process.exit(1);
+  }
+  console.log(`${opt.check ? 'Up to date' : 'Wrote'}: ${Object.keys(files).join(', ')}`);
+}
 
-![Throughput versus concurrency](results-chart.svg)
-
-## Throughput and latency across concurrency (${sweep[0].concurrency}–${ref}, ${netteSweep[0].durationSeconds}s each)
-
-| Concurrency | Nette req/s | Static req/s | Static ÷ Nette | Nette p50 (ms) | Static p50 (ms) | Nette p99 (ms) | Static p99 (ms) |
-| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-${sweepRows}
-
-- At the highest level measured (concurrency ${ref}), static serves **${h.staticVsNetteRpsRatio}×**
-  the throughput of Nette and dynamic rendering adds **${h.netteRenderOverheadMsP50}&nbsp;ms** at p50.
-- No failed requests at any level on either side.
-
-## Footprint
-
-| Metric | Value |
-| --- | ---: |
-| Nette resident memory (all container processes) | ${f.netteResidentMemoryMb}&nbsp;MB |
-| Nette image size | ${f.netteImageMb}&nbsp;MB |
-| Static image size | ${f.staticImageMb}&nbsp;MB |
-
-## Complexity (representative subset)
-
-| Metric | Value |
-| --- | ---: |
-| Application code (PHP + Latte) | ${c.appLinesOfCode} lines |
-| PHP only | ${c.appPhpLinesOfCode} lines |
-| Composer dependencies (no-dev, locked) | ${c.composerDependencies} |
-| Home HTML | ${kb(c.homeHtmlBytes)} |
-| CSS | ${kb(c.cssBytes)} |
-| First-load bytes (HTML + CSS) | ${kb(c.firstLoadBytes)} |
-
-## Security headers (served by Nette)
-
-${results.security.headers.map((x) => `- \`${x}\``).join('\n') || '- (none captured)'}
-
-## How to read this
-
-This is not "Nette is slow". A per-request framework will always serve fewer requests
-than a web server handing back a file — that is arithmetic, not a verdict. What the
-numbers bound is the *price* of dynamic rendering for this content, and whether that
-price buys anything the static build does not. For a catalogue that changes a few times
-a week, the static build wins on every axis here. The honest conclusion is about fit,
-not worth: measure, then choose per workload.
-`;
-
-fs.writeFileSync(path.resolve('docs/RESULTS.md'), md);
-console.log('wrote bench/results/results.json, docs/RESULTS.md, docs/results-chart.svg');
+if (process.argv[1] === fileURLToPath(import.meta.url)) main();

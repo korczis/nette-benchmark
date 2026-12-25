@@ -6,8 +6,8 @@
 set -euo pipefail
 BASE="${1:-http://127.0.0.1:8081}"
 fail=0
-check() { # name, expected-substr-or-status, actual
-  if printf '%s' "$3" | grep -q -- "$2"; then echo "  ok   $1"; else echo "  FAIL $1 (missing: $2)"; fail=1; fi
+check() { # name, expected substring, actual
+  if [[ "$3" == *"$2"* ]]; then echo "  ok   $1"; else echo "  FAIL $1 (missing: $2)"; fail=1; fi
 }
 status() { curl -s -o /dev/null -w '%{http_code}' "$1"; }
 
@@ -35,20 +35,27 @@ check "sitemap has urls"    "/projects/ai" "$(curl -s "$BASE/sitemap.xml")"
 check "robots 200"          "200" "$(status "$BASE/robots.txt")"
 check "robots sitemap"      "Sitemap:" "$(curl -s "$BASE/robots.txt")"
 check "llms 200"            "200" "$(status "$BASE/llms.txt")"
-check "llms names results"  "\[Results\](.*/results)" "$(curl -s "$BASE/llms.txt")"
+check "llms names results"  "[Results](https://" "$(curl -s "$BASE/llms.txt")"
 check "results 200"         "200" "$(status "$BASE/results")"
 check "results h1"          ">Benchmark results</h1>" "$(curl -s "$BASE/results")"
-check "results table"       'scope="row"' "$(curl -s "$BASE/results")"
-check "results chart data"  'id="bench-data">{"concurrency"' "$(curl -s "$BASE/results")"
+check "results table"       'id="capacity-title"' "$(curl -s "$BASE/results")"
+check "results chart data"  'id="bench-data">{"arms"' "$(curl -s "$BASE/results")"
+check "paper 200"           "200" "$(status "$BASE/paper")"
+check "paper references"    'id="ref-6"' "$(curl -s "$BASE/paper")"
+check "sitemap paper"       "/paper<" "$(curl -s "$BASE/sitemap.xml")"
+check "theme js 200"        "200" "$(status "$BASE/assets/theme.js")"
+check "no generic routes"   "404" "$(status "$BASE/api/catalogue")"
 check "echarts js 200"      "200" "$(status "$BASE/assets/echarts.min.js")"
 check "chart js 200"        "200" "$(status "$BASE/assets/results-chart.js")"
 check "sitemap results"     "/results<" "$(curl -s "$BASE/sitemap.xml")"
 check "api json type"       "application/json" "$(curl -sI "$BASE/api/catalogue.json")"
-check "api cors"            "Access-Control-Allow-Origin: \*" "$(curl -sI "$BASE/api/catalogue.json")"
+check "api cors"            "Access-Control-Allow-Origin: *" "$(curl -sI "$BASE/api/catalogue.json")"
 check "api catalogue"       '"projects": 21' "$(curl -s "$BASE/api/catalogue.json")"
 check "api results"         '"generatedAt"' "$(curl -s "$BASE/api/results.json")"
 check "api openapi"         '"openapi": "3.1.0"' "$(curl -s "$BASE/api/openapi.json")"
 check "frame header"        "DENY" "$(curl -sI "$BASE/")"
 check "nosniff header"      "nosniff" "$(curl -sI "$BASE/")"
+check "nosniff on assets"   "nosniff" "$(curl -sI "$BASE/assets/app.css")"
 
-[ "$fail" -eq 0 ] && echo "All smoke checks passed." || { echo "Smoke checks FAILED."; exit 1; }
+if [ "$fail" -ne 0 ]; then echo "Smoke checks FAILED."; exit 1; fi
+echo "All smoke checks passed."

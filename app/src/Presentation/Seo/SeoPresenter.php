@@ -19,28 +19,23 @@ final class SeoPresenter extends BasePresenter
         parent::__construct();
     }
 
-    private function base(): string
-    {
-        return rtrim((string) (getenv('SITE_URL') ?: self::DefaultSiteUrl), '/');
-    }
-
-    /** @return list<string> every public path, derived. Every category has a page
+    /** @return array<string, string> every public path => its name. Every category has a page
      *  (an empty one still lists its siblings), so every link from the home grid resolves. */
     private function paths(): array
     {
-        $paths = ['/', '/projects', '/results'];
-        foreach (array_keys($this->catalogue->categories()) as $key) {
-            $paths[] = '/projects/' . $key;
+        $paths = ['/' => 'Home', '/projects' => 'Projects', '/results' => 'Results', '/paper' => 'Paper'];
+        foreach ($this->catalogue->categories() as $key => $category) {
+            $paths['/projects/' . $key] = $category['name'];
         }
         return $paths;
     }
 
     public function actionSitemap(): void
     {
-        $base = $this->base();
+        $base = $this->siteUrl();
         $xml = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n"
             . "<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n";
-        foreach ($this->paths() as $p) {
+        foreach (array_keys($this->paths()) as $p) {
             $xml .= '  <url><loc>' . htmlspecialchars($base . $p, ENT_XML1) . "</loc></url>\n";
         }
         $xml .= "</urlset>\n";
@@ -49,13 +44,13 @@ final class SeoPresenter extends BasePresenter
 
     public function actionRobots(): void
     {
-        $body = "User-agent: *\nAllow: /\n\nSitemap: " . $this->base() . "/sitemap.xml\n";
+        $body = "User-agent: *\nAllow: /\n\nSitemap: " . $this->siteUrl() . "/sitemap.xml\n";
         $this->sendResponse($this->text($body, 'text/plain'));
     }
 
     public function actionLlms(): void
     {
-        $base = $this->base();
+        $base = $this->siteUrl();
         $lines = [
             '# Nette benchmark',
             '',
@@ -64,13 +59,7 @@ final class SeoPresenter extends BasePresenter
             '',
             '## Pages',
         ];
-        foreach ($this->paths() as $p) {
-            $label = match ($p) {
-                '/' => 'Home',
-                '/projects' => 'Projects',
-                '/results' => 'Results',
-                default => $this->catalogue->category(basename($p))['name'],
-            };
+        foreach ($this->paths() as $p => $label) {
             $lines[] = "- [$label]($base$p)";
         }
         $lines[] = '';

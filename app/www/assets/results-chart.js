@@ -1,4 +1,4 @@
-// The interactive chart on /results. The page's JSON script tag holds the series (derived from
+// The interactive chart on /results. The page's JSON script tag holds the estimates (from
 // results.json); the metric lives in the URL, so a view is a link. ECharts is self-hosted and
 // fetched only when the chart nears the viewport.
 (() => {
@@ -9,7 +9,19 @@
   const buttons = [...document.querySelectorAll('[data-metric]')];
   const data = JSON.parse(document.getElementById('bench-data').textContent);
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const METRICS = { rps: 'Requests per second', p50: 'Latency p50 (ms)', p99: 'Latency p99 (ms)' };
+  // Capacity is measured per connection count, latency per offered load.
+  const METRICS = {
+    rps: { name: 'Requests per second', rows: data.capacity, x: 'concurrency', y: 'rps' },
+    cpu: { name: 'CPU time per request (ms)', rows: data.capacity, x: 'concurrency', y: 'cpuMs' },
+    p50: { name: 'Latency p50 (ms)', rows: data.latency, x: 'load', y: 'p50' },
+    p99: { name: 'Latency p99 (ms)', rows: data.latency, x: 'load', y: 'p99' },
+  };
+  const COLOURS = {
+    light: ['#2a78d6', '#1baf7a', '#eda100', '#eb6834'],
+    dark: ['#3987e5', '#199e70', '#c98500', '#d95926'],
+  };
+  const SYMBOLS = ['circle', 'rect', 'triangle', 'diamond'];
+  const num = (v) => Number(v.toPrecision(3)).toLocaleString('en-US', { maximumFractionDigits: 6 });
   const isDark = () => document.documentElement.classList.contains('dark');
   let chart = null;
 
@@ -20,30 +32,41 @@
   }
 
   function option() {
-    const m = metric();
+    const m = METRICS[metric()];
     const dark = isDark();
     const ink = dark ? '#cbd5e1' : '#475569';
     const line = dark ? '#334155' : '#e2e8f0';
     const axis = { nameLocation: 'middle', nameTextStyle: { color: ink }, axisLabel: { color: ink } };
-    const series = (name, key, symbol) => ({
-      name, type: 'line', symbol, symbolSize: 9, lineStyle: { width: 2 }, data: data[m][key],
-    });
+    const steps = [...new Set(m.rows.map((r) => r[m.x]))];
+    const row = (arm, step) => m.rows.find((r) => r.arm === arm && r[m.x] === step);
     return {
-      color: dark ? ['#3987e5', '#d95926'] : ['#2a78d6', '#eb6834'],
+      color: COLOURS[dark ? 'dark' : 'light'],
       animation: !reduced,
       aria: { enabled: true, label: { description: el.getAttribute('aria-label') } },
-      grid: { left: 64, right: 16, top: 40, bottom: 48 },
+      grid: { left: 72, right: 16, top: 64, bottom: 48 },
       legend: { top: 0, textStyle: { color: ink } },
-      tooltip: { trigger: 'axis', confine: true },
+      tooltip: {
+        trigger: 'axis',
+        confine: true,
+        formatter: (points) => [points[0].axisValueLabel, ...points.map((p) => {
+          const r = row(data.arms[p.seriesIndex].id, steps[p.dataIndex]);
+          const e = r[m.y];
+          return `${p.marker} ${p.seriesName}: ${r.lowerBound && m.y === 'rps' ? '≥ ' : ''}<b>${num(e.value)}</b> (${num(e.low)}–${num(e.high)})`;
+        })].join('<br>'),
+      },
       xAxis: {
-        ...axis, type: 'category', name: 'Concurrent connections', nameGap: 30,
-        data: data.concurrency, axisLine: { lineStyle: { color: line } },
+        ...axis, type: 'category', nameGap: 30, axisLine: { lineStyle: { color: line } },
+        name: m.x === 'load' ? 'Offered load, share of what Nette can serve' : 'Connections',
+        data: steps.map((s) => (m.x === 'load' ? `${s * 100} %` : String(s))),
       },
       yAxis: {
-        ...axis, type: 'value', name: METRICS[m], nameGap: 48,
-        splitLine: { lineStyle: { color: line } },
+        ...axis, type: 'log', name: m.name, nameGap: 56, splitLine: { lineStyle: { color: line } },
+        axisLabel: { color: ink, formatter: num },
       },
-      series: [series('Nette', 'nette', 'circle'), series('Static', 'static', 'rect')],
+      series: data.arms.map((arm, i) => ({
+        name: arm.name, type: 'line', symbol: SYMBOLS[i], symbolSize: 9, showAllSymbol: true, lineStyle: { width: 2 },
+        data: steps.map((s) => row(arm.id, s)[m.y].value),
+      })),
     };
   }
 

@@ -2,14 +2,13 @@
 // Real-browser check and screenshots with Playwright (Chromium). Loads each page at
 // phone and desktop width, asserts the rendered content and a clean console, and saves
 // a PNG per page per width. Run inside the Playwright image:
-//   docker run --rm --network host -v "$PWD/bench:/bench" \
-//     -w /bench mcr.microsoft.com/playwright:v1.49.1-jammy \
-//     sh -c "npm i playwright@1.49.1 >/dev/null 2>&1; node browser-check.mjs http://127.0.0.1:8088"
+//   docker run --rm --network host -v "$PWD:/repo" -w /repo/tests/browser \
+//     mcr.microsoft.com/playwright:v1.66.1-noble sh -c "npm ci && node check.mjs http://127.0.0.1:8088"
 import { chromium } from 'playwright';
 import fs from 'node:fs';
 
 const base = (process.argv[2] || 'http://127.0.0.1:8088').replace(/\/$/, '');
-const outDir = '/bench/shots';
+const outDir = new URL('../../docs/shots', import.meta.url).pathname;
 fs.mkdirSync(outDir, { recursive: true });
 
 const pages = [
@@ -17,6 +16,7 @@ const pages = [
   { path: '/projects', name: 'projects', expect: 'Projects' },
   { path: '/projects/ai', name: 'category-ai', expect: 'AI engineering' },
   { path: '/results', name: 'results', expect: 'Benchmark results' },
+  { path: '/paper', name: 'paper', expect: 'Threats to validity' },
 ];
 const widths = [
   { w: 390, h: 844, tag: 'phone' },
@@ -43,9 +43,23 @@ for (const vp of widths) {
   const step = async (name, run) => {
     let ok = false;
     try { ok = await run(); } catch (e) { name += ` (${String(e).split('\n')[0]})`; }
-    console.log(`  ${ok ? 'ok  ' : 'FAIL'} ${vp.tag} chart: ${name}`);
+    console.log(`  ${ok ? 'ok  ' : 'FAIL'} ${vp.tag} ${name}`);
     if (!ok) failures++;
   };
+  await page.goto(base + '/', { waitUntil: 'networkidle' });
+  const dark = () => page.evaluate(() => document.documentElement.classList.contains('dark'));
+  const menu = page.locator('[aria-controls=nav-menu]');
+  if (await menu.isVisible()) {
+    await menu.click();
+    await step('the menu opens', () => page.locator('#nav-menu').isVisible());
+  }
+  const wasDark = await dark();
+  await page.locator('[data-theme-toggle]').first().click();
+  await step('the theme button switches the theme', async () => await dark() !== wasDark);
+  await page.reload({ waitUntil: 'networkidle' });
+  await step('the theme survives a reload', async () => await dark() !== wasDark);
+  await page.evaluate(() => localStorage.clear());
+
   // What the chart shows, read from the ECharts instance and the button state.
   const shows = (axis) => page.waitForFunction((name) => {
     const el = document.getElementById('results-chart');
@@ -61,6 +75,9 @@ for (const vp of widths) {
   await step('an unknown metric falls back to throughput', () => shows('Requests per second'));
   await page.locator('[data-metric=p99]').click();
   await step('p99 button', async () => await shows('Latency p99 (ms)') && page.url().includes('metric=p99'));
+  await page.locator('[data-metric=cpu]').click();
+  await step('CPU button', () => shows('CPU time per request (ms)'));
+  await page.locator('[data-metric=p99]').click();
   await page.reload({ waitUntil: 'networkidle' });
   await page.locator('#results-chart').scrollIntoViewIfNeeded();
   await step('the metric survives a reload', () => shows('Latency p99 (ms)'));
@@ -81,7 +98,10 @@ for (const vp of widths) {
   await page.locator('#chart-max').click();
   await page.locator('#chart-max').click();
   await step('the Close button restores it', () => page.evaluate(() => !document.getElementById('chart-dialog').open));
-  await step('no sideways scroll', () => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  for (const p of pages) {
+    await page.goto(base + p.path, { waitUntil: 'networkidle' });
+    await step(`${p.path} does not scroll sideways`, () => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  }
 
   if (consoleErrors.length) {
     console.log(`  FAIL ${vp.tag} console errors: ${consoleErrors.slice(0, 3).join(' | ')}`);

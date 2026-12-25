@@ -1,0 +1,93 @@
+{import '../@parts.latte'}
+{var $title = 'Paper'}
+{var $metaDescription = 'What does rendering a page on every request cost, and does a response cache remove that cost? A controlled comparison of Nette, bare PHP, the nginx cache and static files.'}
+{block content}
+<nav class="text-base text-body-subtle" aria-label="Breadcrumb">
+	<ol class="flex flex-wrap items-center gap-2">
+		<li><a class="inline-flex min-h-11 min-w-11 items-center hover:text-fg-brand hover:underline" href="/">Home</a></li>
+		<li aria-hidden="true">/</li>
+		<li class="text-body">Paper</li>
+	</ol>
+</nav>
+
+{if $results === null}
+	<div class="mt-8 rounded-base border border-default bg-neutral-primary-soft p-6">
+		<p class="text-base text-body">The results file is not bundled in this deployment. The <a class="text-fg-brand underline" href="https://github.com/korczis/nette-benchmark#results" rel="noreferrer">README</a> has the latest measured numbers.</p>
+	</div>
+{else}
+{var $h = $results['headline']}
+{var $plan = $results['plan']}
+<article class="mt-4 max-w-3xl text-base leading-7 text-body">
+<h1 class="text-3xl font-extrabold tracking-tight text-heading">What does rendering a page on every request cost?</h1>
+<p class="mt-2 text-body-subtle">A controlled comparison of Nette, bare PHP, a response cache and static files. Tomas Korcak, {$results['generatedAt']|date:'F Y'}.</p>
+
+<h2 id="abstract" class="mt-10 text-2xl font-bold text-heading">Abstract</h2>
+<p class="mt-3">A small content site can be rendered by a framework on every request, or built once and served as files. We measure the difference for three pages of a real site, implemented in Nette {$results['versions']['nette']} on PHP {$results['versions']['php']}. Four ways of producing byte-identical responses run behind one nginx configuration: a static file, Nette behind the nginx response cache, a PHP script that only sends the file, and Nette rendering each request. At {$h['concurrency']} connections the static file is served {include est, $h['slowdown'], '×'} as often per second as the rendered page. With the response cache, Nette reaches {include est, $h['cachedShare'], "\u{a0}%", 100.0} of static throughput. Values in brackets are 95&nbsp;% intervals over {$plan['runners']} virtual machines.</p>
+
+<h2 id="question" class="mt-10 text-2xl font-bold text-heading">1. Question and hypotheses</h2>
+<p class="mt-3">A file will always be cheaper to send than a page is to render, so a comparison of only those two says little. The useful questions are how large the cost is, how much of it belongs to the framework rather than to PHP, and whether an ordinary cache removes it. We fixed four hypotheses in the repository before the measured runs, after a short pilot on a workstation had shown their rough size:</p>
+<ul class="mt-3 list-disc space-y-2 ps-6">
+	<li n:foreach="$results['hypotheses'] as $x"><strong class="font-semibold text-heading">{$x['id']}.</strong> {$x['claim']}</li>
+</ul>
+
+<h2 id="systems" class="mt-10 text-2xl font-bold text-heading">2. What is compared</h2>
+<ul class="mt-3 list-disc space-y-2 ps-6">
+	<li n:foreach="$results['arms'] as $arm"><strong class="font-semibold text-heading">{$arm['name']}.</strong> {$arm['what']}.</li>
+</ul>
+<p class="mt-3">All arms share one container, one nginx process with two workers, and one PHP-FPM pool with eight fixed workers; only the listening port differs (<a class="text-fg-brand underline" href="https://github.com/korczis/nette-benchmark/blob/main/bench/server/nginx.conf" rel="noreferrer">configuration</a>). Opcache and its tracing JIT are on. A fifth port serves the static arm a second time. It is an A/A control: any difference between the two is noise.</p>
+<p class="mt-3">The workload is the home page, the project list and one category page, requested in turn. They render a catalogue of 21 projects from a JSON file. There is no database, session or form.</p>
+
+<h2 id="method" class="mt-10 text-2xl font-bold text-heading">3. Method</h2>
+<p class="mt-3"><strong class="font-semibold text-heading">Capacity</strong> is measured with wrk, a closed-loop generator, at {implode(', ', array_slice($plan['levels'], 0, -1))} and {$h['concurrency']} connections for {$plan['seconds']} seconds per run. A closed loop slows down with the server and so hides queueing <a class="text-fg-brand underline" href="#ref-1">[1]</a>, which makes it unsuitable for latency. <strong class="font-semibold text-heading">Latency</strong> is therefore measured separately with oha at fixed request rates, with correction for coordinated omission <a class="text-fg-brand underline" href="#ref-6">[6]</a>. The rates are 25, 50 and 75&nbsp;% of what Nette can serve on that machine and are the same for every arm.</p>
+<p class="mt-3"><strong class="font-semibold text-heading">Cost.</strong> CPU time per request is read from the control group of the server container. Unlike throughput it does not depend on how many CPUs the server was given.</p>
+<p class="mt-3"><strong class="font-semibold text-heading">Isolation.</strong> Server and load generator are pinned to different physical cores. Sibling threads of one core never end up on both sides.</p>
+<p class="mt-3"><strong class="font-semibold text-heading">Repetition.</strong> The whole experiment runs on {$plan['runners']} separate virtual machines. Each repeats every capacity run {$plan['rounds']} times and every latency run {$plan['latencyRounds']} times, in a new random order each round, because a fixed order can bias a result <a class="text-fg-brand underline" href="#ref-4">[4]</a>. We report the median of the machine medians. Intervals come from a bootstrap that resamples machines first and rounds second, since rounds on one machine are not independent <a class="text-fg-brand underline" href="#ref-2">[2]</a> <a class="text-fg-brand underline" href="#ref-3">[3]</a>. Ratios are formed within a round.</p>
+<p class="mt-3"><strong class="font-semibold text-heading">Validity.</strong> A run is discarded as a whole if any of these fails:</p>
+<ul class="mt-3 list-disc space-y-2 ps-6">
+	<li>every page has the same SHA-256 on every arm, before and after the measurement;</li>
+	<li>every response is a 200, with no connection error or timeout;</li>
+	<li>the cached arm answers from its cache and no other arm does;</li>
+	<li>every arm keeps up with the fixed request rate;</li>
+	<li>the hypervisor takes less than {$plan['limits']['stealPercent']}&nbsp;% of the CPU time.</li>
+</ul>
+<p class="mt-3">If the load generator is busy while the server is not, the result is published as a lower bound and marked ≥.</p>
+
+<h2 id="results" class="mt-10 text-2xl font-bold text-heading">4. Results</h2>
+{include hypotheses, $results}
+<p class="mt-3">A hypothesis is supported or refuted only if its whole interval lies on one side of the bound. The A/A control measured {include est, $h['aa'], '×'}, where 1 is ideal, so differences of that size mean nothing here.</p>
+<p class="mt-3">Of the CPU time of a rendered request, {include est, $h['frameworkShare'], "\u{a0}%", 100.0} is spent above the PHP floor: in Nette, in the templates and in reading the catalogue. This experiment does not separate those three. The <a class="text-fg-brand underline" href="/results">results page</a> has every number and an interactive chart.</p>
+
+<h2 id="correction" class="mt-10 text-2xl font-bold text-heading">5. Correction of the first version</h2>
+<p class="mt-3">Until December 2026 this site said that static files were 3 to 5 times faster than Nette. That was wrong. The load generator was a single-threaded Node script that stopped at about 7,900 requests per second. wrk reached about 69,000 against the same server, so the published number described the generator. That version also took the queueing delay at 100 connections for rendering time, ran each measurement once, and had no check that could have caught any of this. The checks in section 3 exist because of it.</p>
+
+<h2 id="limits" class="mt-10 text-2xl font-bold text-heading">6. Threats to validity</h2>
+<ul class="mt-3 list-disc space-y-2 ps-6">
+	<li><strong class="font-semibold text-heading">Shared machines.</strong> The runners are virtual machines with unknown neighbours. Absolute numbers will differ elsewhere; ratios are more stable. With this few machines the true coverage of the intervals is unknown.</li>
+	<li><strong class="font-semibold text-heading">Loopback only.</strong> There is no network latency, TLS, compression or browser. For a visitor, a few milliseconds of rendering may be invisible.</li>
+	<li><strong class="font-semibold text-heading">Small workload.</strong> Three pages and 21 projects, no database and no write path. Nothing here ranks frameworks or predicts a larger application.</li>
+	<li><strong class="font-semibold text-heading">Best case for the cache.</strong> Every cached request is a hit. The cost of misses, invalidation and personalised pages is not measured.</li>
+	<li><strong class="font-semibold text-heading">One configuration.</strong> Opcache, the JIT and the pool size are part of what was tested and were not varied.</li>
+	<li><strong class="font-semibold text-heading">Unequal headers.</strong> Bodies are identical; response headers differ by a few dozen bytes between arms.</li>
+	<li><strong class="font-semibold text-heading">One author.</strong> The Nette code was written for this experiment with AI assistance and was not reviewed by a Nette expert. A better implementation may be faster.</li>
+</ul>
+
+<h2 id="related" class="mt-10 text-2xl font-bold text-heading">7. Related work</h2>
+<p class="mt-3">TechEmpower <a class="text-fg-brand underline" href="#ref-5">[5]</a> compares many frameworks on synthetic tasks such as JSON serialisation and database queries. We compare ways of serving one real page set and add a floor and a cache, to show where the cost comes from. The method follows work on open and closed load models <a class="text-fg-brand underline" href="#ref-1">[1]</a>, on repeated measurement and intervals <a class="text-fg-brand underline" href="#ref-2">[2]</a> <a class="text-fg-brand underline" href="#ref-3">[3]</a>, and on hidden bias in experimental setups <a class="text-fg-brand underline" href="#ref-4">[4]</a>.</p>
+
+<h2 id="reproduce" class="mt-10 text-2xl font-bold text-heading">8. Reproduction</h2>
+<p class="mt-3">The <a class="text-fg-brand underline" href="https://github.com/korczis/nette-benchmark" rel="noreferrer">repository</a> holds the application, the harness and the raw rounds. With Docker, Node 22 and four CPUs, <code class="rounded-sm bg-neutral-secondary-medium px-1">node bench/benchmark.mjs</code> measures one machine, and the Benchmark workflow measures all of them. <code class="rounded-sm bg-neutral-secondary-medium px-1">node bench/report.mjs</code> derives every number on this page from the raw files. The published run used commit {$results['commit']|substr:0,7} and nginx {$results['versions']['nginx']} on:</p>
+<ul class="mt-3 list-disc space-y-2 ps-6">
+	<li n:foreach="array_count_values(array_column($results['runners'], 'cpu')) as $cpu => $count">{$count} × {$cpu}</li>
+</ul>
+
+<h2 id="references" class="mt-10 text-2xl font-bold text-heading">References</h2>
+<ol class="mt-3 list-decimal space-y-2 ps-6">
+	<li id="ref-1">B. Schroeder, A. Wierman, M. Harchol-Balter. Open Versus Closed: A Cautionary Tale. NSDI 2006, 239–252. <a class="text-fg-brand underline" href="https://www.usenix.org/conference/nsdi-06/open-versus-closed-cautionary-tale" rel="noreferrer">www.usenix.org/conference/nsdi-06/open-versus-closed-cautionary-tale</a></li>
+	<li id="ref-2">A. Georges, D. Buytaert, L. Eeckhout. Statistically Rigorous Java Performance Evaluation. OOPSLA 2007, 57–76. <a class="text-fg-brand underline" href="https://doi.org/10.1145/1297105.1297033" rel="noreferrer">doi.org/10.1145/1297105.1297033</a></li>
+	<li id="ref-3">T. Kalibera, R. Jones. Rigorous Benchmarking in Reasonable Time. ISMM 2013, 63–74. <a class="text-fg-brand underline" href="https://doi.org/10.1145/2464157.2464160" rel="noreferrer">doi.org/10.1145/2464157.2464160</a></li>
+	<li id="ref-4">T. Mytkowicz, A. Diwan, M. Hauswirth, P. F. Sweeney. Producing Wrong Data Without Doing Anything Obviously Wrong! ASPLOS 2009, 265–276. <a class="text-fg-brand underline" href="https://doi.org/10.1145/1508284.1508275" rel="noreferrer">doi.org/10.1145/1508284.1508275</a></li>
+	<li id="ref-5">TechEmpower Framework Benchmarks. <a class="text-fg-brand underline" href="https://www.techempower.com/benchmarks/" rel="noreferrer">www.techempower.com/benchmarks/</a></li>
+	<li id="ref-6">G. Tene. wrk2: a constant throughput, correct latency recording variant of wrk. <a class="text-fg-brand underline" href="https://github.com/giltene/wrk2" rel="noreferrer">github.com/giltene/wrk2</a></li>
+</ol>
+</article>
+{/if}

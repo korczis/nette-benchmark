@@ -12,8 +12,8 @@
     "tailwindcss": "^4.1.13"
   },
   "dependencies": {
-    "alpinejs": "^3.14.9",
-    "echarts": "^5.5.1",
+    "@alpinejs/csp": "^3.17.6",
+    "echarts": "^6.1.0",
     "flowbite": "^4.0.2"
   }
 }

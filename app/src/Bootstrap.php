@@ -20,10 +20,9 @@ final class Bootstrap
 
         $configurator->setTempDirectory($appDir . '/temp');
         $configurator->addStaticParameters(['appDir' => $appDir]);
-
-        $configurator->createRobotLoader()
-            ->addDirectory(__DIR__)
-            ->register();
+        if ($resultsFile = getenv('RESULTS_FILE')) {
+            $configurator->addDynamicParameters(['resultsFile' => $resultsFile]);
+        }
 
         $configurator->addConfig($appDir . '/config/common.neon');
 
