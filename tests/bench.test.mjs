@@ -2,9 +2,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { estimate, median, rng, shuffle } from '../bench/stats.mjs';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { dataset } from '../bench/extract-data.mjs';
 import { csv, interval, load, num, summarise } from '../bench/report.mjs';
 
 test('median, and a shuffle that a seed reproduces', () => {
@@ -124,4 +126,21 @@ test('the CSV file holds every run of every machine, with empty cells where noth
   const cell = (row, name) => row[head.indexOf(name)];
   assert.equal(cell(rows.at(-1), 'machine'), '2');
   assert.equal(cell(rows.find((r) => cell(r, 'kind') === 'latency'), 'connections'), '');
+});
+
+test('the extractor fills what the hub leaves out and refuses a project without a repo', () => {
+  const data = dataset({
+    categories: { web: { name: 'Web' }, ai: {} },
+    projects: [{ repo: 'a', summary: ' two\n  words ', featured: true }, { repo: 'b', name: 'B', url: 'https://b', category: 'web' }],
+  });
+  assert.deepEqual(data.categories.map((c) => [c.key, c.name, c.name_cs, c.icon]), [['web', 'Web', 'Web', 'square'], ['ai', 'ai', 'ai', 'square']]);
+  assert.deepEqual(data.projects.map((p) => [p.name, p.summary, p.category, p.url, p.featured]), [['a', 'two words', 'tools', null, true], ['B', '', 'web', 'https://b', false]]);
+  assert.throws(() => dataset({ projects: [{ name: 'x' }] }), /without a repo: x/);
+  const committed = JSON.parse(readFileSync(new URL('../data/projects.json', import.meta.url), 'utf8'));
+  assert.deepEqual(Object.keys(committed.projects[0]), Object.keys(data.projects[0]), 'the committed dataset has the same shape');
+});
+
+test('the repository holds no Python', () => {
+  const files = execFileSync('git', ['ls-files'], { cwd: new URL('..', import.meta.url), encoding: 'utf8' });
+  assert.deepEqual(files.split('\n').filter((f) => /\.(py|ipynb)$/.test(f)), []);
 });
