@@ -6,7 +6,7 @@
 {varType array $breadcrumbs}
 {var $pageTitle = ($title ? $title . ' · ' : '') . 'Nette benchmark · korczis'}
 {var $desc = $metaDescription ?? 'A representative subset of korczis.github.io, reimplemented on Nette, served for a measured, reproducible framework comparison.'}
-{var $jsonLd = json_encode([
+{var $jsonLd = [
 	'@context' => 'https://schema.org',
 	'@graph' => [
 		['@type' => 'WebSite', 'name' => 'Nette benchmark', 'url' => $siteUrl . '/', 'description' => $desc],
@@ -15,11 +15,13 @@
 			$breadcrumbs, array_keys($breadcrumbs),
 		)],
 	],
-], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)}
+]}
 <!doctype html>
 <html lang="en" class="scroll-smooth">
 <head>
 	<meta charset="utf-8">
+	{* ECharts writes style attributes into its tooltip; nothing else here needs inline styles. *}
+	<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; style-src-attr 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
 	<title>{$pageTitle}</title>
 	<meta name="description" content="{$desc}">
@@ -42,20 +44,11 @@
 	<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚗️</text></svg>">
 	<link rel="stylesheet" href="/assets/app.css">
 
-	{* Set the theme before first paint to avoid a flash. *}
-	<script>
-		(function () {
-			try {
-				var t = localStorage.getItem('color-theme');
-				if (t === 'dark' || (!t && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
-					document.documentElement.classList.add('dark');
-				}
-			} catch (e) {}
-		})();
-	</script>
+	<script src="/assets/theme.js"></script>
 
-	{* JSON-LD: the site plus this page's breadcrumb trail, both derived, encoded by PHP. *}
-	<script type="application/ld+json">{$jsonLd|noescape}</script>
+	{* JSON-LD: the site plus this page's breadcrumb trail, both derived. Latte encodes the array as JSON
+	   and escapes any closing script tag in the data. *}
+	<script type="application/ld+json">{$jsonLd}</script>
 </head>
 <body class="min-h-screen bg-neutral-primary-soft text-body antialiased">
 <a class="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:m-3 focus:rounded-base focus:bg-brand focus:px-4 focus:py-2 focus:text-white" href="#main">Skip to content</a>
@@ -80,10 +73,11 @@
 				<li><a href="/" @click="open = false" n:class="'flex min-h-11 items-center rounded-base px-3 text-base font-medium', $navSection === 'Home' ? 'bg-brand text-white' : 'text-body hover:bg-neutral-secondary'">Home</a></li>
 			<li><a href="/projects" @click="open = false" n:class="'flex min-h-11 items-center rounded-base px-3 text-base font-medium', $navSection === 'Projects' ? 'bg-brand text-white' : 'text-body hover:bg-neutral-secondary'">Projects</a></li>
 			<li><a href="/results" @click="open = false" n:class="'flex min-h-11 items-center rounded-base px-3 text-base font-medium', $navSection === 'Results' ? 'bg-brand text-white' : 'text-body hover:bg-neutral-secondary'">Results</a></li>
+			<li><a href="/paper" @click="open = false" n:class="'flex min-h-11 items-center rounded-base px-3 text-base font-medium', $navSection === 'Paper' ? 'bg-brand text-white' : 'text-body hover:bg-neutral-secondary'">Paper</a></li>
 			<li><a href="https://korczis.github.io" rel="noreferrer" @click="open = false" class="flex min-h-11 items-center rounded-base px-3 text-base font-medium text-body hover:bg-neutral-secondary">The hub ↗</a></li>
 			<li><a href="https://github.com/korczis/nette-benchmark" rel="noreferrer" @click="open = false" class="flex min-h-11 items-center rounded-base px-3 text-base font-medium text-body hover:bg-neutral-secondary">Source ↗</a></li>
 			</ul>
-			<button type="button" @click="toggleTheme()" aria-label="Toggle dark mode"
+			<button type="button" data-theme-toggle aria-label="Toggle dark mode"
 				class="flex min-h-11 items-center gap-2 rounded-base px-3 text-base font-medium text-body hover:bg-neutral-secondary">
 				<svg class="size-5 dark:hidden" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true"><path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"/></svg>
 				<svg class="hidden size-5 dark:block" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 000 2h1z"/></svg>
@@ -102,7 +96,7 @@
 	<div class="mx-auto grid max-w-6xl gap-8 px-4 py-10 sm:grid-cols-2 lg:grid-cols-4">
 		<div class="sm:col-span-2 lg:col-span-1">
 			<p class="flex items-center gap-2 text-base font-semibold text-heading"><span aria-hidden="true">⚗️</span> Nette benchmark</p>
-			<p class="mt-3 text-sm text-body-subtle">A subset of <a class="text-fg-brand underline" href="https://korczis.github.io" rel="noreferrer">korczis.github.io</a>, reimplemented on Nette and measured against an identical static baseline.</p>
+			<p class="mt-3 text-sm text-body-subtle">A subset of <a class="text-fg-brand underline" href="https://korczis.github.io" rel="noreferrer">korczis.github.io</a>, reimplemented on Nette and measured against the same pages as static files.</p>
 		</div>
 		<nav aria-label="Pages">
 			<p class="text-xs font-semibold uppercase tracking-wide text-body-subtle">Pages</p>
@@ -110,6 +104,7 @@
 				<li><a class="inline-flex min-h-11 min-w-11 items-center text-body hover:text-fg-brand hover:underline" href="/">Home</a></li>
 				<li><a class="inline-flex min-h-11 min-w-11 items-center text-body hover:text-fg-brand hover:underline" href="/projects">Projects</a></li>
 				<li><a class="inline-flex min-h-11 min-w-11 items-center text-body hover:text-fg-brand hover:underline" href="/results">Results</a></li>
+				<li><a class="inline-flex min-h-11 min-w-11 items-center text-body hover:text-fg-brand hover:underline" href="/paper">Paper</a></li>
 				<li><a class="inline-flex min-h-11 min-w-11 items-center text-body hover:text-fg-brand hover:underline" href="/llms.txt">llms.txt</a></li>
 			</ul>
 		</nav>
@@ -137,13 +132,6 @@
 </footer>
 
 <script defer src="/assets/flowbite.min.js"></script>
-<script>
-	function toggleTheme() {
-		var root = document.documentElement;
-		var dark = root.classList.toggle('dark');
-		try { localStorage.setItem('color-theme', dark ? 'dark' : 'light'); } catch (e) {}
-	}
-</script>
 <script defer src="/assets/alpine.min.js"></script>
 </body>
 </html>

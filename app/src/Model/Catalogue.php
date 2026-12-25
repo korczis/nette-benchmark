@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Model;
 
+use Nette\Utils\FileSystem;
 use Nette\Utils\Json;
 
 /**
@@ -22,7 +23,7 @@ final class Catalogue
 
     public function __construct(string $dataFile)
     {
-        $data = Json::decode(file_get_contents($dataFile), forceArrays: true);
+        $data = Json::decode(FileSystem::read($dataFile), forceArrays: true);
         $this->source = $data['source'] ?? '';
         foreach ($data['categories'] as $cat) {
             $this->categories[$cat['key']] = $cat;

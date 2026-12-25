@@ -23,5 +23,9 @@
             "php": "8.3.6"
         }
     },
-    "minimum-stability": "stable"
+    "minimum-stability": "stable",
+    "require-dev": {
+        "phpstan/phpstan": "^2.4",
+        "phpstan/phpstan-nette": "^2.0"
+    }
 }

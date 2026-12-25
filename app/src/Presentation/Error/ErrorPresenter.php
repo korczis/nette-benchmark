@@ -9,15 +9,25 @@ use Nette\Application\Response;
 use Nette\Application\Responses\CallbackResponse;
 use Nette\Http\IRequest;
 use Nette\Http\IResponse;
+use Tracy\ILogger;
 
 final class ErrorPresenter implements \Nette\Application\IPresenter
 {
+    public function __construct(private readonly ILogger $logger)
+    {
+    }
+
     public function run(Request $request): Response
     {
         $exception = $request->getParameter('exception');
         $code = $exception instanceof \Nette\Application\BadRequestException ? $exception->getHttpCode() : 500;
+        if ($code >= 500) {
+            $this->logger->log($exception, ILogger::EXCEPTION);
+        }
 
         return new CallbackResponse(function (IRequest $httpRequest, IResponse $httpResponse) use ($code): void {
+            // A template that failed halfway has left its beginning in the output buffer.
+            while (ob_get_level() > 0 && ob_end_clean());
             $httpResponse->setCode($code);
             $httpResponse->setContentType('text/html', 'UTF-8');
             $title = $code === 404 ? 'Page not found' : 'Something went wrong';
@@ -33,8 +43,9 @@ final class ErrorPresenter implements \Nette\Application\IPresenter
 <title>$code · $title · Nette benchmark</title>
 <meta name="robots" content="noindex">
 <meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
 <link rel="stylesheet" href="/assets/app.css">
-<script>(function(){try{var t=localStorage.getItem('color-theme');if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('dark');}catch(e){}})();</script>
+<script src="/assets/theme.js"></script>
 </head>
 <body class="min-h-screen bg-neutral-primary-soft text-body antialiased">
 <main class="mx-auto flex min-h-screen max-w-xl flex-col items-center justify-center px-4 text-center">

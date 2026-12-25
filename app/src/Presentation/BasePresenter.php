@@ -5,26 +5,33 @@ declare(strict_types=1);
 namespace App\Presentation;
 
 use Nette\Application\UI\Presenter;
-use Nette\Http\IRequest;
 
 abstract class BasePresenter extends Presenter
 {
     /** Canonical public base URL (no trailing slash). Overridable for the Pages subpath. */
     public const DefaultSiteUrl = 'https://korczis.github.io/nette-benchmark';
 
-    protected IRequest $httpRequestService;
-
-    public function injectBase(IRequest $httpRequest): void
+    protected function siteUrl(): string
     {
-        $this->httpRequestService = $httpRequest;
+        return rtrim(getenv('SITE_URL') ?: self::DefaultSiteUrl, '/');
+    }
+
+    /** Three significant digits, as bench/report.mjs prints them. */
+    public static function num(float|int $value): string
+    {
+        $decimals = $value == 0 ? 0 : max(0, 2 - (int) floor(log10(abs($value))));
+        $rounded = round($value, $value == 0 ? 0 : 2 - (int) floor(log10(abs($value))));
+        $text = number_format($rounded, $decimals);
+        return $decimals ? rtrim(rtrim($text, '0'), '.') : $text;
     }
 
     protected function beforeRender(): void
     {
         parent::beforeRender();
+        $this->template->addFilter('num', self::num(...));
 
-        $siteUrl = rtrim((string) (getenv('SITE_URL') ?: self::DefaultSiteUrl), '/');
-        $path = $this->httpRequestService->getUrl()->getPath();
+        $siteUrl = $this->siteUrl();
+        $path = $this->getHttpRequest()->getUrl()->getPath();
         if ($path !== '/') {
             $path = '/' . trim($path, '/');
         }

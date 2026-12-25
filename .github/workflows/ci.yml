@@ -1,34 +1,51 @@
 name: CI
 
-# Runs once per change: on pull requests, and on direct pushes to main (tags excluded).
+# Pull requests run this directly. On main the Pages workflow calls it and deploys only if it
+# passes, so a change is tested once.
 on:
   pull_request:
-  push:
-    branches: [main]
+  workflow_call:
 
 permissions:
   contents: read
 
-concurrency:
-  group: ci-${{ github.ref }}
-  cancel-in-progress: true
-
 jobs:
-  lockfile:
-    name: Lockfile is public-registry only
+  static:
+    name: Lint, types, dependencies and derived files
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 22
-      - run: node bench/lockfile-check.mjs app/assets/package-lock.json
+      - name: Lockfiles use the public registry only
+        run: |
+          node bench/lockfile-check.mjs app/assets/package-lock.json
+          node bench/lockfile-check.mjs tests/browser/package-lock.json
+      - name: Known vulnerabilities (npm)
+        run: |
+          npm audit --prefix app/assets
+          npm audit --prefix tests/browser
+      - name: Known vulnerabilities (Composer) and PHPStan
+        run: |
+          docker run --rm -v "$PWD/app:/app" composer:2@sha256:e9b7acaf51666397cca0df2e570b7e1bf01a3bb8154737244025b6e215baaa0e sh -c \
+            'composer validate --strict --no-check-publish && composer install --no-interaction --quiet && composer audit && vendor/bin/phpstan analyse --no-progress'
+      - name: Shell scripts and workflows
+        run: |
+          shellcheck --severity=warning bench/*.sh tests/*.sh deploy/*.sh docker/*.sh
+          docker run --rm -v "$PWD:/repo:ro" -w /repo rhysd/actionlint:1.7.7@sha256:887a259a5a534f3c4f36cb02dca341673c6089431057242cdc931e9f133147e9 -color
+      - name: Unit tests (statistics, report, MCP server)
+        run: node --test tests/*.test.mjs
+      - name: Published numbers match the raw measurements
+        run: |
+          npm ci --prefix app/assets --no-audit --no-fund
+          node bench/report.mjs --check
 
   nda:
     name: No leaked network identifiers
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - name: Scan tracked files for IPs, MACs and private DNS suffixes
         run: |
           # Generic checks only (addresses, MACs, private DNS suffixes); the author's
@@ -36,76 +53,67 @@ jobs:
           if git ls-files -z \
              | grep -zvE '\.(png|svg|ico)$' \
              | xargs -0 grep -nIEo \
-                 '([0-9a-f]{2}:){5}[0-9a-f]{2}|\b100\.(6[4-9]|[7-9][0-9]|1[0-1][0-9]|12[0-7])\.[0-9]+\.[0-9]+|[a-z0-9-]+\.ts\.net|[a-z0-9-]+\.local\b' \
+                 '([0-9a-f]{2}:){5}[0-9a-f]{2}|\b100\.(6[4-9]|[7-9][0-9]|1[0-1][0-9]|12[0-7])\.[0-9]+\.[0-9]+|\b(10\.[0-9]+|172\.(1[6-9]|2[0-9]|3[01])|192\.168)\.[0-9]+\.[0-9]+\b|[a-z0-9-]+\.ts\.net|[a-z0-9-]+\.local\b' \
              2>/dev/null; then
             echo "::error::A network identifier leaked into a tracked file."
             exit 1
           fi
           echo "No leaked network identifiers."
 
-  test:
-    name: Build, smoke and unit tests
+  app:
+    name: Build and test the app
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-
-      - name: Build the Nette image
-        run: docker build -f docker/Dockerfile -t nette-bench:ci .
-
-      - name: Run the container
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Build the image and run it with, without and with a broken results file
         run: |
-          docker run -d --name nb-ci -p 127.0.0.1:8099:80 nette-bench:ci
-          for i in $(seq 1 60); do
-            curl -fsS http://127.0.0.1:8099/healthz >/dev/null 2>&1 && break
-            sleep 0.5
+          docker build --build-arg COMMIT="$GITHUB_SHA" -f docker/Dockerfile -t nette-bench:ci .
+          docker run -d --name app -p 127.0.0.1:8099:80 nette-bench:ci
+          docker run -d --name app-empty -e RESULTS_FILE=/nonexistent -p 127.0.0.1:8098:80 nette-bench:ci
+          echo '{"headline": {}}' > broken.json
+          docker run -d --name app-broken -e RESULTS_FILE=/broken.json -v "$PWD/broken.json:/broken.json:ro" -p 127.0.0.1:8097:80 nette-bench:ci
+          for port in 8099 8098 8097; do
+            curl -fsS --retry 30 --retry-delay 1 --retry-all-errors "http://127.0.0.1:$port/healthz"
           done
-          curl -fsS http://127.0.0.1:8099/healthz
-
-      - name: Smoke test (every route, headers, SEO files)
+      - name: Every route, header and SEO file
         run: bash tests/smoke.sh http://127.0.0.1:8099
-
-      - name: Results page and API without a results file
+      - name: Results, paper and API without a results file
         run: |
-          docker run -d --name nb-nores -e RESULTS_FILE=/nonexistent -p 127.0.0.1:8098:80 nette-bench:ci
-          for i in $(seq 1 60); do curl -fsS http://127.0.0.1:8098/healthz >/dev/null 2>&1 && break; sleep 0.5; done
           [ "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8098/api/results.json)" = 404 ]
-          curl -fsS http://127.0.0.1:8098/results | grep -q 'not bundled in this deployment'
-
-      - name: Browser test (pages and the results chart, phone and desktop)
-        run: |
-          docker run --rm --network host -v "$PWD/bench:/bench" -w /bench \
-            mcr.microsoft.com/playwright:v1.49.1-jammy \
-            sh -c "npm i playwright@1.49.1 >/dev/null 2>&1; node browser-check.mjs http://127.0.0.1:8099"
-
-      - name: MCP server test
-        run: node --test tests/mcp.test.mjs
-
-      - name: Unit test (Catalogue model)
-        run: |
-          docker exec nb-ci mkdir -p /var/www/tests
-          docker cp tests/CatalogueTest.php nb-ci:/var/www/tests/CatalogueTest.php
-          docker exec nb-ci php /var/www/tests/CatalogueTest.php
-
-      - name: Static baseline serves full pages (benchmark fairness)
-        run: |
-          # Snapshot the three measured pages and confirm the static image returns them
-          # as 200 with the same content — a 301 redirect would void the comparison.
-          mkdir -p bench/static/projects/ai bench/static/assets
-          curl -fsS http://127.0.0.1:8099/            > bench/static/index.html
-          curl -fsS http://127.0.0.1:8099/projects    > bench/static/projects/index.html
-          curl -fsS http://127.0.0.1:8099/projects/ai > bench/static/projects/ai/index.html
-          curl -fsS http://127.0.0.1:8099/assets/app.css > bench/static/assets/app.css
-          docker build -f docker/Dockerfile.static -t nette-bench:static-ci .
-          docker run -d --name nb-static-ci -p 127.0.0.1:8082:80 nette-bench:static-ci
-          sleep 2
-          fail=0
-          for p in / /projects /projects/ai; do
-            code=$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:8082$p")
-            echo "static $p -> HTTP $code"
-            [ "$code" = 200 ] || fail=1
+          for page in results paper; do
+            [[ "$(curl -fsS "http://127.0.0.1:8098/$page")" == *'not bundled in this deployment'* ]]
           done
-          [ "$fail" = 0 ] || { echo "::error::static baseline did not serve a full 200 for every page"; exit 1; }
+      - name: A page that fails while rendering is a clean 500, and is logged
+        run: |
+          [ "$(curl -s -o failed.html -w '%{http_code}' http://127.0.0.1:8097/results)" = 500 ]
+          [[ "$(head -c 200 failed.html)" == '<!doctype html>'* && "$(cat failed.html)" == *'Something went wrong'* ]]
+          [ "$(grep -c '<html' failed.html)" = 1 ]
+          docker exec app-broken test -s /var/www/app/log/exception.log
+      - name: Security probe, and its report is current
+        run: |
+          bash bench/security-check.sh http://127.0.0.1:8099
+          git diff --exit-code docs/SECURITY.md
+      - name: Model test
+        run: |
+          docker exec app mkdir -p /var/www/tests
+          docker cp tests/CatalogueTest.php app:/var/www/tests/CatalogueTest.php
+          docker exec app php /var/www/tests/CatalogueTest.php
+      - name: Browser test, phone and desktop
+        run: |
+          docker run --rm --network host -v "$PWD:/repo" -w /repo/tests/browser \
+            mcr.microsoft.com/playwright:v1.66.1-noble \
+            sh -c "npm ci --no-audit --no-fund && node check.mjs http://127.0.0.1:8099"
+      - name: No PHP warning or error was logged
+        run: |
+          docker exec app sh -c 'cat /var/www/app/log/* 2>/dev/null' | tee php.log
+          [ ! -s php.log ]
 
-      - name: Stop the containers
-        if: always()
-        run: docker rm -f nb-ci nb-nores nb-static-ci >/dev/null 2>&1 || true
+  harness:
+    name: The benchmark harness runs end to end
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+      - run: node bench/benchmark.mjs --quick --out quick.json

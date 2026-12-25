@@ -29,7 +29,7 @@ final class HomePresenter extends BasePresenter
             'status' => 'ok',
             'framework' => 'nette',
             'projects' => count($this->catalogue->projects()),
-            'php' => PHP_VERSION,
+            'commit' => getenv('COMMIT') ?: null,
         ]);
     }
 }

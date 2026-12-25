@@ -2,6 +2,8 @@
 app/vendor
 app/temp
 app/log
-bench/shots
+docs
+tests
 .git
 .github
+bench/results/raw

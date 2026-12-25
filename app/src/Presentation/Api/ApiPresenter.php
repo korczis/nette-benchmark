@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Presentation\Api;
 
+use App\Model\BenchmarkResults;
 use App\Model\Catalogue;
 use App\Presentation\BasePresenter;
 use Nette\Application\Responses\TextResponse;
@@ -17,14 +18,11 @@ use Nette\Utils\Json;
  */
 final class ApiPresenter extends BasePresenter
 {
-    public function __construct(private readonly Catalogue $catalogue)
-    {
+    public function __construct(
+        private readonly Catalogue $catalogue,
+        private readonly BenchmarkResults $results,
+    ) {
         parent::__construct();
-    }
-
-    private function resultsFile(): string
-    {
-        return (string) (getenv('RESULTS_FILE') ?: '/var/www/data/results.json');
     }
 
     private function json(mixed $payload): TextResponse
@@ -33,7 +31,7 @@ final class ApiPresenter extends BasePresenter
         $response = $this->getHttpResponse();
         $response->setContentType('application/json', 'UTF-8');
         $response->setHeader('Access-Control-Allow-Origin', '*');
-        $response->setHeader('Cache-Control', 'public, max-age=300');
+        $response->setHeader('Cache-Control', $response->getCode() === 200 ? 'public, max-age=300' : 'no-store');
         return new TextResponse(Json::encode($payload, pretty: true) . "\n");
     }
 
@@ -62,7 +60,7 @@ final class ApiPresenter extends BasePresenter
             ];
         }
 
-        $base = rtrim((string) (getenv('SITE_URL') ?: self::DefaultSiteUrl), '/');
+        $base = $this->siteUrl();
         $projects = [];
         foreach ($this->catalogue->projects() as $p) {
             $projects[] = [
@@ -93,20 +91,16 @@ final class ApiPresenter extends BasePresenter
 
     public function actionResults(): void
     {
-        $file = $this->resultsFile();
-        if (!is_file($file)) {
+        $results = $this->results->load();
+        if ($results === null) {
             $this->getHttpResponse()->setCode(404);
-            $this->sendResponse($this->json([
-                'error' => 'results not available in this deployment',
-            ]));
         }
-        $data = Json::decode(file_get_contents($file), forceArrays: true);
-        $this->sendResponse($this->json($data));
+        $this->sendResponse($this->json($results ?? ['error' => 'results not available in this deployment']));
     }
 
     public function actionOpenapi(): void
     {
-        $base = rtrim((string) (getenv('SITE_URL') ?: self::DefaultSiteUrl), '/');
+        $base = $this->siteUrl();
         $this->sendResponse($this->json([
             'openapi' => '3.1.0',
             'info' => [

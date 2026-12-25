@@ -1,3 +1,6 @@
+parameters:
+	resultsFile: %appDir%/../results/results.json
+
 application:
 	errorPresenter: Error
 	mapping:
@@ -9,10 +12,13 @@ session:
 http:
 	# Nette owns the frame header; nginx owns the rest. One source each, no duplicates.
 	frames: DENY
+	# No forms or sessions: Nette's same-site cookie would only make responses uncacheable.
+	disableNetteCookie: true
 
 services:
 	- App\Core\RouterFactory::createRouter
 	- App\Model\Catalogue(%appDir%/../data/projects.json)
+	- App\Model\BenchmarkResults(%resultsFile%)
 
 latte:
 	strictTypes: true

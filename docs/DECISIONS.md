@@ -10,12 +10,8 @@ Decisions made for this experiment, recorded with their reasons.
   explicit permission.
 - **Scope: representative subset.** Landing + projects index + one category-detail page
   (11 category pages), rendering the hub's real catalogue. Fair, fast, measurable.
-- **The app and the benchmark have different hosts.** The dynamic app runs on a private Linux
-  node. The published numbers come from the Benchmark workflow on a GitHub-hosted runner: the
-  private node carries other work, and a workstation run gave throughput that fell as
-  concurrency rose. A hosted runner is a shared VM, so absolute numbers vary between runs; the
-  ratio between the two sides, measured in one run, is the finding. [`RESULTS.md`](RESULTS.md)
-  records the host generically (OS, arch, core count).
+- **The app and the benchmark have different hosts.** The live app runs on a private Linux node
+  that carries other work. The measurements run on GitHub-hosted virtual machines.
 
 ## User interface
 
@@ -28,33 +24,32 @@ Decisions made for this experiment, recorded with their reasons.
 - **SEO is derived, not hand-kept.** Every page has a canonical URL, OpenGraph/Twitter tags and
   JSON-LD (`WebSite` + `BreadcrumbList`); `sitemap.xml`, `robots.txt` and `llms.txt` are rendered
   by the app from the catalogue and the routes.
-- **This changes the page weight, not the comparison.** The Flowbite CSS makes first-load bytes
-  larger, but both sides serve the identical output, so the dynamic-vs-static measurement is
-  unchanged in kind. The figures in `RESULTS.md` were regenerated for this UI.
+- **A strict content security policy, in a `<meta>` tag.** It has to hold on GitHub Pages too, which
+  sends no custom headers. Scripts come only from the site itself, so the theme script is a file and
+  Alpine is its CSP build. Inline style attributes stay allowed because ECharts writes them.
 
-## Benchmark fairness
+## Benchmark
 
-- **The static baseline must return the full page for every route.** An earlier nginx config
-  (`try_files $uri $uri/ …`) made the baseline answer `/projects` and `/projects/ai` with a
-  301 trailing-slash redirect (~162 bytes), which the load driver counted as a success. That
-  inflated the static side and understated its response size. Fixed to serve the directory's
-  `index.html` directly (`try_files $uri $uri/index.html $uri.html`); a CI step now asserts the
-  baseline returns a full `200` for every measured page. Results were regenerated after the fix.
+The method is described in the [paper](https://korczis.github.io/nette-benchmark/paper); these are
+the choices behind it.
 
-## Verification
-
-- Deployed and served on the host; `/healthz` answers from the host itself.
-- Model unit test (`tests/CatalogueTest.php`) and HTTP end-to-end smoke test
-  (`tests/smoke.sh`, every route + headers + SEO files) pass.
-- Real-browser check with Playwright/Chromium at 390&nbsp;px and 1280&nbsp;px: all pages
-  HTTP 200, expected content present, clean console. Screenshots in `bench/shots/`.
-- Benchmark host and figures in [`RESULTS.md`](RESULTS.md).
+- **2026-12-25: the load generator was replaced and the first results withdrawn.** The Node driver
+  stopped at about 7,900 requests/s on a server where wrk reached about 69,000, so the published
+  3 to 5 times was the limit of the driver. Every number was measured again.
+- **Two arms were added.** Comparing a framework only with a file proves that work takes time. The
+  PHP floor shows how much belongs to the framework, and the cached arm shows what a site owner
+  would do about it.
+- **The method was reviewed before the run** by two language models and one other agent session.
+  Adopted from them: fixed-rate latency with correction for coordinated omission, CPU time per
+  request, the A/A control, keeping sibling threads on one side, several machines, a cached arm and
+  a PHP floor. Rejected after checking the code: claims that the bootstrap mixes up its levels, that
+  the arms get different request rates, and that the cache is cold at the start.
+- **An invalid run writes nothing.** A warning next to a number is read as a number.
 
 ## Continuous integration and deployment
 
-- **CI runs once per change** (`pull_request` + `push` on `main`): build, smoke, unit test,
-  a lockfile check (public registry only), a generic network-identifier leak scan, and the
-  static-baseline fairness check.
+- **CI runs once per change** and gates the deployment: on `main` the Pages workflow calls it.
+- **Base images and actions are pinned** by digest and commit, and lockfiles are installed strictly.
 - **GitHub Pages** publishes a static snapshot of the Nette output (links rewritten for the
   repository subpath). The dynamic app runs only on the author's own hardware.
 - **Lockfile hygiene (NDA).** `app/assets/package-lock.json` must resolve every package from

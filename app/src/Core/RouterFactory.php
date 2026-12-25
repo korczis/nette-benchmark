@@ -18,10 +18,10 @@ final class RouterFactory
         $router->addRoute('api/results.json', 'Api:results');
         $router->addRoute('api/openapi.json', 'Api:openapi');
         $router->addRoute('results', 'Results:default');
+        $router->addRoute('paper', 'Paper:default');
         $router->addRoute('projects/<category [a-z-]+>', 'Projects:category');
         $router->addRoute('projects', 'Projects:default');
         $router->addRoute('healthz', 'Home:health');
-        $router->addRoute('<presenter>/<action>', 'Home:default');
         $router->addRoute('', 'Home:default');
         return $router;
     }

@@ -1,51 +1,59 @@
 name: Benchmark
 
-# Runs the reproducible head-to-head benchmark (Nette vs the identical static baseline)
-# on a clean, dedicated GitHub-hosted Linux runner (ubuntu-latest: x86_64, 4 vCPU) so the
-# load driver is never co-located with a busy workstation. Manually dispatched; it uploads
-# the derived results (results.json, RESULTS.md, results-chart.svg, raw JSONL) as an
-# artifact to download and commit. Nothing is committed from CI.
+# Measures one commit on several independent runners and derives the published results from
+# them. Download the artifact, unpack it over the repository and commit it.
 on:
   workflow_dispatch:
-    inputs:
-      levels:
-        description: 'Concurrency levels (space-separated)'
-        default: '1 10 50 100'
-      duration:
-        description: 'Seconds per load test'
-        default: '15'
-      warmup:
-        description: 'Warmup seconds per load test'
-        default: '4'
 
 permissions:
   contents: read
+  actions: read
 
 jobs:
-  benchmark:
-    name: Measure throughput, latency and footprint
+  measure:
+    name: Runner ${{ matrix.runner }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      # An invalid run (for example a noisy neighbour) drops out; it does not stop the others.
+      fail-fast: false
+      matrix:
+        runner: [1, 2, 3, 4, 5]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+      - run: node bench/benchmark.mjs --seed ${{ matrix.runner }} --out bench/results/raw/runner-${{ matrix.runner }}.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: raw-${{ matrix.runner }}
+          path: bench/results/raw/
+
+  report:
+    name: Derive the results
+    needs: measure
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-
-      - name: Run the benchmark
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+      - name: Collect the valid runs in place of the committed ones
         env:
-          LEVELS: ${{ github.event.inputs.levels }}
-          DURATION: ${{ github.event.inputs.duration }}
-          WARMUP: ${{ github.event.inputs.warmup }}
-        run: bash bench/benchmark.sh
-
-      - name: Show the generated results header
-        run: sed -n '1,6p' docs/RESULTS.md
-
-      - name: Upload derived results
-        uses: actions/upload-artifact@v4
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          rm -rf bench/results/raw && mkdir -p bench/results/raw
+          gh run download "$GITHUB_RUN_ID" --pattern 'raw-*' --dir downloaded
+          cp downloaded/*/*.json bench/results/raw/
+          npm ci --prefix app/assets --no-audit --no-fund
+          node bench/report.mjs
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: benchmark-results
           path: |
-            bench/results/results.json
-            bench/results/raw-nette.jsonl
-            bench/results/raw-static.jsonl
-            docs/RESULTS.md
-            docs/results-chart.svg
+            bench/results/
+            docs/results.svg
+            README.md
           if-no-files-found: error

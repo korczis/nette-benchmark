@@ -26,6 +26,7 @@ test('handshake: known version echoed, unknown answered with ours, notification 
   const out = talk(
     req('initialize', { protocolVersion: '2024-11-05' }, 1),
     { jsonrpc: '2.0', method: 'notifications/initialized' },
+    { jsonrpc: '2.0', method: 'initialize', params: {} },
     req('initialize', { protocolVersion: '1999-01-01' }, 2),
     req('ping', {}, 3),
   );

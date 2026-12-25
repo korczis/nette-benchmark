@@ -74,7 +74,7 @@ for (const f of ['api/catalogue.json', 'api/results.json', 'api/openapi.json']) 
 }
 
 // Assets (binary-safe).
-for (const a of ['app.css', 'flowbite.min.js', 'alpine.min.js', 'echarts.min.js', 'results-chart.js', 'og.png']) {
+for (const a of ['app.css', 'flowbite.min.js', 'alpine.min.js', 'echarts.min.js', 'results-chart.js', 'theme.js', 'og.png']) {
   const res = await get('/assets/' + a, { binary: true });
   if (res.status !== 200) throw new Error(`assets/${a}: HTTP ${res.status}`);
   await write('assets/' + a, res.body);
@@ -82,7 +82,12 @@ for (const a of ['app.css', 'flowbite.min.js', 'alpine.min.js', 'echarts.min.js'
 
 // 404 page (GitHub Pages serves /404.html for unknown paths).
 const notFound = await get('/projects/__page_not_found__');
+if (notFound.status !== 404) throw new Error(`404 page: HTTP ${notFound.status}`);
 await write('404.html', rewrite(notFound.body));
+
+// The commit this site was built from, so a check can tell which version production serves.
+const health = JSON.parse((await get('/healthz')).body);
+await write('build.json', `${JSON.stringify({ commit: health.commit })}\n`);
 
 // Tell Pages not to run Jekyll.
 await write('.nojekyll', '');

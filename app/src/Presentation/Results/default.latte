@@ -1,5 +1,6 @@
+{import '../@parts.latte'}
 {var $title = 'Results'}
-{var $metaDescription = 'Reproducible head-to-head benchmark: Nette dynamic rendering versus an identical static baseline. Throughput, latency, footprint and complexity, measured in one run on one host.'}
+{var $metaDescription = 'What rendering a page with Nette costs, against the same page sent as a file, by PHP alone and from the nginx cache. Throughput, CPU time and latency with intervals.'}
 {block content}
 <nav class="text-base text-body-subtle" aria-label="Breadcrumb">
 	<ol class="flex flex-wrap items-center gap-2">
@@ -11,40 +12,36 @@
 
 <header class="mt-4">
 	<h1 class="text-3xl font-extrabold tracking-tight text-heading">Benchmark results</h1>
-	<p class="mt-3 max-w-2xl text-base text-body">The same pages rendered by Nette and served as an identical static baseline, load-tested on one host at rising concurrency. Every number is read from the committed results file.</p>
+	<p class="mt-3 max-w-2xl text-base text-body">The same three pages, byte for byte, produced in four ways and load-tested on separate machines. The <a class="text-fg-brand underline" href="/paper">paper</a> explains the method and its limits.</p>
 </header>
 
 {if $results === null}
 	<div class="mt-8 rounded-base border border-default bg-neutral-primary-soft p-6">
-		<p class="text-base text-body">The results file is not bundled in this deployment. See <a class="text-fg-brand underline" href="https://github.com/korczis/nette-benchmark/blob/main/docs/RESULTS.md" rel="noreferrer">docs/RESULTS.md</a> for the latest measured numbers, or run <code class="rounded-sm bg-neutral-secondary-medium px-1">bench/benchmark.sh</code>.</p>
+		<p class="text-base text-body">The results file is not bundled in this deployment. The <a class="text-fg-brand underline" href="https://github.com/korczis/nette-benchmark#results" rel="noreferrer">README</a> has the latest measured numbers.</p>
 	</div>
 {else}
 	{var $h = $results['headline']}
 	<section class="mt-6 grid gap-4 sm:grid-cols-3" aria-label="Headline">
 		<div class="rounded-base border border-default bg-neutral-primary-soft p-4">
-			<p class="text-xs font-semibold uppercase tracking-wide text-body-subtle">Static ÷ Nette, {$h['concurrency']} concurrent</p>
-			<p class="mt-1 text-3xl font-extrabold tabular-nums text-heading">{$h['staticVsNetteRpsRatio']}×</p>
-			<p class="mt-1 text-base text-body">throughput</p>
+			<p class="text-3xl font-extrabold tabular-nums text-heading">{$h['slowdown']['value']|num}×</p>
+			<p class="mt-1 text-base text-body">as many requests per second from a static file as from Nette rendering each one</p>
 		</div>
 		<div class="rounded-base border border-default bg-neutral-primary-soft p-4">
-			<p class="text-xs font-semibold uppercase tracking-wide text-body-subtle">Render overhead (p50)</p>
-			<p class="mt-1 text-3xl font-extrabold tabular-nums text-heading">{$h['netteRenderOverheadMsP50']}&nbsp;ms</p>
-			<p class="mt-1 text-base text-body">Nette minus static</p>
+			<p class="text-3xl font-extrabold tabular-nums text-heading">{$h['cachedShare']['value'] * 100|num}&nbsp;%</p>
+			<p class="mt-1 text-base text-body">of static throughput once nginx caches the Nette response</p>
 		</div>
 		<div class="rounded-base border border-default bg-neutral-primary-soft p-4">
-			<p class="text-xs font-semibold uppercase tracking-wide text-body-subtle">Nette, {$h['concurrency']} concurrent</p>
-			<p class="mt-1 text-3xl font-extrabold tabular-nums text-heading">{$h['rps']['nette']}</p>
-			<p class="mt-1 text-base text-body">requests / second</p>
+			<p class="text-3xl font-extrabold tabular-nums text-heading">{$h['frameworkShare']['value'] * 100|num}&nbsp;%</p>
+			<p class="mt-1 text-base text-body">of the CPU time of a Nette request is spent above the bare PHP floor</p>
 		</div>
 	</section>
 
-	{var $levels = array_column($results['sweep'], 'concurrency')}
 	<section class="mt-8" aria-labelledby="chart-title">
 		<div id="chart-frame" class="flex h-full flex-col">
-			<h2 id="chart-title" class="text-xl font-bold text-heading">Throughput and latency across concurrency</h2>
+			<h2 id="chart-title" class="text-xl font-bold text-heading">The four arms under load</h2>
 			<div class="mt-3 flex flex-wrap items-center gap-2">
 				<div class="flex flex-wrap gap-2" role="group" aria-label="Metric">
-					<button n:foreach="['rps' => 'Throughput', 'p50' => 'p50 latency', 'p99' => 'p99 latency'] as $key => $label" type="button" data-metric="{$key}" aria-pressed="false"
+					<button n:foreach="['rps' => 'Throughput', 'cpu' => 'CPU per request', 'p50' => 'p50 latency', 'p99' => 'p99 latency'] as $key => $label" type="button" data-metric="{$key}" aria-pressed="false"
 						class="min-h-11 rounded-base border border-default px-3 text-base font-medium text-heading hover:bg-neutral-tertiary-medium aria-pressed:bg-brand aria-pressed:text-white">{$label}</button>
 				</div>
 				<button type="button" id="chart-max" aria-haspopup="dialog" class="min-h-11 rounded-base border border-default px-3 text-base font-medium text-heading hover:bg-neutral-tertiary-medium">Maximize</button>
@@ -52,71 +49,84 @@
 			<div class="mt-3 min-h-0 flex-1 rounded-base border border-default bg-neutral-primary p-3">
 				{* data-src carries the ECharts URL, so the Pages build rewrites it for the subpath. *}
 				<div id="results-chart" class="h-90 w-full" role="img" data-src="/assets/echarts.min.js"
-					aria-label="Line chart of Nette and the static baseline at concurrency {implode(', ', $levels)}; the table below has every value"></div>
-				<noscript><p class="text-base text-body">The chart needs JavaScript; every value is in the table below.</p></noscript>
+					aria-label="Line chart of the four arms on a logarithmic axis; the tables below have every value"></div>
+				<noscript><p class="text-base text-body">The chart needs JavaScript; every value is in the tables below.</p></noscript>
 			</div>
 		</div>
 		<dialog id="chart-dialog" aria-labelledby="chart-title" class="m-0 h-dvh max-h-none w-screen max-w-none bg-neutral-primary-soft p-4 text-body"></dialog>
 	</section>
 
-	<section class="mt-8" aria-labelledby="sweep-title">
-		<h2 id="sweep-title" class="text-xl font-bold text-heading">Per-concurrency sweep</h2>
-		<div class="mt-3 overflow-x-auto rounded-base border border-default" tabindex="0" role="region" aria-labelledby="sweep-title">
+	{var $names = array_column($results['arms'], 'name', 'id')}
+	<section class="mt-8" aria-labelledby="capacity-title">
+		<h2 id="capacity-title" class="text-xl font-bold text-heading">Capacity</h2>
+		<p class="mt-2 max-w-3xl text-base text-body">Every connection sends its next request as soon as the last one is answered. Medians, with 95&nbsp;% intervals in brackets.</p>
+		<div class="mt-3 overflow-x-auto rounded-base border border-default" tabindex="0" role="region" aria-labelledby="capacity-title">
 			<table class="w-full text-left text-base text-body">
-				<caption class="sr-only">Throughput and latency for Nette and the static baseline at each concurrency level.</caption>
 				<thead class="bg-neutral-secondary-medium text-xs uppercase tracking-wide text-body-subtle">
-					<tr>
-						<th scope="col" class="px-3 py-2">Concurrency</th>
-						<th scope="col" class="px-3 py-2 text-right">Nette req/s</th>
-						<th scope="col" class="px-3 py-2 text-right">Static req/s</th>
-						<th scope="col" class="px-3 py-2 text-right">Static ÷ Nette</th>
-						<th scope="col" class="px-3 py-2 text-right">Nette p50</th>
-						<th scope="col" class="px-3 py-2 text-right">Static p50</th>
-						<th scope="col" class="px-3 py-2 text-right">Nette p99</th>
-						<th scope="col" class="px-3 py-2 text-right">Static p99</th>
-					</tr>
+					<tr><th scope="col" class="px-3 py-2">Arm</th><th scope="col" class="px-3 py-2">Connections</th><th scope="col" class="px-3 py-2">Requests/s</th><th scope="col" class="px-3 py-2">CPU ms per request</th></tr>
 				</thead>
 				<tbody class="divide-y divide-default">
-					{foreach $results['sweep'] as $row}
-					<tr>
-						<th scope="row" class="px-3 py-2 font-medium text-heading">{$row['concurrency']}</th>
-						<td class="px-3 py-2 text-right tabular-nums">{$row['nette']['rps']}</td>
-						<td class="px-3 py-2 text-right tabular-nums">{$row['static']['rps']}</td>
-						<td class="px-3 py-2 text-right tabular-nums">{$row['staticVsNetteRps']}×</td>
-						<td class="px-3 py-2 text-right tabular-nums">{$row['nette']['p50']}</td>
-						<td class="px-3 py-2 text-right tabular-nums">{$row['static']['p50']}</td>
-						<td class="px-3 py-2 text-right tabular-nums">{$row['nette']['p99']}</td>
-						<td class="px-3 py-2 text-right tabular-nums">{$row['static']['p99']}</td>
+					<tr n:foreach="$results['capacity'] as $c">
+						<th scope="row" class="whitespace-nowrap px-3 py-2 font-medium text-heading">{$names[$c['arm']]}</th>
+						<td class="px-3 py-2 tabular-nums">{$c['concurrency']}</td>
+						<td class="whitespace-nowrap px-3 py-2">{if $c['lowerBound']}≥ {/if}{include est, $c['rps']}</td>
+						<td class="whitespace-nowrap px-3 py-2">{include est, $c['cpuMs']}</td>
 					</tr>
-					{/foreach}
 				</tbody>
 			</table>
 		</div>
-		<p class="mt-2 text-base text-body-subtle">Latencies in milliseconds. Both sides serve the same three pages at the same bytes per response, so the comparison is fair.</p>
+		<p n:if="array_filter(array_column($results['capacity'], 'lowerBound'))" class="mt-2 text-base text-body-subtle">≥ marks a run that the load generator limited, so the server could do more.</p>
 	</section>
 
-	<section class="mt-8 grid gap-6 sm:grid-cols-2">
-		<div>
-			<h2 class="text-xl font-bold text-heading">Footprint</h2>
-			<dl class="mt-3 divide-y divide-default rounded-base border border-default text-base">
-				<div class="flex justify-between px-3 py-2"><dt class="text-body">Nette resident memory</dt><dd class="tabular-nums text-heading">{$results['footprint']['netteResidentMemoryMb']}&nbsp;MB</dd></div>
-				<div class="flex justify-between px-3 py-2"><dt class="text-body">Nette image size</dt><dd class="tabular-nums text-heading">{$results['footprint']['netteImageMb']}&nbsp;MB</dd></div>
-				<div class="flex justify-between px-3 py-2"><dt class="text-body">Static image size</dt><dd class="tabular-nums text-heading">{$results['footprint']['staticImageMb']}&nbsp;MB</dd></div>
-			</dl>
-		</div>
-		<div>
-			<h2 class="text-xl font-bold text-heading">Complexity</h2>
-			<dl class="mt-3 divide-y divide-default rounded-base border border-default text-base">
-				<div class="flex justify-between px-3 py-2"><dt class="text-body">Application code (PHP + Latte)</dt><dd class="tabular-nums text-heading">{$results['complexity']['appLinesOfCode']} lines</dd></div>
-				<div class="flex justify-between px-3 py-2"><dt class="text-body">PHP only</dt><dd class="tabular-nums text-heading">{$results['complexity']['appPhpLinesOfCode']} lines</dd></div>
-				<div class="flex justify-between px-3 py-2"><dt class="text-body">Composer dependencies</dt><dd class="tabular-nums text-heading">{$results['complexity']['composerDependencies']}</dd></div>
-				<div class="flex justify-between px-3 py-2"><dt class="text-body">First-load bytes (HTML + CSS)</dt><dd class="tabular-nums text-heading">{($results['complexity']['firstLoadBytes'] / 1024)|number:1}&nbsp;KB</dd></div>
-			</dl>
+	<section class="mt-8" aria-labelledby="latency-title">
+		<h2 id="latency-title" class="text-xl font-bold text-heading">Latency at a fixed request rate</h2>
+		<p class="mt-2 max-w-3xl text-base text-body">All arms receive the same rate, set as a share of what Nette can serve, so the static, cached and floor arms are far from busy.</p>
+		<div class="mt-3 overflow-x-auto rounded-base border border-default" tabindex="0" role="region" aria-labelledby="latency-title">
+			<table class="w-full text-left text-base text-body">
+				<thead class="bg-neutral-secondary-medium text-xs uppercase tracking-wide text-body-subtle">
+					<tr><th scope="col" class="px-3 py-2">Arm</th><th scope="col" class="px-3 py-2">Load</th><th scope="col" class="px-3 py-2">Requests/s</th><th scope="col" class="px-3 py-2">p50 ms</th><th scope="col" class="px-3 py-2">p99 ms</th></tr>
+				</thead>
+				<tbody class="divide-y divide-default">
+					<tr n:foreach="$results['latency'] as $l">
+						<th scope="row" class="whitespace-nowrap px-3 py-2 font-medium text-heading">{$names[$l['arm']]}</th>
+						<td class="px-3 py-2 tabular-nums">{$l['load'] * 100}&nbsp;%</td>
+						<td class="px-3 py-2 tabular-nums">{$l['rate']|num}</td>
+						<td class="whitespace-nowrap px-3 py-2">{include est, $l['p50']}</td>
+						<td class="whitespace-nowrap px-3 py-2">{include est, $l['p99']}</td>
+					</tr>
+				</tbody>
+			</table>
 		</div>
 	</section>
 
-	<p class="mt-8 text-base text-body-subtle">Generated {$results['generatedAt']} on <span class="text-body">{$results['host']}</span>, PHP {$results['php']}. The data is also served as <a class="text-fg-brand underline" href="/api/results.json">/api/results.json</a>; the catalogue is at <a class="text-fg-brand underline" href="/api/catalogue.json">/api/catalogue.json</a>.</p>
+	<section class="mt-8" aria-labelledby="hypotheses-title">
+		<h2 id="hypotheses-title" class="text-xl font-bold text-heading">Hypotheses</h2>
+		{include hypotheses, $results}
+	</section>
 
-	<script type="application/json" id="bench-data">{$chartJson|noescape}</script>
+	<section class="mt-8" aria-labelledby="machines-title">
+		<h2 id="machines-title" class="text-xl font-bold text-heading">Machine by machine</h2>
+		<p class="mt-2 max-w-3xl text-base text-body">Medians at {$h['concurrency']} connections. The wide intervals above come from the differences between these processors.</p>
+		{include machines, $results}
+	</section>
+
+	<section class="mt-8" aria-labelledby="footprint-title">
+		<h2 id="footprint-title" class="text-xl font-bold text-heading">Size of the Nette side</h2>
+		{var $f = $results['footprint']}
+		<dl class="mt-3 max-w-xl divide-y divide-default rounded-base border border-default text-base">
+			<div n:foreach="[
+				'Memory after the test (nginx, PHP-FPM, opcache)' => \App\Presentation\BasePresenter::num($f['memoryBytes'] / 1e6) . ' MB',
+				'Container image' => \App\Presentation\BasePresenter::num($f['imageBytes'] / 1e6) . ' MB',
+				'PHP code' => $f['phpLines'] . ' lines',
+				'Latte templates' => $f['templateLines'] . ' lines',
+				'Composer packages' => (string) $f['composerPackages'],
+				'Home page, HTML and CSS uncompressed' => \App\Presentation\BasePresenter::num(($f['homeHtmlBytes'] + $f['cssBytes']) / 1e3) . ' kB',
+			] as $label => $value" class="flex justify-between gap-4 px-3 py-2"><dt class="text-body">{$label}</dt><dd class="whitespace-nowrap tabular-nums text-heading">{$value}</dd></div>
+		</dl>
+	</section>
+
+	<p class="mt-8 text-base text-body-subtle">Measured {$results['generatedAt']|date:'j F Y'} at commit <a class="text-fg-brand underline" href="https://github.com/korczis/nette-benchmark/tree/{$results['commit']}" rel="noreferrer">{$results['commit']|substr:0,7}</a>. Also available as <a class="text-fg-brand underline" href="/api/results.json">JSON</a>.</p>
+
+	<script type="application/json" id="bench-data">{=['arms' => $results['arms'], 'capacity' => $results['capacity'], 'latency' => $results['latency']]}</script>
 	<script defer src="/assets/results-chart.js"></script>
 {/if}
