@@ -41,6 +41,14 @@
       "summary_cs": "Podívejte se, proč má cache s devíti zásahy z deseti ke statickému souboru stále daleko."
     },
     {
+      "slug": "memory-between-requests",
+      "demo": "memory",
+      "title": "What a server may remember",
+      "title_cs": "Co si server smí pamatovat",
+      "summary": "Let a Rust and an Elixir server read their data less and less often and see what that is worth.",
+      "summary_cs": "Nechte server v Rustu a v Elixiru číst data čím dál méně často a zjistěte, co to přinese."
+    },
+    {
       "slug": "reproduce",
       "demo": null,
       "title": "Repeat the experiment yourself",

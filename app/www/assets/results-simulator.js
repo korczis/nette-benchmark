@@ -2,7 +2,7 @@
 // and each arm serves them at its measured capacity; what it cannot serve queues up in front.
 // Arrivals are evenly spaced, so this shows capacity, not latency.
 (() => {
-  const { data, text, colours, ink, line, num, onTheme, loadOnView, setParam, reduced } = window.viz;
+  const { data, text, colours, reads, ink, line, num, onTheme, loadOnView, setParam, reduced } = window.viz;
   const el = document.getElementById('simulator');
   const slider = document.getElementById('sim-rate');
   const output = document.getElementById('sim-rate-value');
@@ -70,8 +70,8 @@
           p.fill(line());
           p.rect(0, y + size, p.width, 1);
           p.fill(ink());
-          p.textSize(14);
-          p.text(data.arms[i].name, 4, height * i + 18);
+          p.textSize(height < 60 ? 12 : 14);
+          p.text(data.arms[i].name, 4, height * i + (height < 60 ? 12 : 18));
           p.fill(palette[i]);
           // The queue: columns of dots that grow to the left of the server; arrivals join its end.
           const rows = Math.max(1, Math.floor((height * 0.4) / size));
@@ -85,7 +85,9 @@
           for (let q = 0; q < waiting; q++) {
             p.circle(server - 16 - Math.floor(q / rows) * size, y - (q % rows) * size, size - 1);
           }
+          if (reads(data.arms[i].id)) { p.noFill(); p.stroke(palette[i]); p.strokeWeight(2); }
           p.rect(server - 8, y - height * 0.32, 16, height * 0.42, 4);
+          p.noStroke();
         });
       };
     }, el);

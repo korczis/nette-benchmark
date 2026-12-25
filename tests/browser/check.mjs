@@ -12,12 +12,14 @@ const outDir = new URL('../../docs/shots', import.meta.url).pathname;
 fs.mkdirSync(outDir, { recursive: true });
 
 const pages = [
-  { path: '/', name: 'home', expect: 'Featured work' },
+  { path: '/', name: 'home', expect: 'Why believe it' },
+  { path: '/hub', name: 'hub', expect: 'Featured work' },
   { path: '/projects', name: 'projects', expect: 'Projects' },
   { path: '/projects/ai', name: 'category-ai', expect: 'AI engineering' },
   { path: '/results', name: 'results', expect: 'Benchmark results' },
   { path: '/paper', name: 'paper', expect: 'Threats to validity' },
-  { path: '/cs', name: 'cs-home', expect: 'Vybrané projekty' },
+  { path: '/cs', name: 'cs-home', expect: 'Proč tomu věřit' },
+  { path: '/cs/hub', name: 'cs-hub', expect: 'Vybrané projekty' },
   { path: '/cs/projects', name: 'cs-projects', expect: 'Projekty' },
   { path: '/cs/projects/ai', name: 'cs-category-ai', expect: 'Další kategorie' },
   { path: '/cs/results', name: 'cs-results', expect: 'Výsledky benchmarku' },
@@ -52,6 +54,30 @@ for (const vp of widths) {
     console.log(`  ${ok ? 'ok  ' : 'FAIL'} ${vp.tag} ${name}`);
     if (!ok) failures++;
   };
+  await page.goto(base + '/', { waitUntil: 'networkidle' });
+  await step('every card of the front page leads to a page that exists', async () => {
+    const links = await page.locator('nav[aria-labelledby=next] a').evaluateAll((all) => all.map((a) => a.href));
+    const states = await Promise.all(links.map(async (url) => (await page.request.get(url)).status()));
+    return links.length === 6 && states.every((s) => s === 200);
+  });
+  await step('the picture has one bar per arm, as long as its measured share', async () => {
+    const { headline, capacity } = await (await page.request.get(base + '/api/results.json')).json();
+    const rps = capacity.filter((c) => c.concurrency === headline.concurrency).map((c) => c.rps.value);
+    const drawn = await page.locator('[data-bars] svg').evaluateAll((all) => all.map((svg) =>
+      svg.querySelector('rect').getBoundingClientRect().width / svg.getBoundingClientRect().width));
+    return drawn.length === rps.length && drawn.every((share, i) => Math.abs(share - rps[i] / Math.max(...rps)) < 0.01);
+  });
+  await step('the front page answers every hypothesis', async () => {
+    const verdicts = await page.locator('section[aria-labelledby=questions] tbody tr').count();
+    return verdicts === (await (await page.request.get(base + '/api/results.json')).json()).hypotheses.length;
+  });
+  await step('the language switch leads to the same page and back', async () => {
+    await page.goto(base + '/hub', { waitUntil: 'load' });
+    const other = (code) => page.locator(`header a[hreflang=${code}]`).getAttribute('href');
+    const czech = await other('cs');
+    await page.goto(new URL(czech, base + '/').href, { waitUntil: 'load' });
+    return czech.endsWith('/cs/hub') && (await other('en')).endsWith('/hub');
+  });
   await page.goto(base + '/', { waitUntil: 'networkidle' });
   const dark = () => page.evaluate(() => document.documentElement.classList.contains('dark'));
   const menu = page.locator('[aria-controls=nav-menu]');
@@ -196,7 +222,7 @@ for (const vp of widths) {
       await chart.scrollIntoViewIfNeeded();
       const drawn = () => page.evaluate(() => {
         const instance = window.echarts?.getInstanceByDom(document.getElementById('demo-chart'));
-        return instance && JSON.stringify(instance.getOption().series.map((s) => s.data));
+        return instance && JSON.stringify(instance.getOption().series.map((s) => [s.data, s.markPoint?.data]));
       });
       await page.waitForFunction(() => window.echarts?.getInstanceByDom(document.getElementById('demo-chart')));
       const before = [await page.locator('#demo-result').textContent(), await drawn()];
@@ -208,7 +234,7 @@ for (const vp of widths) {
         && new URL(page.url()).searchParams.get('value') === lowest;
     });
   }
-  await step('academy: all demos were tried', async () => demos.size === 4);
+  await step('academy: all demos were tried', async () => demos.size === 5);
   await page.goto(base + '/academy/few-machines?value=nonsense', { waitUntil: 'networkidle' });
   await step('academy: an invalid value falls back', async () => await page.locator('#demo-slider').inputValue() === '5');
   await page.setViewportSize({ width: 1024, height: 768 });

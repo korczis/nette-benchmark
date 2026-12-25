@@ -11,11 +11,15 @@ import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { estimate, median } from './stats.mjs';
 
-export const ARMS = [
+const ALL_ARMS = [
   { id: 'static', name: 'Static', what: 'nginx sends a prebuilt file' },
   { id: 'cached', name: 'Nette, cached', what: 'Nette behind nginx fastcgi_cache, always a hit' },
   { id: 'floor', name: 'PHP floor', what: 'PHP-FPM sends the prebuilt file, no framework' },
   { id: 'nette', name: 'Nette', what: 'Nette renders every request' },
+  { id: 'rust', name: 'Rust', what: 'axum and askama render every request, with the catalogue in memory' },
+  { id: 'elixir', name: 'Elixir', what: 'Bandit and EEx render every request, with the catalogue in memory' },
+  { id: 'rust-reload', name: 'Rust, reading', what: 'the Rust arm, which reads the catalogue file for every request as PHP does' },
+  { id: 'elixir-reload', name: 'Elixir, reading', what: 'the Elixir arm, which reads the catalogue file for every request as PHP does' },
 ];
 // The range of n machines covers the true median with probability 1 - 2 / 2^n: 94 % for five,
 // but only 75 % for three.
@@ -32,6 +36,8 @@ export function summarise(all) {
   if (new Set(raws.map((r) => JSON.stringify(r.plan))).size > 1) throw new Error('the runners used different plans');
   const [first] = raws;
   const { levels, loads, limits } = first.plan;
+  const has = (arm) => first.rounds.some((r) => r.arm === arm);
+  const ARMS = ALL_ARMS.filter(({ id }) => has(id));
   const top = levels.at(-1);
 
   const at = (arm, concurrency) => (r) => r.kind === 'capacity' && r.arm === arm && r.concurrency === concurrency;
@@ -77,10 +83,28 @@ export function summarise(all) {
   const frameworkShare = estimate(raws.map((raw) => paired(raw, 'floor', 'nette', cpu).map((share) => 1 - share)));
   const p99Half = latency.find((l) => l.arm === 'nette' && l.load === 0.5).p99;
 
+  // How often per second another runtime serves the page that Nette renders, and what reading the
+  // catalogue for every request leaves of that.
+  const runtimes = has('rust') ? {
+    rust: ratio('rust', 'nette', rps),
+    elixir: ratio('elixir', 'nette', rps),
+    rustReading: ratio('rust-reload', 'nette', rps),
+    elixirReading: ratio('elixir-reload', 'nette', rps),
+    rustKept: ratio('rust-reload', 'rust', rps),
+    elixirKept: ratio('elixir-reload', 'elixir', rps),
+  } : null;
+
   // A hypothesis holds or fails only when the whole interval is on one side of its bound.
   const judge = (e, bound, side) => {
     if (side === 'above') return e.low > bound ? 'supported' : e.high < bound ? 'refuted' : 'undecided';
     return e.high < bound ? 'supported' : e.low > bound ? 'refuted' : 'undecided';
+  };
+  // Where the driver set the limit, the true ratio may be higher (a's cell) or lower (b's), so a
+  // verdict that this could turn over is left undecided.
+  const limited = (arm) => capacity.find((c) => c.arm === arm && c.concurrency === top).lowerBound;
+  const judgeRatio = (e, bound, a, b) => {
+    const verdict = judge(e, bound, 'above');
+    return (verdict === 'supported' && limited(b)) || (verdict === 'refuted' && limited(a)) ? 'undecided' : verdict;
   };
   return {
     schema: 'nette-benchmark/results/v2',
@@ -97,6 +121,7 @@ export function summarise(all) {
         cpu: model, arch, vcpus, threadsPerCore, stealPercent,
         staticRps: rate('static'),
         netteRps: rate('nette'),
+        ...(runtimes && { rustRps: rate('rust'), elixirRps: rate('elixir') }),
         slowdown: median(paired(raw, 'static', 'nette', rps)),
         cachedShare: median(paired(raw, 'cached', 'static', rps)),
       };
@@ -105,12 +130,18 @@ export function summarise(all) {
     arms: ARMS,
     capacity,
     latency,
-    headline: { concurrency: top, slowdown, cachedShare, frameworkShare, aa },
+    headline: { concurrency: top, slowdown, cachedShare, frameworkShare, aa, ...(runtimes && { runtimes }) },
     hypotheses: [
-      { id: 'H1', claim: 'Static serves more than 10 times as many requests per second as Nette.', unit: '×', estimate: slowdown, verdict: judge(slowdown, 10, 'above') },
-      { id: 'H2', claim: 'Behind nginx fastcgi_cache, Nette reaches more than 90 % of static throughput.', unit: '×', estimate: cachedShare, verdict: judge(cachedShare, 0.9, 'above') },
+      { id: 'H1', claim: 'Static serves more than 10 times as many requests per second as Nette.', unit: '×', estimate: slowdown, verdict: judgeRatio(slowdown, 10, 'static', 'nette') },
+      { id: 'H2', claim: 'Behind nginx fastcgi_cache, Nette reaches more than 90 % of static throughput.', unit: '×', estimate: cachedShare, verdict: judgeRatio(cachedShare, 0.9, 'cached', 'static') },
       { id: 'H3', claim: 'More than half of the CPU time of a Nette request is spent above the PHP floor.', unit: 'share', estimate: frameworkShare, verdict: judge(frameworkShare, 0.5, 'above') },
       { id: 'H4', claim: 'At half of its own capacity, Nette answers 99 % of requests within 50 ms.', unit: 'ms', estimate: p99Half, verdict: judge(p99Half, 50, 'below') },
+      ...(runtimes ? [
+        { id: 'H5', claim: 'Rust serves more than 5 times as many requests per second as Nette.', unit: '×', estimate: runtimes.rust, verdict: judgeRatio(runtimes.rust, 5, 'rust', 'nette') },
+        { id: 'H6', claim: 'Elixir serves more than 2 times as many requests per second as Nette.', unit: '×', estimate: runtimes.elixir, verdict: judgeRatio(runtimes.elixir, 2, 'elixir', 'nette') },
+        { id: 'H7', claim: 'Rust keeps more than half of its throughput when it reads the catalogue for every request.', unit: 'share', estimate: runtimes.rustKept, verdict: judgeRatio(runtimes.rustKept, 0.5, 'rust-reload', 'rust') },
+        { id: 'H8', claim: 'Elixir still serves more than 2 times as many requests per second as Nette when it reads the catalogue for every request.', unit: '×', estimate: runtimes.elixirReading, verdict: judgeRatio(runtimes.elixirReading, 2, 'elixir-reload', 'nette') },
+      ] : []),
     ],
   };
 }
@@ -137,7 +168,8 @@ function readme(results) {
     '',
     `Medians with 95 % bootstrap intervals over ${results.plan.runners} GitHub-hosted runners, ${results.plan.rounds} capacity and ${results.plan.latencyRounds} latency rounds each, measured at commit \`${results.commit.slice(0, 7)}\`.`,
     '',
-    '![Requests per second and CPU time per request for the four arms, on logarithmic axes](docs/results.svg)',
+    ...(results.headline.runtimes ? [`Compared with Nette, Rust served **${num(results.headline.runtimes.rust.value)} times** and Elixir **${num(results.headline.runtimes.elixir.value)} times** as many requests per second; reading the catalogue for every request, as PHP does, ${num(results.headline.runtimes.rustReading.value)} and ${num(results.headline.runtimes.elixirReading.value)} times.`, ''] : []),
+    '![Requests per second and CPU time per request for each arm, on logarithmic axes](docs/results.svg)',
   ].join('\n');
 }
 
@@ -149,7 +181,7 @@ function figure(results, root) {
     const c = results.capacity.find((x) => x.arm === a.id && x.concurrency === concurrency);
     return { value: [c[key].value, a.name], label: { formatter: `${c.lowerBound && key === 'rps' ? '≥ ' : ''}${num(c[key].value)}` } };
   }).reverse();
-  const chart = echarts.init(null, null, { renderer: 'svg', ssr: true, width: 900, height: 300 });
+  const chart = echarts.init(null, null, { renderer: 'svg', ssr: true, width: 900, height: 120 + 45 * names.length });
   const label = { show: true, position: 'right', color: '#475569', fontSize: 14 };
   const text = { color: '#475569', fontSize: 14 };
   chart.setOption({

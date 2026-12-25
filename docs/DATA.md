@@ -20,7 +20,7 @@ A machine that failed a validity check leaves a file with only the reason in `in
 | `machine` | number of the machine, as in the file name; also the seed of its order of runs |
 | `kind` | `capacity` (wrk, closed loop) or `latency` (oha, fixed rate) |
 | `round` | round on that machine, from 0; the order of the arms is new in each |
-| `arm` | `static`, `static-aa` (the same again, a control), `cached`, `floor` or `nette` |
+| `arm` | `static`, `static-aa` (the same again, a control), `cached`, `floor`, `nette`, `rust`, `elixir`, or one of the last two with `-reload`: the catalogue is read for every request |
 | `connections` | open connections; capacity runs only |
 | `load` | offered rate as a share of Nette's capacity; latency runs only |
 | `offered_rps` | offered requests per second; latency runs only |

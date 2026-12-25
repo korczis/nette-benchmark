@@ -53,7 +53,43 @@ the choices behind it.
   request, the A/A control, keeping sibling threads on one side, several machines, a cached arm and
   a PHP floor. Rejected after checking the code: claims that the bootstrap mixes up its levels, that
   the arms get different request rates, and that the cache is cold at the start.
-- **An invalid run writes nothing.** A warning next to a number is read as a number.
+- **An invalid run measures nothing.** A warning next to a number is read as a number, so the file of a
+  rejected machine holds only the reason, and the report counts it.
+- **Rust and Elixir render the same page, each twice.** Another language alone would mix two things: the
+  runtime, and that a long-running server keeps its data while PHP starts empty. So each has a second arm that
+  reads the catalogue for every request, as PHP does.
+- **Their templates are generated from the Latte ones** by `bench/arms/port.mjs`. An expression it does not
+  know is an error. The harness compares every page of the catalogue in both languages, byte for byte, before
+  it measures.
+- **Hypotheses H5 to H8 were fixed on 2026-12-25, before any run of the harness with these arms.** A first try
+  with `ab` on a busy workstation had shown the order of magnitude, so they are not blind.
+- **Every arm is written as someone who knows its runtime would.** The first Elixir version escaped text with a
+  pattern compiled anew for each value and asked one process for every file; that was our mistake and not a
+  property of Elixir, and fixing it made the page several times faster. Rust uses mimalloc because the
+  allocator of musl is slow, and the schedulers of the BEAM do not spin because they share the CPUs with nginx.
+- **PHP-FPM gets a new connection for each request, on purpose.** Rust and Elixir are reached over kept
+  connections, which looked unfair to PHP. A pilot on 2026-12-25 (two pinned CPUs of a busy machine, three
+  rounds of 2 s) compared both ways: with `fastcgi_keep_conn on` Nette fell from about 750 to about 180
+  requests/s, with a median near 44 ms, which looks like delayed acknowledgements; the PHP floor did not change
+  consistently. So Nette keeps the faster way. What the connections cost is part of the PHP floor arm.
+- **The other arms idle beside the measured one.** In the same pilot the whole container used about 4 ms of CPU
+  per second with no load, 0.2 % of its two CPUs.
+- **The driver's limit counts in the verdicts.** A reviewer noticed that a ratio could be called refuted although
+  the driver had limited its numerator. Such a verdict is now undecided. The rule was added on 2026-12-25, before
+  any result with the Rust and Elixir arms existed, and changes no earlier verdict.
+- **Ten machines instead of five, decided after the first results.** A review asked for more machines when H2 was
+  already known to be undecided. The second measurement supports H2; the paper says that it was the second attempt.
+- **The front page is not measured.** It shows the results, so it would change with each measurement. The replica
+  of the hub moved to `/hub` and is measured there.
+- **Two steps of the argument are proved in Lean**: that a slow generator can only shrink a ratio, and how often
+  the range of n machines covers the true median. The rest rests on measurement and says so.
+
+## Academy and documentation
+
+- **The lessons quote the running code.** The page reads a method's source by reflection, so a quote cannot
+  go out of date.
+- **A published command is a tested command.** `data/commands.json` feeds the README and the tutorial, and CI runs
+  the commands marked for it exactly as written.
 
 ## Continuous integration and deployment
 

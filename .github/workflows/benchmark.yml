@@ -13,7 +13,7 @@ jobs:
   measure:
     name: Runner ${{ matrix.runner }}
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 50
     strategy:
       # An invalid run (for example a noisy neighbour) does not stop the others; its reason is kept.
       fail-fast: false
@@ -29,7 +29,9 @@ jobs:
         if: ${{ !cancelled() }}
         with:
           name: raw-${{ matrix.runner }}
-          path: bench/results/raw/
+          # Only this machine's file: the checkout also holds the committed ones.
+          path: bench/results/raw/runner-${{ matrix.runner }}.json
+          if-no-files-found: error
 
   report:
     name: Derive the results

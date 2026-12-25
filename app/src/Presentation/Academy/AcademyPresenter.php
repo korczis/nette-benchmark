@@ -18,6 +18,7 @@ final class AcademyPresenter extends BasePresenter
         'generator' => ['min' => 3, 'max' => 6, 'step' => 0.05, 'value' => 3.9],
         'loops' => ['min' => 0, 'max' => 2000, 'step' => 100, 'value' => 1000],
         'survey' => ['min' => 3, 'max' => 20, 'step' => 1, 'value' => 5],
+        'memory' => ['min' => 1, 'max' => 50, 'step' => 1, 'value' => 10],
         'cache' => ['min' => 0, 'max' => 100, 'step' => 1, 'value' => 90],
     ];
 
@@ -107,6 +108,13 @@ final class AcademyPresenter extends BasePresenter
                 'x' => $this->t('Requests answered from the cache (%)'),
                 'y' => $this->t('Requests per second'),
                 'first' => $this->t('Capacity'),
+            ],
+            'memory' => [
+                'slider' => $this->t('Requests per one read of the catalogue'),
+                'value' => '{n}',
+                'result' => $this->t('Rust answers {rust} times and Elixir {elixir} times as many requests as Nette.'),
+                'x' => $this->t('Requests per one read of the catalogue'),
+                'y' => $this->t('Requests per second'),
             ],
             default => throw new \LogicException("No demo '$demo'."),
         };

@@ -31,7 +31,7 @@ final class SeoPresenter extends BasePresenter
     private function paths(Translator $translator): array
     {
         $paths = [];
-        foreach (['/' => 'Home', '/projects' => 'Projects', '/results' => 'Results', '/academy' => 'Academy', '/paper' => 'Paper'] as $path => $name) {
+        foreach (['/' => 'Home', '/hub' => 'Replica', '/projects' => 'Projects', '/results' => 'Results', '/academy' => 'Academy', '/paper' => 'Paper'] as $path => $name) {
             $paths[$translator->path($path)] = $translator->translate($name);
         }
         foreach ($this->catalogue->in($translator->language)->categories() as $key => $category) {
@@ -79,7 +79,8 @@ final class SeoPresenter extends BasePresenter
             '# Nette benchmark',
             '',
             '> A representative subset of korczis.github.io, reimplemented on the Nette PHP framework and',
-            '> measured against bare PHP, a response cache and static files. Source and reproducible method are public.',
+            '> measured against bare PHP, a response cache, static files, and the same pages rendered in Rust and',
+            '> Elixir. The source, the raw data and a reproducible method are public.',
             '',
         ];
         foreach (Translator::Languages as $code => $name) {

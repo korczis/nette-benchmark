@@ -25,6 +25,7 @@ final class RouterFactory
         $router->addRoute('[<lang cs>/]academy', 'Academy:default');
         $router->addRoute('[<lang cs>/]projects/<category [a-z-]+>', 'Projects:category');
         $router->addRoute('[<lang cs>/]projects', 'Projects:default');
+        $router->addRoute('[<lang cs>/]hub', 'Hub:default');
         $router->addRoute('healthz', 'Home:health');
         $router->addRoute('[<lang cs>]', 'Home:default');
         return $router;

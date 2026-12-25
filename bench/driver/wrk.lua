@@ -2,7 +2,7 @@
 local requests, n = {}, 0
 
 function init()
-  for _, path in ipairs({ "/", "/projects", "/projects/ai" }) do
+  for _, path in ipairs({ "/hub", "/projects", "/projects/ai" }) do
     requests[#requests + 1] = wrk.format("GET", path)
   end
 end

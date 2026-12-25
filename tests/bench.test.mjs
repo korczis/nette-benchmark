@@ -2,9 +2,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { estimate, median, rng, shuffle } from '../bench/stats.mjs';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { dataset } from '../bench/extract-data.mjs';
 import { csv, interval, load, num, summarise } from '../bench/report.mjs';
 
 test('median, and a shuffle that a seed reproduces', () => {
@@ -50,11 +52,42 @@ test('the summary pairs the arms, so a slow runner does not move a ratio', () =>
   assert.ok(!s.capacity.some((c) => c.arm === 'static-aa'));
 });
 
+test('the arms of other runtimes add their ratios and hypotheses', () => {
+  Object.assign(RPS, { rust: 400, elixir: 60, 'rust-reload': 160, 'elixir-reload': 30 });
+  const s = summarise(five());
+  for (const arm of ['rust', 'elixir', 'rust-reload', 'elixir-reload']) delete RPS[arm];
+  const round = (v) => Number(v.value.toFixed(9));
+  assert.deepEqual(Object.fromEntries(Object.entries(s.headline.runtimes).map(([k, v]) => [k, round(v)])),
+    { rust: 20, elixir: 3, rustReading: 8, elixirReading: 1.5, rustKept: 0.4, elixirKept: 0.5 });
+  assert.deepEqual(s.hypotheses.slice(4).map((h) => [h.id, h.verdict]),
+    [['H5', 'supported'], ['H6', 'supported'], ['H7', 'refuted'], ['H8', 'refuted']]);
+  assert.equal(s.arms.length, 8);
+  assert.equal(s.runners[0].rustRps, 400);
+  assert.equal(summarise(five()).headline.runtimes, undefined);
+});
+
 test('a saturated driver marks the result as a lower bound', () => {
   const bounds = (driverPercent) => summarise(five({ driverPercent })).capacity.map((c) => [c.concurrency, c.lowerBound]);
   assert.ok(bounds(95).every(([, bound]) => bound));
   // One connection means one wrk thread: half of the two CPUs is already all it can use.
   assert.ok(bounds(48).every(([concurrency, bound]) => bound === (concurrency === 1)));
+});
+
+test('a verdict that a saturated driver could turn over is left undecided', () => {
+  const verdict = (limited, rps) => {
+    const raws = five();
+    for (const r of raws.flatMap((x) => x.rounds)) {
+      if (rps[r.arm]) r.rps = rps[r.arm];
+      if (r.arm === limited) r.driverPercent = 95;
+    }
+    return summarise(raws).hypotheses.slice(0, 2).map((h) => h.verdict);
+  };
+  const close = { static: 100, nette: 20 };
+  assert.equal(verdict('', close)[0], 'refuted');
+  assert.equal(verdict('static', close)[0], 'undecided', 'static may be faster than measured');
+  assert.equal(verdict('static', {})[0], 'supported', 'a faster static only strengthens it');
+  assert.equal(verdict('', {})[1], 'supported');
+  assert.equal(verdict('static', {})[1], 'undecided', 'the share of a faster static would be smaller');
 });
 
 test('refuses too few runners, quick runs and mixed commits', () => {
@@ -93,4 +126,21 @@ test('the CSV file holds every run of every machine, with empty cells where noth
   const cell = (row, name) => row[head.indexOf(name)];
   assert.equal(cell(rows.at(-1), 'machine'), '2');
   assert.equal(cell(rows.find((r) => cell(r, 'kind') === 'latency'), 'connections'), '');
+});
+
+test('the extractor fills what the hub leaves out and refuses a project without a repo', () => {
+  const data = dataset({
+    categories: { web: { name: 'Web' }, ai: {} },
+    projects: [{ repo: 'a', summary: ' two\n  words ', featured: true }, { repo: 'b', name: 'B', url: 'https://b', category: 'web' }],
+  });
+  assert.deepEqual(data.categories.map((c) => [c.key, c.name, c.name_cs, c.icon]), [['web', 'Web', 'Web', 'square'], ['ai', 'ai', 'ai', 'square']]);
+  assert.deepEqual(data.projects.map((p) => [p.name, p.summary, p.category, p.url, p.featured]), [['a', 'two words', 'tools', null, true], ['B', '', 'web', 'https://b', false]]);
+  assert.throws(() => dataset({ projects: [{ name: 'x' }] }), /without a repo: x/);
+  const committed = JSON.parse(readFileSync(new URL('../data/projects.json', import.meta.url), 'utf8'));
+  assert.deepEqual(Object.keys(committed.projects[0]), Object.keys(data.projects[0]), 'the committed dataset has the same shape');
+});
+
+test('the repository holds no Python', () => {
+  const files = execFileSync('git', ['ls-files'], { cwd: new URL('..', import.meta.url), encoding: 'utf8' });
+  assert.deepEqual(files.split('\n').filter((f) => /\.(py|ipynb)$/.test(f)), []);
 });

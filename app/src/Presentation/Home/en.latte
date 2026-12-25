@@ -1,0 +1,125 @@
+{import '../@parts.latte'}
+{var $title = null}
+{var $h = $results['headline'] ?? null}
+{block content}
+<section class="rounded-base border border-default bg-neutral-primary p-6 sm:p-10">
+	<p class="inline-flex items-center rounded-full bg-brand px-3 py-1 text-xs font-semibold uppercase tracking-wide text-white">Open and reproducible research</p>
+	<h1 class="mt-4 max-w-4xl text-3xl font-extrabold tracking-tight text-heading sm:text-5xl">What does rendering a page on every request cost?</h1>
+	<p class="mt-4 max-w-3xl text-base text-body sm:text-lg">A framework builds a page again for every visitor. A static site builds it once. People argue about the difference; this study measures it, on pages that are the same to the last byte.</p>
+	{if $h === null}
+	<p class="mt-4 max-w-3xl text-base text-body">The results file is not bundled in this deployment. The <a class="text-fg-brand underline" href="https://github.com/korczis/nette-benchmark#results" rel="noreferrer">README</a> has the latest measured numbers.</p>
+	{else}
+	<p class="mt-4 max-w-3xl border-s-4 border-brand ps-4 text-base text-body sm:text-lg">A static file was served {include est, $h['slowdown'], '×'} as often per second as the page rendered by Nette. An ordinary response cache brought Nette to {include est, $h['cachedShare'], "\u{a0}%", 100.0} of static throughput. Rendering the page in Rust instead gave {include est, $h['runtimes']['rust'], '×'} the throughput of Nette, in Elixir {include est, $h['runtimes']['elixir'], '×'}.</p>
+	{/if}
+	<div class="mt-6 flex flex-wrap gap-3">
+		<a href="{page('/paper')}" class="inline-flex min-h-11 items-center rounded-base px-5 text-base font-medium bg-brand text-white hover:bg-brand-strong focus:outline-none focus:ring-4 focus:ring-brand-soft">Read the paper</a>
+		<a href="{page('/results')}" class="inline-flex min-h-11 items-center rounded-base px-5 text-base font-medium border border-default bg-neutral-primary text-heading hover:bg-neutral-secondary">See the results</a>
+		<a href="{page('/academy/reproduce')}" class="inline-flex min-h-11 items-center rounded-base px-5 text-base font-medium border border-default bg-neutral-primary text-heading hover:bg-neutral-secondary">Repeat it yourself</a>
+	</div>
+</section>
+
+<div class="mt-12 grid gap-10 lg:grid-cols-3">
+	<section class="lg:col-span-2" aria-labelledby="why">
+		<h2 id="why" class="text-2xl font-bold tracking-tight text-heading">Why</h2>
+		<p class="mt-3 text-base leading-7 text-body">Whether a small content site needs a framework is usually settled by taste. The numbers people quote rarely say what was measured: often the load generator is slower than the server, or one run on one machine stands for all.</p>
+		<p class="mt-3 text-base leading-7 text-body">The first version of this very study made that mistake. It said that static files are 3 to 5 times faster, and it was measuring its own load generator. We withdrew the number and <a class="text-fg-brand underline" href="{page('/paper')}#correction">published the correction</a>.</p>
+	</section>
+	<section aria-labelledby="goal">
+		<h2 id="goal" class="text-2xl font-bold tracking-tight text-heading">Goal</h2>
+		<p class="mt-3 text-base leading-7 text-body">To give someone who runs a small site numbers they can decide by, and to give a reader who doubts them everything needed to check: the code, the raw data, the method and its limits.</p>
+	</section>
+</div>
+
+<section n:if="$h !== null" class="mt-12" aria-labelledby="picture">
+	<h2 id="picture" class="text-2xl font-bold tracking-tight text-heading">The difference in one picture</h2>
+	<p class="mt-3 max-w-3xl text-base leading-7 text-body">Requests per second at {$h['concurrency']} connections, each bar to the same scale. The value is the median over {$results['plan']['runners']} machines, with its 95&nbsp;% interval in brackets.</p>
+	{include bars, $results}
+</section>
+
+<section n:if="$h !== null" class="mt-12" aria-labelledby="questions">
+	<h2 id="questions" class="text-2xl font-bold tracking-tight text-heading">Questions and answers</h2>
+	<p class="mt-3 max-w-3xl text-base leading-7 text-body">Each question became a hypothesis with a bound. The bounds were written down before the measurement that decides them.</p>
+	{include hypotheses, $results}
+</section>
+
+<section class="mt-12" aria-labelledby="trust">
+	<h2 id="trust" class="text-2xl font-bold tracking-tight text-heading">Why believe it</h2>
+	<ul class="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+		<li class="rounded-base border border-default bg-neutral-primary p-5">
+			<h3 class="text-lg font-semibold text-heading">The same page</h3>
+			<p class="mt-2 text-base text-body">Every variant returns the same bytes. The harness compares checksums before and after each measurement.</p>
+		</li>
+		<li class="rounded-base border border-default bg-neutral-primary p-5">
+			<h3 class="text-lg font-semibold text-heading">Many machines</h3>
+			<p class="mt-2 text-base text-body">The experiment repeats on separate machines, because one machine is one opinion. The intervals show how much they disagree.</p>
+		</li>
+		<li class="rounded-base border border-default bg-neutral-primary p-5">
+			<h3 class="text-lg font-semibold text-heading">A run can fail</h3>
+			<p class="mt-2 text-base text-body">A noisy neighbour, a wrong page or a lost request rejects the whole machine, and its reason is published.</p>
+		</li>
+		<li class="rounded-base border border-default bg-neutral-primary p-5">
+			<h3 class="text-lg font-semibold text-heading">The generator is watched</h3>
+			<p class="mt-2 text-base text-body">If the load generator is the limit, the number is marked as a lower bound.</p>
+		</li>
+		<li class="rounded-base border border-default bg-neutral-primary p-5">
+			<h3 class="text-lg font-semibold text-heading">The key steps are proved</h3>
+			<p class="mt-2 text-base text-body">A busy generator can only shrink a difference, never invent one. That and the coverage of our intervals are <a class="text-fg-brand underline" href="https://github.com/korczis/nette-benchmark/blob/main/proofs/Method.lean" rel="noreferrer">proved in Lean</a>.</p>
+		</li>
+		<li class="rounded-base border border-default bg-neutral-primary p-5">
+			<h3 class="text-lg font-semibold text-heading">Everything is derived</h3>
+			<p class="mt-2 text-base text-body">Every number on this site comes from the raw measurements. CI refuses a page that does not match them.</p>
+		</li>
+	</ul>
+</section>
+
+<section class="mt-12" aria-labelledby="limits">
+	<h2 id="limits" class="text-2xl font-bold tracking-tight text-heading">What it does not say</h2>
+	<ul class="mt-3 max-w-3xl list-disc space-y-2 ps-6 text-base leading-7 text-body">
+		<li>It does not rank frameworks or languages. It serves three pages of one small site, with no database.</li>
+		<li>It does not measure what a visitor feels. There is no network between the generator and the server.</li>
+		<li>It speaks of these implementations. An expert in any of them may write a faster one, and is <a class="text-fg-brand underline" href="https://github.com/korczis/nette-benchmark" rel="noreferrer">invited to</a>.</li>
+	</ul>
+</section>
+
+<nav class="mt-12" aria-labelledby="next">
+	<h2 id="next" class="text-2xl font-bold tracking-tight text-heading">Where to go next</h2>
+	<ul class="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+		<li>
+			<a href="{page('/results')}" class="block h-full rounded-base border border-default bg-neutral-primary p-5 transition hover:border-brand">
+				<span class="text-lg font-semibold text-heading">I want the numbers</span>
+				<span class="mt-1 block text-base text-body-subtle">Interactive charts, every machine and every single run.</span>
+			</a>
+		</li>
+		<li>
+			<a href="{page('/paper')}" class="block h-full rounded-base border border-default bg-neutral-primary p-5 transition hover:border-brand">
+				<span class="text-lg font-semibold text-heading">I want the argument</span>
+				<span class="mt-1 block text-base text-body-subtle">Hypotheses, method, results, threats to validity and references.</span>
+			</a>
+		</li>
+		<li>
+			<a href="{page('/academy')}" class="block h-full rounded-base border border-default bg-neutral-primary p-5 transition hover:border-brand">
+				<span class="text-lg font-semibold text-heading">I want to learn it</span>
+				<span class="mt-1 block text-base text-body-subtle">Short lessons with demos that run on the measured data.</span>
+			</a>
+		</li>
+		<li>
+			<a href="{page('/academy/reproduce')}" class="block h-full rounded-base border border-default bg-neutral-primary p-5 transition hover:border-brand">
+				<span class="text-lg font-semibold text-heading">I want to repeat it</span>
+				<span class="mt-1 block text-base text-body-subtle">Four commands, from an empty folder to your own result.</span>
+			</a>
+		</li>
+		<li>
+			<a href="{page('/hub')}" class="block h-full rounded-base border border-default bg-neutral-primary p-5 transition hover:border-brand">
+				<span class="text-lg font-semibold text-heading">I want to see what was measured</span>
+				<span class="mt-1 block text-base text-body-subtle">The replica of the hub whose pages every variant serves.</span>
+			</a>
+		</li>
+		<li>
+			<a href="/api/rounds.csv" class="block h-full rounded-base border border-default bg-neutral-primary p-5 transition hover:border-brand">
+				<span class="text-lg font-semibold text-heading">I want the raw data</span>
+				<span class="mt-1 block text-base text-body-subtle">One row for every run, free to use under CC BY 4.0.</span>
+			</a>
+		</li>
+	</ul>
+</nav>
+{/block}
