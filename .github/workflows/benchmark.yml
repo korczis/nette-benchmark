@@ -1,0 +1,51 @@
+name: Benchmark
+
+# Runs the reproducible head-to-head benchmark (Nette vs the identical static baseline)
+# on a clean, dedicated GitHub-hosted Linux runner (ubuntu-latest: x86_64, 4 vCPU) so the
+# load driver is never co-located with a busy workstation. Manually dispatched; it uploads
+# the derived results (results.json, RESULTS.md, results-chart.svg, raw JSONL) as an
+# artifact to download and commit. Nothing is committed from CI.
+on:
+  workflow_dispatch:
+    inputs:
+      levels:
+        description: 'Concurrency levels (space-separated)'
+        default: '1 10 50 100'
+      duration:
+        description: 'Seconds per load test'
+        default: '15'
+      warmup:
+        description: 'Warmup seconds per load test'
+        default: '4'
+
+permissions:
+  contents: read
+
+jobs:
+  benchmark:
+    name: Measure throughput, latency and footprint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Run the benchmark
+        env:
+          LEVELS: ${{ github.event.inputs.levels }}
+          DURATION: ${{ github.event.inputs.duration }}
+          WARMUP: ${{ github.event.inputs.warmup }}
+        run: bash bench/benchmark.sh
+
+      - name: Show the generated results header
+        run: sed -n '1,6p' docs/RESULTS.md
+
+      - name: Upload derived results
+        uses: actions/upload-artifact@v4
+        with:
+          name: benchmark-results
+          path: |
+            bench/results/results.json
+            bench/results/raw-nette.jsonl
+            bench/results/raw-static.jsonl
+            docs/RESULTS.md
+            docs/results-chart.svg
+          if-no-files-found: error
