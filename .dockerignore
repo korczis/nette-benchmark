@@ -6,3 +6,4 @@ docs
 tests
 .git
 .github
+bench/results/raw

@@ -1,5 +1,5 @@
 parameters:
-	resultsFile: %appDir%/../data/results.json
+	resultsFile: %appDir%/../results/results.json
 
 application:
 	errorPresenter: Error
