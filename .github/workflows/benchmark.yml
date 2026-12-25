@@ -29,7 +29,9 @@ jobs:
         if: ${{ !cancelled() }}
         with:
           name: raw-${{ matrix.runner }}
-          path: bench/results/raw/
+          # Only this machine's file: the checkout also holds the committed ones.
+          path: bench/results/raw/runner-${{ matrix.runner }}.json
+          if-no-files-found: error
 
   report:
     name: Derive the results
