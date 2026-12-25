@@ -14,17 +14,23 @@ about PHP with a measurement that could have proved its author wrong.
 ## Results
 
 <!-- results:begin -->
-Static served **53.7 times** as many requests per second as Nette rendering every request (45 to 103 times, depending on the machine).
-Behind nginx's response cache, Nette reached **90.4 %** of static throughput.
+Static served **61.4 times** as many requests per second as Nette rendering every request (57.5 to 131 times, depending on the machine).
+Behind nginx's response cache, Nette reached **95.1 %** of static throughput.
 
 | Arm | Requests/s at 64 connections | CPU ms per request | p99 ms at half of Nette's capacity |
 | --- | ---: | ---: | ---: |
-| **Static**: nginx sends a prebuilt file | 61,200 (43,300–140,000) | 0.0328 (0.0143–0.0462) | 0.171 (0.119–0.377) |
-| **Nette, cached**: Nette behind nginx fastcgi_cache, always a hit | 55,200 (38,400–130,000) | 0.0362 (0.0153–0.0523) | 0.178 (0.123–0.396) |
-| **PHP floor**: PHP-FPM sends the prebuilt file, no framework | 6,040 (4,550–10,000) | 0.329 (0.199–0.436) | 0.568 (0.415–0.698) |
-| **Nette**: Nette renders every request | 1,140 (969–1,350) | 1.78 (1.49–2.09) | 2.86 (2.47–3.03) |
+| **Static**: nginx sends a prebuilt file | 78,200 (61,300–123,000) | 0.0256 (0.0163–0.035) | 0.195 (0.105–0.36) |
+| **Nette, cached**: Nette behind nginx fastcgi_cache, always a hit | 77,000 (57,100–116,000) | 0.026 (0.0172–0.0387) | 0.173 (0.109–0.321) |
+| **PHP floor**: PHP-FPM sends the prebuilt file, no framework | 8,160 (6,310–9,240) | 0.242 (0.217–0.338) | 0.48 (0.437–0.598) |
+| **Nette**: Nette renders every request | 1,160 (936–1,280) | 1.75 (1.57–2.23) | 2.89 (2.66–3.14) |
+| **Rust**: axum and askama render every request, with the catalogue in memory | 16,300 (12,700–17,100) | 0.123 (0.116–0.171) | 0.391 (0.265–0.567) |
+| **Elixir**: Bandit and EEx render every request, with the catalogue in memory | 8,270 (6,250–8,590) | 0.243 (0.233–0.353) | 1.01 (0.919–1.24) |
+| **Rust, reading**: the Rust arm, which reads the catalogue file for every request as PHP does | 11,000 (8,170–12,000) | 0.182 (0.168–0.262) | 0.471 (0.342–0.573) |
+| **Elixir, reading**: the Elixir arm, which reads the catalogue file for every request as PHP does | 4,810 (3,700–5,350) | 0.417 (0.375–0.587) | 1.24 (1.16–1.47) |
 
-Medians with 95 % bootstrap intervals over 5 GitHub-hosted runners, 5 capacity and 3 latency rounds each, measured at commit `c64f038`.
+Medians with 95 % bootstrap intervals over 10 GitHub-hosted runners, 5 capacity and 3 latency rounds each, measured at commit `d6b7f9e`.
+
+Compared with Nette, Rust served **13.5 times** and Elixir **6.78 times** as many requests per second; reading the catalogue for every request, as PHP does, 9.33 and 4.19 times.
 
 ![Requests per second and CPU time per request for each arm, on logarithmic axes](docs/results.svg)
 <!-- results:end -->

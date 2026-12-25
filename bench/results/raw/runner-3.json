@@ -1,7 +1,7 @@
 {
- "schema": "nette-benchmark/raw/v2",
- "generatedAt": "2026-12-25T08:58:13.213Z",
- "commit": "c64f03814220502aa0470e4d221c931b11517015",
+ "schema": "nette-benchmark/raw/v3",
+ "generatedAt": "2026-12-25T16:47:34.426Z",
+ "commit": "d6b7f9efaab9ab35914fc4c5a1da8d568e85425c",
  "quick": false,
  "seed": 3,
  "plan": {
@@ -21,7 +21,7 @@
    0.75
   ],
   "paths": [
-   "/",
+   "/hub",
    "/projects",
    "/projects/ai"
   ],
@@ -32,97 +32,124 @@
   }
  },
  "host": {
-  "cpu": "Intel(R) Xeon(R) 6975P-C",
+  "cpu": "AMD EPYC 7763 64-Core Processor",
   "arch": "x86_64",
   "vcpus": 4,
-  "server": "0,2",
-  "driver": "1,3",
+  "server": "0,1",
+  "driver": "2,3",
   "threadsPerCore": 2,
-  "stealPercent": 0.0005084943989341958
+  "stealPercent": 0
  },
  "versions": {
   "php": "8.3.38",
   "nginx": "1.30.9",
   "nette": "3.3.1",
-  "latte": "3.1.11"
+  "latte": "3.1.11",
+  "axum": "0.8.9",
+  "bandit": "1.16.0",
+  "wrk": "debian/4.1.0-4+b1",
+  "oha": "1.17.0"
  },
  "footprint": {
-  "imageBytes": 36532449,
-  "memoryBytes": 39645184,
+  "imageBytes": 36857393,
+  "memoryBytes": {
+   "nette": 73768960,
+   "rust": 13213696,
+   "elixir": 147734528
+  },
+  "comparedPages": 26,
   "composerPackages": 13,
-  "phpLines": 639,
-  "templateLines": 503,
-  "homeHtmlBytes": 28073,
-  "cssBytes": 39281
+  "phpLines": 1147,
+  "templateLines": 1180,
+  "homeHtmlBytes": 28731,
+  "cssBytes": 42651
  },
  "rounds": [
   {
    "kind": "capacity",
    "round": 0,
-   "arm": "floor",
+   "arm": "rust",
    "concurrency": 1,
-   "requests": 22241,
-   "bytesPerRequest": 25473.65999730228,
-   "rps": 5425.091971176104,
-   "p50": 0.172,
-   "p99": 0.373,
-   "cpuMsPerRequest": 0.21160010790881706,
-   "serverPercent": 57.39750232580604,
-   "driverPercent": 7.490900451599093,
+   "requests": 16260,
+   "bytesPerRequest": 26082,
+   "rps": 3966.3567086557323,
+   "p50": 0.246,
+   "p99": 0.778,
+   "cpuMsPerRequest": 0.25023530135301275,
+   "serverPercent": 49.626123313200544,
+   "driverPercent": 6.740659790997884,
    "steal": [
     0,
-    1662
+    1672
    ]
   },
   {
    "kind": "capacity",
    "round": 0,
-   "arm": "nette",
-   "concurrency": 1,
-   "requests": 3204,
-   "bytesPerRequest": 25521.532147315855,
-   "rps": 800.5586920210234,
-   "p50": 1.232,
-   "p99": 1.443,
-   "cpuMsPerRequest": 1.303574282147315,
-   "serverPercent": 52.179386113404945,
-   "driverPercent": 2.1901176976191867,
+   "arm": "rust-reload",
+   "concurrency": 16,
+   "requests": 22784,
+   "bytesPerRequest": 26082.376141151686,
+   "rps": 5557.452704087109,
+   "p50": 2.886,
+   "p99": 5.594,
+   "cpuMsPerRequest": 0.355157610603933,
+   "serverPercent": 98.6885811713972,
+   "driverPercent": 8.71866859200142,
    "steal": [
     0,
-    1640
+    1679
+   ]
+  },
+  {
+   "kind": "capacity",
+   "round": 0,
+   "arm": "floor",
+   "concurrency": 16,
+   "requests": 16858,
+   "bytesPerRequest": 26104.384268596514,
+   "rps": 4111.8778095677135,
+   "p50": 3.826,
+   "p99": 6.623,
+   "cpuMsPerRequest": 0.4868232886463401,
+   "serverPercent": 100.0878938882832,
+   "driverPercent": 8.95792020644757,
+   "steal": [
+    0,
+    1690
    ]
   },
   {
    "kind": "capacity",
    "round": 0,
    "arm": "static",
-   "concurrency": 64,
-   "requests": 561084,
-   "bytesPerRequest": 25524.666666666668,
-   "rps": 140081.60966373462,
-   "p50": 0.453,
-   "p99": 0.499,
-   "cpuMsPerRequest": 0.01429410747766823,
-   "serverPercent": 100.11707920890957,
-   "driverPercent": 76.2604084278056,
+   "concurrency": 1,
+   "requests": 51457,
+   "bytesPerRequest": 26172.833453174495,
+   "rps": 12552.05221919122,
+   "p50": 0.076,
+   "p99": 0.104,
+   "cpuMsPerRequest": 0.05152082321161351,
+   "serverPercent": 32.334603166394594,
+   "driverPercent": 19.18326893912875,
    "steal": [
     0,
-    1619
+    1668
    ]
   },
   {
    "kind": "capacity",
    "round": 0,
-   "arm": "nette",
+   "arm": "floor",
    "concurrency": 64,
-   "requests": 5426,
-   "bytesPerRequest": 25503.54183560634,
-   "rps": 1354.114388975223,
-   "p50": 46.93,
-   "p99": 54.237,
-   "cpuMsPerRequest": 1.4923886841135277,
-   "serverPercent": 101.04324955509631,
-   "driverPercent": 3.080647668969193,
+   "requests": 18463,
+   "bytesPerRequest": 26104.816931159618,
+   "rps": 4605.904878322586,
+   "p50": 13.784,
+   "p99": 16.708,
+   "cpuMsPerRequest": 0.4310421383307163,
+   "serverPercent": 99.26695438500226,
+   "driverPercent": 10.012860011724952,
    "steal": [
     0,
     1656
@@ -131,52 +158,232 @@
   {
    "kind": "capacity",
    "round": 0,
-   "arm": "cached",
-   "concurrency": 64,
-   "requests": 518592,
-   "bytesPerRequest": 25429.66112473775,
-   "rps": 129541.29036206426,
-   "p50": 0.491,
-   "p99": 0.559,
-   "cpuMsPerRequest": 0.015444945159200297,
-   "serverPercent": 100.03790627470622,
-   "driverPercent": 74.23738445455557,
+   "arm": "static-aa",
+   "concurrency": 16,
+   "requests": 178378,
+   "bytesPerRequest": 26173.01620154952,
+   "rps": 43513.780860113024,
+   "p50": 0.302,
+   "p99": 0.485,
+   "cpuMsPerRequest": 0.04544609761293432,
+   "serverPercent": 98.87657662382648,
+   "driverPercent": 63.75531944737512,
    "steal": [
     0,
-    1619
+    1660
    ]
   },
   {
    "kind": "capacity",
    "round": 0,
-   "arm": "static-aa",
+   "arm": "elixir-reload",
    "concurrency": 1,
-   "requests": 89867,
-   "bytesPerRequest": 25524.602635005063,
-   "rps": 21920.988626415296,
-   "p50": 0.044,
-   "p99": 0.061,
-   "cpuMsPerRequest": 0.022775534957214603,
-   "serverPercent": 24.963112137881264,
-   "driverPercent": 22.622229995362936,
+   "requests": 5058,
+   "bytesPerRequest": 26157,
+   "rps": 1233.7491118250389,
+   "p50": 0.81,
+   "p99": 0.901,
+   "cpuMsPerRequest": 0.9041308817714506,
+   "serverPercent": 55.77353361795582,
+   "driverPercent": 3.1825995030366636,
    "steal": [
     0,
-    1622
+    1655
+   ]
+  },
+  {
+   "kind": "capacity",
+   "round": 0,
+   "arm": "elixir",
+   "concurrency": 1,
+   "requests": 7620,
+   "bytesPerRequest": 26157,
+   "rps": 1858.79817720689,
+   "p50": 0.54,
+   "p99": 0.597,
+   "cpuMsPerRequest": 0.5800979002624665,
+   "serverPercent": 53.91424598047085,
+   "driverPercent": 3.7117174782890436,
+   "steal": [
+    0,
+    1657
+   ]
+  },
+  {
+   "kind": "capacity",
+   "round": 0,
+   "arm": "static",
+   "concurrency": 64,
+   "requests": 179325,
+   "bytesPerRequest": 26173,
+   "rps": 44770.630566213345,
+   "p50": 1.352,
+   "p99": 1.625,
+   "cpuMsPerRequest": 0.0448181960128259,
+   "serverPercent": 100.32694481671822,
+   "driverPercent": 58.711517105838695,
+   "steal": [
+    0,
+    1632
+   ]
+  },
+  {
+   "kind": "capacity",
+   "round": 0,
+   "arm": "nette",
+   "concurrency": 16,
+   "requests": 3093,
+   "bytesPerRequest": 26151.443582282573,
+   "rps": 772.790769085471,
+   "p50": 20.69,
+   "p99": 32.825,
+   "cpuMsPerRequest": 2.5844384093113435,
+   "serverPercent": 99.86150729928721,
+   "driverPercent": 2.8177130740057645,
+   "steal": [
+    0,
+    1674
+   ]
+  },
+  {
+   "kind": "capacity",
+   "round": 0,
+   "arm": "rust",
+   "concurrency": 16,
+   "requests": 30487,
+   "bytesPerRequest": 26082.186308918557,
+   "rps": 7620.083106820383,
+   "p50": 2.161,
+   "p99": 4.604,
+   "cpuMsPerRequest": 0.25650870862990754,
+   "serverPercent": 97.73088386915352,
+   "driverPercent": 11.202849376698843,
+   "steal": [
+    0,
+    1645
+   ]
+  },
+  {
+   "kind": "capacity",
+   "round": 0,
+   "arm": "nette",
+   "concurrency": 1,
+   "requests": 2171,
+   "bytesPerRequest": 26181.956701980653,
+   "rps": 529.552234437238,
+   "p50": 1.871,
+   "p99": 2.043,
+   "cpuMsPerRequest": 2.027115154306774,
+   "serverPercent": 53.673167971236914,
+   "driverPercent": 2.409791959879889,
+   "steal": [
+    0,
+    1701
+   ]
+  },
+  {
+   "kind": "capacity",
+   "round": 0,
+   "arm": "nette",
+   "concurrency": 64,
+   "requests": 3133,
+   "bytesPerRequest": 26155.595914458983,
+   "rps": 782.3004827890148,
+   "p50": 81.342,
+   "p99": 93.865,
+   "cpuMsPerRequest": 2.585352058729652,
+   "serverPercent": 101.12610818618901,
+   "driverPercent": 2.9995468000714283,
+   "steal": [
+    0,
+    1685
    ]
   },
   {
    "kind": "capacity",
    "round": 0,
    "arm": "floor",
-   "concurrency": 16,
-   "requests": 38669,
-   "bytesPerRequest": 25452.644314567224,
-   "rps": 9430.798658338474,
-   "p50": 1.672,
-   "p99": 2.791,
-   "cpuMsPerRequest": 0.2122454679458997,
-   "serverPercent": 100.08221371713061,
-   "driverPercent": 11.253816499276036,
+   "concurrency": 1,
+   "requests": 9887,
+   "bytesPerRequest": 26126.66663295236,
+   "rps": 2411.7634144735075,
+   "p50": 0.414,
+   "p99": 0.463,
+   "cpuMsPerRequest": 0.5271103469201968,
+   "serverPercent": 63.56327250462844,
+   "driverPercent": 6.56159668641711,
+   "steal": [
+    0,
+    1663
+   ]
+  },
+  {
+   "kind": "capacity",
+   "round": 0,
+   "arm": "elixir",
+   "concurrency": 64,
+   "requests": 17400,
+   "bytesPerRequest": 26155.362068965518,
+   "rps": 4344.738521650281,
+   "p50": 14.452,
+   "p99": 24.322,
+   "cpuMsPerRequest": 0.4622632183908037,
+   "serverPercent": 100.42064060422808,
+   "driverPercent": 7.1425628563809145,
+   "steal": [
+    0,
+    1662
+   ]
+  },
+  {
+   "kind": "capacity",
+   "round": 0,
+   "arm": "rust-reload",
+   "concurrency": 64,
+   "requests": 23983,
+   "bytesPerRequest": 26082.598340491182,
+   "rps": 5988.9061774657,
+   "p50": 10.762,
+   "p99": 17.036,
+   "cpuMsPerRequest": 0.3350623358212065,
+   "serverPercent": 100.33284464178553,
+   "driverPercent": 9.612365469359919,
+   "steal": [
+    0,
+    1648
+   ]
+  },
+  {
+   "kind": "capacity",
+   "round": 0,
+   "arm": "elixir-reload",
+   "concurrency": 64,
+   "requests": 10651,
+   "bytesPerRequest": 26156.195380715424,
+   "rps": 2659.795632001754,
+   "p50": 23.573,
+   "p99": 37.06,
+   "cpuMsPerRequest": 0.7567465965637042,
+   "serverPercent": 100.63956460361669,
+   "driverPercent": 4.944645235304859,
+   "steal": [
+    0,
+    1666
+   ]
+  },
+  {
+   "kind": "capacity",
+   "round": 0,
+   "arm": "cached",
+   "concurrency": 1,
+   "requests": 49034,
+   "bytesPerRequest": 26077.884162010036,
+   "rps": 11960.562390844074,
+   "p50": 0.08,
+   "p99": 0.107,
+   "cpuMsPerRequest": 0.055579067585756446,
+   "serverPercent": 33.23784527421898,
+   "driverPercent": 18.348574508981272,
    "steal": [
     0,
     1665
@@ -185,250 +392,16 @@
   {
    "kind": "capacity",
    "round": 0,
-   "arm": "static",
-   "concurrency": 16,
-   "requests": 570803,
-   "bytesPerRequest": 25524.676758881786,
-   "rps": 139216.57673407628,
-   "p50": 0.111,
-   "p99": 0.163,
-   "cpuMsPerRequest": 0.014350260948173004,
-   "serverPercent": 99.88971022226725,
-   "driverPercent": 75.98101074410722,
-   "steal": [
-    0,
-    1661
-   ]
-  },
-  {
-   "kind": "capacity",
-   "round": 0,
-   "arm": "cached",
-   "concurrency": 1,
-   "requests": 88885,
-   "bytesPerRequest": 25429.569522416605,
-   "rps": 21683.060183939484,
-   "p50": 0.044,
-   "p99": 0.06,
-   "cpuMsPerRequest": 0.023610215446925705,
-   "serverPercent": 25.597086124573387,
-   "driverPercent": 22.06265095627701,
-   "steal": [
-    0,
-    1625
-   ]
-  },
-  {
-   "kind": "capacity",
-   "round": 0,
-   "arm": "static-aa",
-   "concurrency": 16,
-   "requests": 573947,
-   "bytesPerRequest": 25524.661648200967,
-   "rps": 140009.20145427863,
-   "p50": 0.116,
-   "p99": 0.172,
-   "cpuMsPerRequest": 0.014285711049974998,
-   "serverPercent": 100.0065498156782,
-   "driverPercent": 76.1738806523568,
-   "steal": [
-    0,
-    1655
-   ]
-  },
-  {
-   "kind": "capacity",
-   "round": 0,
-   "arm": "floor",
-   "concurrency": 64,
-   "requests": 39766,
-   "bytesPerRequest": 25453.581124578785,
-   "rps": 9936.092281775644,
-   "p50": 6.427,
-   "p99": 7.483,
-   "cpuMsPerRequest": 0.20004071317205654,
-   "serverPercent": 99.38114930948832,
-   "driverPercent": 11.950121146565992,
-   "steal": [
-    0,
-    1627
-   ]
-  },
-  {
-   "kind": "capacity",
-   "round": 0,
-   "arm": "nette",
-   "concurrency": 16,
-   "requests": 5382,
-   "bytesPerRequest": 25511.243403939057,
-   "rps": 1345.1744677787974,
-   "p50": 12,
-   "p99": 18.053,
-   "cpuMsPerRequest": 1.491389074693423,
-   "serverPercent": 100.30892524009192,
-   "driverPercent": 3.0136332007654154,
-   "steal": [
-    0,
-    1643
-   ]
-  },
-  {
-   "kind": "capacity",
-   "round": 0,
    "arm": "static-aa",
    "concurrency": 64,
-   "requests": 574119,
-   "bytesPerRequest": 25524.666666666668,
-   "rps": 140020.14506397158,
-   "p50": 0.432,
-   "p99": 0.529,
-   "cpuMsPerRequest": 0.014239211731365784,
-   "serverPercent": 99.68882461112214,
-   "driverPercent": 75.83549579782746,
-   "steal": [
-    0,
-    1659
-   ]
-  },
-  {
-   "kind": "capacity",
-   "round": 0,
-   "arm": "static",
-   "concurrency": 1,
-   "requests": 90203,
-   "bytesPerRequest": 25524.60287351862,
-   "rps": 22001.289788814152,
-   "p50": 0.044,
-   "p99": 0.059,
-   "cpuMsPerRequest": 0.022697138676097187,
-   "serverPercent": 24.96831626948579,
-   "driverPercent": 22.549254907929402,
-   "steal": [
-    0,
-    1627
-   ]
-  },
-  {
-   "kind": "capacity",
-   "round": 0,
-   "arm": "cached",
-   "concurrency": 16,
-   "requests": 531908,
-   "bytesPerRequest": 25429.634199899232,
-   "rps": 129739.54428176497,
-   "p50": 0.12,
-   "p99": 0.161,
-   "cpuMsPerRequest": 0.015412402144731798,
-   "serverPercent": 99.97990152724002,
-   "driverPercent": 75.6406632105749,
-   "steal": [
-    0,
-    1652
-   ]
-  },
-  {
-   "kind": "capacity",
-   "round": 1,
-   "arm": "static-aa",
-   "concurrency": 64,
-   "requests": 561259,
-   "bytesPerRequest": 25524.656402837194,
-   "rps": 140022.52299451045,
-   "p50": 0.454,
-   "p99": 0.512,
-   "cpuMsPerRequest": 0.014291965028623156,
-   "serverPercent": 100.05985009285627,
-   "driverPercent": 76.25077712813363,
-   "steal": [
-    0,
-    1621
-   ]
-  },
-  {
-   "kind": "capacity",
-   "round": 1,
-   "arm": "floor",
-   "concurrency": 16,
-   "requests": 38083,
-   "bytesPerRequest": 25453.248851193446,
-   "rps": 9289.982197229714,
-   "p50": 1.708,
-   "p99": 2.865,
-   "cpuMsPerRequest": 0.21493015256151088,
-   "serverPercent": 99.83486454721513,
-   "driverPercent": 10.955290115876613,
-   "steal": [
-    0,
-    1668
-   ]
-  },
-  {
-   "kind": "capacity",
-   "round": 1,
-   "arm": "static",
-   "concurrency": 64,
-   "requests": 562392,
-   "bytesPerRequest": 25524.635937211056,
-   "rps": 140517.02706315488,
-   "p50": 0.454,
-   "p99": 0.513,
-   "cpuMsPerRequest": 0.014235067355154398,
-   "serverPercent": 100.01346723950316,
-   "driverPercent": 78.28578781477175,
-   "steal": [
-    0,
-    1615
-   ]
-  },
-  {
-   "kind": "capacity",
-   "round": 1,
-   "arm": "static",
-   "concurrency": 16,
-   "requests": 571161,
-   "bytesPerRequest": 25524.671698522834,
-   "rps": 139329.54785791808,
-   "p50": 0.116,
-   "p99": 0.242,
-   "cpuMsPerRequest": 0.014261378140314208,
-   "serverPercent": 99.35156840603877,
-   "driverPercent": 76.32580068122947,
-   "steal": [
-    0,
-    1655
-   ]
-  },
-  {
-   "kind": "capacity",
-   "round": 1,
-   "arm": "nette",
-   "concurrency": 64,
-   "requests": 5453,
-   "bytesPerRequest": 25505.111131487254,
-   "rps": 1360.3999620794436,
-   "p50": 46.895,
-   "p99": 53.061,
-   "cpuMsPerRequest": 1.4849820282413317,
-   "serverPercent": 101.00847474540815,
-   "driverPercent": 3.0781886946845787,
-   "steal": [
-    0,
-    1652
-   ]
-  },
-  {
-   "kind": "capacity",
-   "round": 1,
-   "arm": "static",
-   "concurrency": 1,
-   "requests": 90180,
-   "bytesPerRequest": 25524.666666666668,
-   "rps": 21997.86363617514,
-   "p50": 0.044,
-   "p99": 0.06,
-   "cpuMsPerRequest": 0.022626979374584234,
-   "serverPercent": 24.887260339032572,
-   "driverPercent": 22.576460139300288,
+   "requests": 178143,
+   "bytesPerRequest": 26173.048668766103,
+   "rps": 44457.3938433511,
+   "p50": 1.353,
+   "p99": 1.652,
+   "cpuMsPerRequest": 0.045048797875863744,
+   "serverPercent": 100.13760746683964,
+   "driverPercent": 56.74835602251033,
    "steal": [
     0,
     1622
@@ -436,53 +409,161 @@
   },
   {
    "kind": "capacity",
-   "round": 1,
-   "arm": "cached",
-   "concurrency": 16,
-   "requests": 531600,
-   "bytesPerRequest": 25429.666666666668,
-   "rps": 129662.64784005345,
-   "p50": 0.12,
-   "p99": 0.141,
-   "cpuMsPerRequest": 0.01541813205417608,
-   "serverPercent": 99.95779134460365,
-   "driverPercent": 73.91153865854278,
-   "steal": [
-    0,
-    1641
-   ]
-  },
-  {
-   "kind": "capacity",
-   "round": 1,
-   "arm": "cached",
+   "round": 0,
+   "arm": "static-aa",
    "concurrency": 1,
-   "requests": 89111,
-   "bytesPerRequest": 25429.60209177318,
-   "rps": 21736.02309636919,
-   "p50": 0.044,
-   "p99": 0.059,
-   "cpuMsPerRequest": 0.02345124619856137,
-   "serverPercent": 25.48684145052851,
-   "driverPercent": 22.086903113697367,
+   "requests": 51798,
+   "bytesPerRequest": 26173,
+   "rps": 12636.154947684787,
+   "p50": 0.075,
+   "p99": 0.103,
+   "cpuMsPerRequest": 0.050971968029653474,
+   "serverPercent": 32.20448430055682,
+   "driverPercent": 19.320304743132137,
    "steal": [
     0,
-    1636
+    1669
+   ]
+  },
+  {
+   "kind": "capacity",
+   "round": 0,
+   "arm": "rust-reload",
+   "concurrency": 1,
+   "requests": 13016,
+   "bytesPerRequest": 26081.56361401352,
+   "rps": 3253.8999425767656,
+   "p50": 0.304,
+   "p99": 0.363,
+   "cpuMsPerRequest": 0.3066591886908425,
+   "serverPercent": 49.8919158235885,
+   "driverPercent": 6.161685528170014,
+   "steal": [
+    0,
+    1638
+   ]
+  },
+  {
+   "kind": "capacity",
+   "round": 0,
+   "arm": "cached",
+   "concurrency": 16,
+   "requests": 158625,
+   "bytesPerRequest": 26078,
+   "rps": 38690.10016376065,
+   "p50": 0.41,
+   "p99": 0.55,
+   "cpuMsPerRequest": 0.051671949566588014,
+   "serverPercent": 99.95964521940395,
+   "driverPercent": 57.92456180488921,
+   "steal": [
+    0,
+    1648
+   ]
+  },
+  {
+   "kind": "capacity",
+   "round": 0,
+   "arm": "rust",
+   "concurrency": 64,
+   "requests": 36893,
+   "bytesPerRequest": 26082.467297319276,
+   "rps": 9209.803686617539,
+   "p50": 6.939,
+   "p99": 11.856,
+   "cpuMsPerRequest": 0.2169097389748735,
+   "serverPercent": 99.8848056837019,
+   "driverPercent": 13.371065744013736,
+   "steal": [
+    0,
+    1628
+   ]
+  },
+  {
+   "kind": "capacity",
+   "round": 0,
+   "arm": "elixir-reload",
+   "concurrency": 16,
+   "requests": 9752,
+   "bytesPerRequest": 26157.878794093518,
+   "rps": 2436.8084006920617,
+   "p50": 6.258,
+   "p99": 14.25,
+   "cpuMsPerRequest": 0.8239726210008234,
+   "serverPercent": 100.39317023975313,
+   "driverPercent": 4.475136658174196,
+   "steal": [
+    0,
+    1673
+   ]
+  },
+  {
+   "kind": "capacity",
+   "round": 0,
+   "arm": "cached",
+   "concurrency": 64,
+   "requests": 159109,
+   "bytesPerRequest": 26077.749479916285,
+   "rps": 39723.54376882455,
+   "p50": 1.475,
+   "p99": 1.871,
+   "cpuMsPerRequest": 0.05050904097191246,
+   "serverPercent": 100.31990498845585,
+   "driverPercent": 53.61417613386702,
+   "steal": [
+    0,
+    1628
+   ]
+  },
+  {
+   "kind": "capacity",
+   "round": 0,
+   "arm": "static",
+   "concurrency": 16,
+   "requests": 182031,
+   "bytesPerRequest": 26173,
+   "rps": 44397.92399443023,
+   "p50": 0.342,
+   "p99": 0.524,
+   "cpuMsPerRequest": 0.04507108129933891,
+   "serverPercent": 100.05312209374173,
+   "driverPercent": 59.73673344001652,
+   "steal": [
+    0,
+    1667
+   ]
+  },
+  {
+   "kind": "capacity",
+   "round": 0,
+   "arm": "elixir",
+   "concurrency": 16,
+   "requests": 14542,
+   "bytesPerRequest": 26153.662769907853,
+   "rps": 3634.8439106741234,
+   "p50": 4.093,
+   "p99": 10.49,
+   "cpuMsPerRequest": 0.5481724659606648,
+   "serverPercent": 99.62606749481705,
+   "driverPercent": 6.084489249690487,
+   "steal": [
+    0,
+    1663
    ]
   },
   {
    "kind": "capacity",
    "round": 1,
-   "arm": "nette",
+   "arm": "rust",
    "concurrency": 16,
-   "requests": 5572,
-   "bytesPerRequest": 25510.41439339555,
-   "rps": 1358.9756659944144,
-   "p50": 11.483,
-   "p99": 18.805,
-   "cpuMsPerRequest": 1.4732532304379038,
-   "serverPercent": 100.10576450063866,
-   "driverPercent": 2.8871525825781648,
+   "requests": 31398,
+   "bytesPerRequest": 26081.09229887254,
+   "rps": 7658.794111914794,
+   "p50": 2.046,
+   "p99": 4.875,
+   "cpuMsPerRequest": 0.25760608955984526,
+   "serverPercent": 98.64760009571688,
+   "driverPercent": 11.18180769299261,
    "steal": [
     0,
     1687
@@ -491,70 +572,70 @@
   {
    "kind": "capacity",
    "round": 1,
-   "arm": "floor",
-   "concurrency": 1,
-   "requests": 22538,
-   "bytesPerRequest": 25473.587452302778,
-   "rps": 5497.883102779044,
-   "p50": 0.172,
-   "p99": 0.348,
-   "cpuMsPerRequest": 0.21126182447422082,
-   "serverPercent": 58.074640751954554,
-   "driverPercent": 7.571517852873934,
-   "steal": [
-    0,
-    1657
-   ]
-  },
-  {
-   "kind": "capacity",
-   "round": 1,
-   "arm": "static-aa",
-   "concurrency": 1,
-   "requests": 90271,
-   "bytesPerRequest": 25524.571013946894,
-   "rps": 22019.932611507757,
-   "p50": 0.044,
-   "p99": 0.059,
-   "cpuMsPerRequest": 0.02262357789323247,
-   "serverPercent": 24.90848303200878,
-   "driverPercent": 22.581962784359984,
-   "steal": [
-    0,
-    1618
-   ]
-  },
-  {
-   "kind": "capacity",
-   "round": 1,
-   "arm": "floor",
-   "concurrency": 64,
-   "requests": 41063,
-   "bytesPerRequest": 25453.4270754694,
-   "rps": 10016.792635829104,
-   "p50": 6.357,
-   "p99": 7.38,
-   "cpuMsPerRequest": 0.19927275162555105,
-   "serverPercent": 99.8036915502111,
-   "driverPercent": 11.987963651407883,
-   "steal": [
-    0,
-    1663
-   ]
-  },
-  {
-   "kind": "capacity",
-   "round": 1,
-   "arm": "static-aa",
+   "arm": "static",
    "concurrency": 16,
-   "requests": 568697,
-   "bytesPerRequest": 25524.66160187235,
-   "rps": 138711.96468350847,
-   "p50": 0.117,
-   "p99": 0.145,
-   "cpuMsPerRequest": 0.014407060350239231,
-   "serverPercent": 99.92158232477799,
-   "driverPercent": 80.0126029277722,
+   "requests": 179881,
+   "bytesPerRequest": 26172.88864860658,
+   "rps": 43872.0556704707,
+   "p50": 0.32,
+   "p99": 0.499,
+   "cpuMsPerRequest": 0.045629844174759994,
+   "serverPercent": 100.09375319349869,
+   "driverPercent": 60.07767564273008,
+   "steal": [
+    0,
+    1651
+   ]
+  },
+  {
+   "kind": "capacity",
+   "round": 1,
+   "arm": "elixir-reload",
+   "concurrency": 64,
+   "requests": 10778,
+   "bytesPerRequest": 26155.927444794954,
+   "rps": 2689.784807232921,
+   "p50": 23.311,
+   "p99": 37.5,
+   "cpuMsPerRequest": 0.7477557060679195,
+   "serverPercent": 100.56509688516077,
+   "driverPercent": 4.986882994111249,
+   "steal": [
+    0,
+    1667
+   ]
+  },
+  {
+   "kind": "capacity",
+   "round": 1,
+   "arm": "rust-reload",
+   "concurrency": 64,
+   "requests": 24630,
+   "bytesPerRequest": 26081.534713763704,
+   "rps": 6147.162010289197,
+   "p50": 10.479,
+   "p99": 16.953,
+   "cpuMsPerRequest": 0.3267077547706045,
+   "serverPercent": 100.41627492963694,
+   "driverPercent": 9.744998848187015,
+   "steal": [
+    0,
+    1646
+   ]
+  },
+  {
+   "kind": "capacity",
+   "round": 1,
+   "arm": "static-aa",
+   "concurrency": 64,
+   "requests": 178698,
+   "bytesPerRequest": 26172.984387066448,
+   "rps": 44622.63733975188,
+   "p50": 1.425,
+   "p99": 1.553,
+   "cpuMsPerRequest": 0.04487599749297696,
+   "serverPercent": 100.12426806943625,
+   "driverPercent": 56.877656443798195,
    "steal": [
     0,
     1629
@@ -565,32 +646,104 @@
    "round": 1,
    "arm": "nette",
    "concurrency": 1,
-   "requests": 3275,
-   "bytesPerRequest": 25519.738015267176,
-   "rps": 817.9696569472724,
-   "p50": 1.207,
-   "p99": 1.394,
-   "cpuMsPerRequest": 1.2755233587786226,
-   "serverPercent": 52.16697021041913,
-   "driverPercent": 2.2324951995796023,
+   "requests": 2116,
+   "bytesPerRequest": 26181.171550094517,
+   "rps": 528.7158152493034,
+   "p50": 1.877,
+   "p99": 2.044,
+   "cpuMsPerRequest": 2.029407844990565,
+   "serverPercent": 53.64900116187592,
+   "driverPercent": 2.438351885861311,
    "steal": [
     0,
-    1640
+    1660
    ]
   },
   {
    "kind": "capacity",
    "round": 1,
-   "arm": "cached",
+   "arm": "static",
    "concurrency": 64,
-   "requests": 535012,
-   "bytesPerRequest": 25429.672050346533,
-   "rps": 130483.79378852539,
-   "p50": 0.481,
-   "p99": 0.55,
-   "cpuMsPerRequest": 0.015349956636486665,
-   "serverPercent": 100.14602882090664,
-   "driverPercent": 73.65344964584818,
+   "requests": 188590,
+   "bytesPerRequest": 26173.07609099104,
+   "rps": 47046.221247210065,
+   "p50": 1.375,
+   "p99": 3.117,
+   "cpuMsPerRequest": 0.04219051911554158,
+   "serverPercent": 99.24522484222074,
+   "driverPercent": 60.05487935846112,
+   "steal": [
+    0,
+    1651
+   ]
+  },
+  {
+   "kind": "capacity",
+   "round": 1,
+   "arm": "nette",
+   "concurrency": 16,
+   "requests": 3077,
+   "bytesPerRequest": 26150.675333116673,
+   "rps": 768.3425874042755,
+   "p50": 20.612,
+   "p99": 32.928,
+   "cpuMsPerRequest": 2.5963197920052012,
+   "serverPercent": 99.74315333591034,
+   "driverPercent": 2.827198578478857,
+   "steal": [
+    0,
+    1673
+   ]
+  },
+  {
+   "kind": "capacity",
+   "round": 1,
+   "arm": "static-aa",
+   "concurrency": 16,
+   "requests": 182425,
+   "bytesPerRequest": 26173.031136083322,
+   "rps": 44492.654474325725,
+   "p50": 0.352,
+   "p99": 0.406,
+   "cpuMsPerRequest": 0.04502936549266808,
+   "serverPercent": 100.17380000317036,
+   "driverPercent": 59.801566541426375,
+   "steal": [
+    0,
+    1660
+   ]
+  },
+  {
+   "kind": "capacity",
+   "round": 1,
+   "arm": "rust-reload",
+   "concurrency": 16,
+   "requests": 22506,
+   "bytesPerRequest": 26082,
+   "rps": 5489.716842717637,
+   "p50": 2.923,
+   "p99": 5.736,
+   "cpuMsPerRequest": 0.36293441748867006,
+   "serverPercent": 99.62035922447332,
+   "driverPercent": 8.638986356202217,
+   "steal": [
+    0,
+    1681
+   ]
+  },
+  {
+   "kind": "capacity",
+   "round": 1,
+   "arm": "elixir",
+   "concurrency": 1,
+   "requests": 7535,
+   "bytesPerRequest": 26156.24618447246,
+   "rps": 1837.9864352454329,
+   "p50": 0.545,
+   "p99": 0.609,
+   "cpuMsPerRequest": 0.5864606502986031,
+   "serverPercent": 53.895336002702386,
+   "driverPercent": 3.693559973607128,
    "steal": [
     0,
     1655
@@ -598,38 +751,308 @@
   },
   {
    "kind": "capacity",
-   "round": 2,
+   "round": 1,
    "arm": "floor",
-   "concurrency": 64,
-   "requests": 41547,
-   "bytesPerRequest": 25453.98216477724,
-   "rps": 10134.099303782232,
-   "p50": 6.262,
-   "p99": 7.34,
-   "cpuMsPerRequest": 0.19701745011673533,
-   "serverPercent": 99.82972020304788,
-   "driverPercent": 12.14244230646792,
+   "concurrency": 1,
+   "requests": 9844,
+   "bytesPerRequest": 26126.276208858188,
+   "rps": 2400.944573155518,
+   "p50": 0.415,
+   "p99": 0.473,
+   "cpuMsPerRequest": 0.5278048557496912,
+   "serverPercent": 63.3615102048676,
+   "driverPercent": 6.535732586871489,
    "steal": [
     0,
-    1659
+    1662
+   ]
+  },
+  {
+   "kind": "capacity",
+   "round": 1,
+   "arm": "floor",
+   "concurrency": 16,
+   "requests": 16813,
+   "bytesPerRequest": 26105.056265984655,
+   "rps": 4100.822725577567,
+   "p50": 3.84,
+   "p99": 6.811,
+   "cpuMsPerRequest": 0.48660411586272695,
+   "serverPercent": 99.77386083447252,
+   "driverPercent": 8.99007758464873,
+   "steal": [
+    0,
+    1696
+   ]
+  },
+  {
+   "kind": "capacity",
+   "round": 1,
+   "arm": "cached",
+   "concurrency": 64,
+   "requests": 156343,
+   "bytesPerRequest": 26077.963030004543,
+   "rps": 39023.225037683376,
+   "p50": 1.59,
+   "p99": 1.814,
+   "cpuMsPerRequest": 0.05135826995772097,
+   "serverPercent": 100.20826630531194,
+   "driverPercent": 52.876765702153726,
+   "steal": [
+    0,
+    1623
+   ]
+  },
+  {
+   "kind": "capacity",
+   "round": 1,
+   "arm": "elixir-reload",
+   "concurrency": 1,
+   "requests": 5352,
+   "bytesPerRequest": 26157,
+   "rps": 1305.4002398111952,
+   "p50": 0.769,
+   "p99": 0.858,
+   "cpuMsPerRequest": 0.871908819133031,
+   "serverPercent": 56.90949907948774,
+   "driverPercent": 3.0734712036316147,
+   "steal": [
+    0,
+    1661
+   ]
+  },
+  {
+   "kind": "capacity",
+   "round": 1,
+   "arm": "cached",
+   "concurrency": 1,
+   "requests": 48408,
+   "bytesPerRequest": 26078,
+   "rps": 11806.921419874498,
+   "p50": 0.08,
+   "p99": 0.109,
+   "cpuMsPerRequest": 0.05578896050239598,
+   "serverPercent": 32.93479363741357,
+   "driverPercent": 18.61655993412627,
+   "steal": [
+    0,
+    1661
+   ]
+  },
+  {
+   "kind": "capacity",
+   "round": 1,
+   "arm": "nette",
+   "concurrency": 64,
+   "requests": 3136,
+   "bytesPerRequest": 26150.33769132653,
+   "rps": 782.7388120890215,
+   "p50": 81.545,
+   "p99": 92.641,
+   "cpuMsPerRequest": 2.5927825255102044,
+   "serverPercent": 101.47357570115152,
+   "driverPercent": 3.0255500824297217,
+   "steal": [
+    0,
+    1691
+   ]
+  },
+  {
+   "kind": "capacity",
+   "round": 1,
+   "arm": "rust-reload",
+   "concurrency": 1,
+   "requests": 13487,
+   "bytesPerRequest": 26081.57885371098,
+   "rps": 3289.3790153862064,
+   "p50": 0.302,
+   "p99": 0.346,
+   "cpuMsPerRequest": 0.3064736412841973,
+   "serverPercent": 50.405398220461926,
+   "driverPercent": 5.7704249047478395,
+   "steal": [
+    0,
+    1684
+   ]
+  },
+  {
+   "kind": "capacity",
+   "round": 1,
+   "arm": "elixir",
+   "concurrency": 16,
+   "requests": 14975,
+   "bytesPerRequest": 26157.385976627713,
+   "rps": 3741.149900818931,
+   "p50": 3.954,
+   "p99": 10.357,
+   "cpuMsPerRequest": 0.5320422036727879,
+   "serverPercent": 99.5224818750968,
+   "driverPercent": 6.046397753561292,
+   "steal": [
+    0,
+    1666
+   ]
+  },
+  {
+   "kind": "capacity",
+   "round": 1,
+   "arm": "static",
+   "concurrency": 1,
+   "requests": 52273,
+   "bytesPerRequest": 26172.83605302929,
+   "rps": 12752.137269232984,
+   "p50": 0.075,
+   "p99": 0.102,
+   "cpuMsPerRequest": 0.05069760679509547,
+   "serverPercent": 32.32514205363282,
+   "driverPercent": 19.18122901397277,
+   "steal": [
+    0,
+    1663
+   ]
+  },
+  {
+   "kind": "capacity",
+   "round": 1,
+   "arm": "rust",
+   "concurrency": 1,
+   "requests": 16472,
+   "bytesPerRequest": 26081.655172413793,
+   "rps": 4017.8873064568415,
+   "p50": 0.246,
+   "p99": 0.299,
+   "cpuMsPerRequest": 0.24760108062166103,
+   "serverPercent": 49.74166194473844,
+   "driverPercent": 7.219952254658739,
+   "steal": [
+    0,
+    1668
+   ]
+  },
+  {
+   "kind": "capacity",
+   "round": 1,
+   "arm": "floor",
+   "concurrency": 64,
+   "requests": 18533,
+   "bytesPerRequest": 26102.517347434306,
+   "rps": 4628.192542599075,
+   "p50": 13.724,
+   "p99": 16.52,
+   "cpuMsPerRequest": 0.43232860303242754,
+   "serverPercent": 100.04500082534784,
+   "driverPercent": 10.010236314267555,
+   "steal": [
+    0,
+    1656
+   ]
+  },
+  {
+   "kind": "capacity",
+   "round": 1,
+   "arm": "static-aa",
+   "concurrency": 1,
+   "requests": 51910,
+   "bytesPerRequest": 26172.834906569064,
+   "rps": 12663.048025664688,
+   "p50": 0.075,
+   "p99": 0.103,
+   "cpuMsPerRequest": 0.050929647466769236,
+   "serverPercent": 32.24622859009354,
+   "driverPercent": 19.287132113572802,
+   "steal": [
+    0,
+    1666
+   ]
+  },
+  {
+   "kind": "capacity",
+   "round": 1,
+   "arm": "rust",
+   "concurrency": 64,
+   "requests": 36518,
+   "bytesPerRequest": 26081.920860945287,
+   "rps": 9118.999472107867,
+   "p50": 7.021,
+   "p99": 12.121,
+   "cpuMsPerRequest": 0.21948000985815222,
+   "serverPercent": 100.07190470173599,
+   "driverPercent": 13.3748488615359,
+   "steal": [
+    0,
+    1626
+   ]
+  },
+  {
+   "kind": "capacity",
+   "round": 1,
+   "arm": "cached",
+   "concurrency": 16,
+   "requests": 159368,
+   "bytesPerRequest": 26077.964359218913,
+   "rps": 38870.78430114761,
+   "p50": 0.373,
+   "p99": 0.543,
+   "cpuMsPerRequest": 0.051555952261432926,
+   "serverPercent": 100.20101498972112,
+   "driverPercent": 58.47295925821419,
+   "steal": [
+    0,
+    1643
+   ]
+  },
+  {
+   "kind": "capacity",
+   "round": 1,
+   "arm": "elixir",
+   "concurrency": 64,
+   "requests": 17289,
+   "bytesPerRequest": 26155.835675863265,
+   "rps": 4314.043610541847,
+   "p50": 14.55,
+   "p99": 24.115,
+   "cpuMsPerRequest": 0.4657795708253804,
+   "serverPercent": 100.46966907200779,
+   "driverPercent": 6.994033100534485,
+   "steal": [
+    0,
+    1657
+   ]
+  },
+  {
+   "kind": "capacity",
+   "round": 1,
+   "arm": "elixir-reload",
+   "concurrency": 16,
+   "requests": 9747,
+   "bytesPerRequest": 26157,
+   "rps": 2434.1600537028603,
+   "p50": 6.27,
+   "p99": 14.219,
+   "cpuMsPerRequest": 0.8233752949625474,
+   "serverPercent": 100.21136261018214,
+   "driverPercent": 4.534300504263618,
+   "steal": [
+    0,
+    1672
    ]
   },
   {
    "kind": "capacity",
    "round": 2,
-   "arm": "nette",
+   "arm": "floor",
    "concurrency": 1,
-   "requests": 3285,
-   "bytesPerRequest": 25526.60821917808,
-   "rps": 820.8414261801188,
-   "p50": 1.202,
-   "p99": 1.383,
-   "cpuMsPerRequest": 1.2695735159817332,
-   "serverPercent": 52.10592677494768,
-   "driverPercent": 2.2100749352010576,
+   "requests": 9827,
+   "bytesPerRequest": 26126.689935890914,
+   "rps": 2397.233289805672,
+   "p50": 0.416,
+   "p99": 0.466,
+   "cpuMsPerRequest": 0.529424341101048,
+   "serverPercent": 63.457682746043275,
+   "driverPercent": 6.5010834752881985,
    "steal": [
     0,
-    1633
+    1660
    ]
   },
   {
@@ -637,68 +1060,104 @@
    "round": 2,
    "arm": "static",
    "concurrency": 16,
-   "requests": 572230,
-   "bytesPerRequest": 25524.676722646487,
-   "rps": 139594.64542818573,
-   "p50": 0.111,
-   "p99": 0.133,
-   "cpuMsPerRequest": 0.014340447023050153,
-   "serverPercent": 100.09248087321836,
-   "driverPercent": 75.32826928790934,
+   "requests": 184772,
+   "bytesPerRequest": 26172.907237027255,
+   "rps": 45073.82811632859,
+   "p50": 0.25,
+   "p99": 0.566,
+   "cpuMsPerRequest": 0.04443440023380175,
+   "serverPercent": 100.14142592952653,
+   "driverPercent": 56.716579022027744,
    "steal": [
     0,
-    1648
+    1661
    ]
   },
   {
    "kind": "capacity",
    "round": 2,
-   "arm": "cached",
-   "concurrency": 64,
-   "requests": 535212,
-   "bytesPerRequest": 25429.666666666668,
-   "rps": 130541.19967892267,
-   "p50": 0.486,
-   "p99": 0.535,
-   "cpuMsPerRequest": 0.015337813800886415,
-   "serverPercent": 100.11083070098248,
-   "driverPercent": 73.20722682512726,
-   "steal": [
-    0,
-    1657
-   ]
-  },
-  {
-   "kind": "capacity",
-   "round": 2,
-   "arm": "static-aa",
-   "concurrency": 64,
-   "requests": 573560,
-   "bytesPerRequest": 25524.66164481484,
-   "rps": 139898.99544247726,
-   "p50": 0.435,
-   "p99": 0.528,
-   "cpuMsPerRequest": 0.014288445846990714,
-   "serverPercent": 99.94696102141187,
-   "driverPercent": 75.75297909783741,
-   "steal": [
-    0,
-    1659
-   ]
-  },
-  {
-   "kind": "capacity",
-   "round": 2,
-   "arm": "nette",
+   "arm": "rust-reload",
    "concurrency": 16,
-   "requests": 5409,
-   "bytesPerRequest": 25504.830837493068,
-   "rps": 1351.9333096222208,
-   "p50": 11.8,
-   "p99": 18.137,
-   "cpuMsPerRequest": 1.4842322055832864,
-   "serverPercent": 100.32914789710506,
-   "driverPercent": 2.9476095224694427,
+   "requests": 22414,
+   "bytesPerRequest": 26082.25341304542,
+   "rps": 5467.0666189898,
+   "p50": 2.909,
+   "p99": 5.667,
+   "cpuMsPerRequest": 0.3647753189970541,
+   "serverPercent": 99.71254849600754,
+   "driverPercent": 8.498820192681668,
+   "steal": [
+    0,
+    1688
+   ]
+  },
+  {
+   "kind": "capacity",
+   "round": 2,
+   "arm": "elixir",
+   "concurrency": 16,
+   "requests": 14455,
+   "bytesPerRequest": 26156.214112763748,
+   "rps": 3612.5966785103856,
+   "p50": 4.085,
+   "p99": 10.854,
+   "cpuMsPerRequest": 0.553341611898994,
+   "serverPercent": 99.95000346139443,
+   "driverPercent": 5.985826524881855,
+   "steal": [
+    0,
+    1671
+   ]
+  },
+  {
+   "kind": "capacity",
+   "round": 2,
+   "arm": "static-aa",
+   "concurrency": 1,
+   "requests": 51945,
+   "bytesPerRequest": 26173,
+   "rps": 12670.23841610434,
+   "p50": 0.075,
+   "p99": 0.103,
+   "cpuMsPerRequest": 0.050865877370295284,
+   "serverPercent": 32.224139676298385,
+   "driverPercent": 19.22080899758901,
+   "steal": [
+    0,
+    1664
+   ]
+  },
+  {
+   "kind": "capacity",
+   "round": 2,
+   "arm": "elixir-reload",
+   "concurrency": 16,
+   "requests": 9762,
+   "bytesPerRequest": 26154.366318377382,
+   "rps": 2438.2969986617095,
+   "p50": 6.248,
+   "p99": 14.2,
+   "cpuMsPerRequest": 0.8218675476336774,
+   "serverPercent": 100.19785873463276,
+   "driverPercent": 4.503581014553392,
+   "steal": [
+    0,
+    1669
+   ]
+  },
+  {
+   "kind": "capacity",
+   "round": 2,
+   "arm": "rust-reload",
+   "concurrency": 64,
+   "requests": 23472,
+   "bytesPerRequest": 26080.90465235174,
+   "rps": 5855.425473795025,
+   "p50": 10.998,
+   "p99": 17.623,
+   "cpuMsPerRequest": 0.3424207566462199,
+   "serverPercent": 100.25096106112214,
+   "driverPercent": 9.889861522380572,
    "steal": [
     0,
     1648
@@ -707,16 +1166,34 @@
   {
    "kind": "capacity",
    "round": 2,
-   "arm": "nette",
+   "arm": "floor",
    "concurrency": 64,
-   "requests": 5444,
-   "bytesPerRequest": 25514.666789125644,
-   "rps": 1357.247549836589,
-   "p50": 46.861,
-   "p99": 53.564,
-   "cpuMsPerRequest": 1.4878412931667884,
-   "serverPercent": 100.96844748481631,
-   "driverPercent": 3.095828308683561,
+   "requests": 18471,
+   "bytesPerRequest": 26107.186887553464,
+   "rps": 4612.293656604237,
+   "p50": 13.772,
+   "p99": 16.649,
+   "cpuMsPerRequest": 0.4307708840885717,
+   "serverPercent": 99.34209080657594,
+   "driverPercent": 10.075031238045387,
+   "steal": [
+    0,
+    1656
+   ]
+  },
+  {
+   "kind": "capacity",
+   "round": 2,
+   "arm": "elixir",
+   "concurrency": 64,
+   "requests": 17611,
+   "bytesPerRequest": 26155.862642666514,
+   "rps": 4397.31382078905,
+   "p50": 14.222,
+   "p99": 23.581,
+   "cpuMsPerRequest": 0.4570465050252734,
+   "serverPercent": 100.48884566454832,
+   "driverPercent": 7.274706643911447,
    "steal": [
     0,
     1657
@@ -725,34 +1202,16 @@
   {
    "kind": "capacity",
    "round": 2,
-   "arm": "static-aa",
-   "concurrency": 1,
-   "requests": 89865,
-   "bytesPerRequest": 25524.666666666668,
-   "rps": 21919.030445414992,
-   "p50": 0.044,
-   "p99": 0.059,
-   "cpuMsPerRequest": 0.022758971791020394,
-   "serverPercent": 24.942729779685852,
-   "driverPercent": 22.615188023401746,
-   "steal": [
-    0,
-    1621
-   ]
-  },
-  {
-   "kind": "capacity",
-   "round": 2,
-   "arm": "cached",
-   "concurrency": 1,
-   "requests": 88968,
-   "bytesPerRequest": 25429.666666666668,
-   "rps": 21701.904697786194,
-   "p50": 0.044,
-   "p99": 0.06,
-   "cpuMsPerRequest": 0.023490457243053712,
-   "serverPercent": 25.489383219808655,
-   "driverPercent": 22.183360214345665,
+   "arm": "static",
+   "concurrency": 64,
+   "requests": 182433,
+   "bytesPerRequest": 26172.9218891319,
+   "rps": 45535.57522194578,
+   "p50": 1.399,
+   "p99": 1.504,
+   "cpuMsPerRequest": 0.04402745117385561,
+   "serverPercent": 100.24076573788237,
+   "driverPercent": 55.56853761396814,
    "steal": [
     0,
     1632
@@ -761,37 +1220,19 @@
   {
    "kind": "capacity",
    "round": 2,
-   "arm": "static",
-   "concurrency": 1,
-   "requests": 89906,
-   "bytesPerRequest": 25524.602662781126,
-   "rps": 21927.94504477368,
-   "p50": 0.044,
-   "p99": 0.06,
-   "cpuMsPerRequest": 0.02273867150134614,
-   "serverPercent": 24.930616953633983,
-   "driverPercent": 22.701127908947882,
+   "arm": "static-aa",
+   "concurrency": 64,
+   "requests": 177984,
+   "bytesPerRequest": 26173.015675566345,
+   "rps": 44438.28577634797,
+   "p50": 1.431,
+   "p99": 1.564,
+   "cpuMsPerRequest": 0.04512509551420317,
+   "serverPercent": 100.26409450725792,
+   "driverPercent": 57.66169936794587,
    "steal": [
     0,
-    1626
-   ]
-  },
-  {
-   "kind": "capacity",
-   "round": 2,
-   "arm": "floor",
-   "concurrency": 16,
-   "requests": 37928,
-   "bytesPerRequest": 25453.496282429867,
-   "rps": 9250.792627170958,
-   "p50": 1.728,
-   "p99": 2.84,
-   "cpuMsPerRequest": 0.2156543978063706,
-   "serverPercent": 99.74870566220831,
-   "driverPercent": 10.604606420578754,
-   "steal": [
-    0,
-    1658
+    1624
    ]
   },
   {
@@ -799,14 +1240,14 @@
    "round": 2,
    "arm": "static-aa",
    "concurrency": 16,
-   "requests": 570527,
-   "bytesPerRequest": 25524.636397576276,
-   "rps": 139172.71651066482,
-   "p50": 0.113,
-   "p99": 0.148,
-   "cpuMsPerRequest": 0.014379319471295882,
-   "serverPercent": 100.06044761974724,
-   "driverPercent": 76.99035009124461,
+   "requests": 181687,
+   "bytesPerRequest": 26172.889755458564,
+   "rps": 44318.647777164435,
+   "p50": 0.388,
+   "p99": 0.573,
+   "cpuMsPerRequest": 0.04509008899921342,
+   "serverPercent": 99.91658862985683,
+   "driverPercent": 58.03482372868709,
    "steal": [
     0,
     1662
@@ -815,16 +1256,160 @@
   {
    "kind": "capacity",
    "round": 2,
-   "arm": "static",
+   "arm": "cached",
    "concurrency": 64,
-   "requests": 570439,
-   "bytesPerRequest": 25524.651529786708,
-   "rps": 139138.8615297106,
-   "p50": 0.45,
-   "p99": 0.517,
-   "cpuMsPerRequest": 0.014361048245298757,
-   "serverPercent": 99.90899516120585,
-   "driverPercent": 75.88397383080351,
+   "requests": 156195,
+   "bytesPerRequest": 26077.92663017382,
+   "rps": 38982.68409612809,
+   "p50": 1.597,
+   "p99": 1.809,
+   "cpuMsPerRequest": 0.051431665546272244,
+   "serverPercent": 100.2472185264023,
+   "driverPercent": 55.67795229035599,
+   "steal": [
+    0,
+    1625
+   ]
+  },
+  {
+   "kind": "capacity",
+   "round": 2,
+   "arm": "floor",
+   "concurrency": 16,
+   "requests": 16534,
+   "bytesPerRequest": 26102.717854118786,
+   "rps": 4132.292337564347,
+   "p50": 3.854,
+   "p99": 6.467,
+   "cpuMsPerRequest": 0.4846691060844305,
+   "serverPercent": 100.13972166634268,
+   "driverPercent": 8.955870146949366,
+   "steal": [
+    0,
+    1659
+   ]
+  },
+  {
+   "kind": "capacity",
+   "round": 2,
+   "arm": "rust",
+   "concurrency": 1,
+   "requests": 16809,
+   "bytesPerRequest": 26082,
+   "rps": 4099.751097864514,
+   "p50": 0.242,
+   "p99": 0.282,
+   "cpuMsPerRequest": 0.24599309893509555,
+   "serverPercent": 50.425523871312606,
+   "driverPercent": 6.871442839703788,
+   "steal": [
+    0,
+    1671
+   ]
+  },
+  {
+   "kind": "capacity",
+   "round": 2,
+   "arm": "static",
+   "concurrency": 1,
+   "requests": 52055,
+   "bytesPerRequest": 26172.890884641245,
+   "rps": 12696.753333705705,
+   "p50": 0.075,
+   "p99": 0.103,
+   "cpuMsPerRequest": 0.05078701373547277,
+   "serverPercent": 32.24150929774107,
+   "driverPercent": 19.339224906564155,
+   "steal": [
+    0,
+    1667
+   ]
+  },
+  {
+   "kind": "capacity",
+   "round": 2,
+   "arm": "nette",
+   "concurrency": 16,
+   "requests": 3089,
+   "bytesPerRequest": 26149.820977662675,
+   "rps": 771.5060752669239,
+   "p50": 20.573,
+   "p99": 33.365,
+   "cpuMsPerRequest": 2.587511168663013,
+   "serverPercent": 99.81402932222663,
+   "driverPercent": 2.834941407747541,
+   "steal": [
+    0,
+    1673
+   ]
+  },
+  {
+   "kind": "capacity",
+   "round": 2,
+   "arm": "elixir-reload",
+   "concurrency": 1,
+   "requests": 5121,
+   "bytesPerRequest": 26157,
+   "rps": 1280.198151974845,
+   "p50": 0.782,
+   "p99": 0.867,
+   "cpuMsPerRequest": 0.8714012888107792,
+   "serverPercent": 55.778315978202876,
+   "driverPercent": 3.0523013817939515,
+   "steal": [
+    0,
+    1617
+   ]
+  },
+  {
+   "kind": "capacity",
+   "round": 2,
+   "arm": "nette",
+   "concurrency": 1,
+   "requests": 2123,
+   "bytesPerRequest": 26168.711257654264,
+   "rps": 530.418886010408,
+   "p50": 1.866,
+   "p99": 2.041,
+   "cpuMsPerRequest": 2.023888365520466,
+   "serverPercent": 53.67543061243955,
+   "driverPercent": 2.460151750269848,
+   "steal": [
+    0,
+    1663
+   ]
+  },
+  {
+   "kind": "capacity",
+   "round": 2,
+   "arm": "nette",
+   "concurrency": 64,
+   "requests": 3128,
+   "bytesPerRequest": 26157.365089514067,
+   "rps": 780.2824033596047,
+   "p50": 81.534,
+   "p99": 93.443,
+   "cpuMsPerRequest": 2.5969133631713626,
+   "serverPercent": 101.31629001660126,
+   "driverPercent": 3.059515242073213,
+   "steal": [
+    0,
+    1690
+   ]
+  },
+  {
+   "kind": "capacity",
+   "round": 2,
+   "arm": "elixir",
+   "concurrency": 1,
+   "requests": 7468,
+   "bytesPerRequest": 26155.85243706481,
+   "rps": 1821.359019665946,
+   "p50": 0.546,
+   "p99": 0.626,
+   "cpuMsPerRequest": 0.5842497321906737,
+   "serverPercent": 53.206425973144846,
+   "driverPercent": 4.04504863745624,
    "steal": [
     0,
     1654
@@ -833,16 +1418,214 @@
   {
    "kind": "capacity",
    "round": 2,
+   "arm": "rust-reload",
+   "concurrency": 1,
+   "requests": 13493,
+   "bytesPerRequest": 26081.579040984216,
+   "rps": 3290.9579509573364,
+   "p50": 0.302,
+   "p99": 0.344,
+   "cpuMsPerRequest": 0.3066838360631473,
+   "serverPercent": 50.46418043610554,
+   "driverPercent": 5.777712900076989,
+   "steal": [
+    0,
+    1683
+   ]
+  },
+  {
+   "kind": "capacity",
+   "round": 2,
    "arm": "cached",
    "concurrency": 16,
-   "requests": 527663,
-   "bytesPerRequest": 25429.683030646454,
-   "rps": 128710.3161100171,
-   "p50": 0.121,
-   "p99": 0.16,
-   "cpuMsPerRequest": 0.015552155447700533,
-   "serverPercent": 100.086142193283,
-   "driverPercent": 74.0848352419262,
+   "requests": 162891,
+   "bytesPerRequest": 26078.053225776748,
+   "rps": 39735.88932077392,
+   "p50": 0.374,
+   "p99": 0.478,
+   "cpuMsPerRequest": 0.0501765106727814,
+   "serverPercent": 99.69041372981366,
+   "driverPercent": 56.80811700999831,
+   "steal": [
+    0,
+    1653
+   ]
+  },
+  {
+   "kind": "capacity",
+   "round": 2,
+   "arm": "rust",
+   "concurrency": 16,
+   "requests": 31203,
+   "bytesPerRequest": 26081.91058552062,
+   "rps": 7797.21006662975,
+   "p50": 2.065,
+   "p99": 4.479,
+   "cpuMsPerRequest": 0.2524448290228532,
+   "serverPercent": 98.41826810628088,
+   "driverPercent": 11.43448374437979,
+   "steal": [
+    0,
+    1644
+   ]
+  },
+  {
+   "kind": "capacity",
+   "round": 2,
+   "arm": "elixir-reload",
+   "concurrency": 64,
+   "requests": 10726,
+   "bytesPerRequest": 26153.28379638262,
+   "rps": 2676.8416263597273,
+   "p50": 23.338,
+   "p99": 37.085,
+   "cpuMsPerRequest": 0.7517981540182672,
+   "serverPercent": 100.62222966482494,
+   "driverPercent": 4.913886109697741,
+   "steal": [
+    0,
+    1669
+   ]
+  },
+  {
+   "kind": "capacity",
+   "round": 2,
+   "arm": "cached",
+   "concurrency": 1,
+   "requests": 49158,
+   "bytesPerRequest": 26078,
+   "rps": 11990.88792039639,
+   "p50": 0.079,
+   "p99": 0.107,
+   "cpuMsPerRequest": 0.05571453273119421,
+   "serverPercent": 33.403335875850296,
+   "driverPercent": 18.075010982743983,
+   "steal": [
+    0,
+    1666
+   ]
+  },
+  {
+   "kind": "capacity",
+   "round": 2,
+   "arm": "rust",
+   "concurrency": 64,
+   "requests": 37747,
+   "bytesPerRequest": 26082.15047553448,
+   "rps": 9414.315685720927,
+   "p50": 6.808,
+   "p99": 11.829,
+   "cpuMsPerRequest": 0.21253381725700057,
+   "serverPercent": 100.04302247743628,
+   "driverPercent": 13.74398558235752,
+   "steal": [
+    0,
+    1625
+   ]
+  },
+  {
+   "kind": "capacity",
+   "round": 3,
+   "arm": "static-aa",
+   "concurrency": 64,
+   "requests": 181365,
+   "bytesPerRequest": 26172.921429162187,
+   "rps": 45267.7238994563,
+   "p50": 1.373,
+   "p99": 1.562,
+   "cpuMsPerRequest": 0.0442674220494581,
+   "serverPercent": 100.19427195377865,
+   "driverPercent": 58.97494744161804,
+   "steal": [
+    0,
+    1623
+   ]
+  },
+  {
+   "kind": "capacity",
+   "round": 3,
+   "arm": "elixir",
+   "concurrency": 16,
+   "requests": 14365,
+   "bytesPerRequest": 26156.403411068568,
+   "rps": 3590.62523120977,
+   "p50": 4.098,
+   "p99": 10.647,
+   "cpuMsPerRequest": 0.5547390880612623,
+   "serverPercent": 99.59300831655334,
+   "driverPercent": 5.9474901367160165,
+   "steal": [
+    0,
+    1661
+   ]
+  },
+  {
+   "kind": "capacity",
+   "round": 3,
+   "arm": "floor",
+   "concurrency": 16,
+   "requests": 16462,
+   "bytesPerRequest": 26103.91653505042,
+   "rps": 4112.713636511263,
+   "p50": 3.867,
+   "p99": 6.511,
+   "cpuMsPerRequest": 0.48689733932693563,
+   "serverPercent": 100.12346635154701,
+   "driverPercent": 8.948275043658086,
+   "steal": [
+    0,
+    1663
+   ]
+  },
+  {
+   "kind": "capacity",
+   "round": 3,
+   "arm": "elixir-reload",
+   "concurrency": 1,
+   "requests": 4899,
+   "bytesPerRequest": 26157,
+   "rps": 1224.7117277585075,
+   "p50": 0.821,
+   "p99": 0.878,
+   "cpuMsPerRequest": 0.9254537660747187,
+   "serverPercent": 56.67070404049933,
+   "driverPercent": 2.979394393925223,
+   "steal": [
+    0,
+    1617
+   ]
+  },
+  {
+   "kind": "capacity",
+   "round": 3,
+   "arm": "static",
+   "concurrency": 64,
+   "requests": 178860,
+   "bytesPerRequest": 26172.871855082187,
+   "rps": 44648.76355925984,
+   "p50": 1.225,
+   "p99": 1.756,
+   "cpuMsPerRequest": 0.04494332438778971,
+   "serverPercent": 100.33319320787697,
+   "driverPercent": 58.800244836784856,
+   "steal": [
+    0,
+    1632
+   ]
+  },
+  {
+   "kind": "capacity",
+   "round": 3,
+   "arm": "floor",
+   "concurrency": 64,
+   "requests": 18471,
+   "bytesPerRequest": 26102.971901900277,
+   "rps": 4611.500264266852,
+   "p50": 13.786,
+   "p99": 16.612,
+   "cpuMsPerRequest": 0.43152752964105706,
+   "serverPercent": 99.49946584890783,
+   "driverPercent": 9.826208031565159,
    "steal": [
     0,
     1655
@@ -850,89 +1633,71 @@
   },
   {
    "kind": "capacity",
-   "round": 2,
-   "arm": "floor",
-   "concurrency": 1,
-   "requests": 21854,
-   "bytesPerRequest": 25473.525350050335,
-   "rps": 5462.333791735464,
-   "p50": 0.172,
-   "p99": 0.365,
-   "cpuMsPerRequest": 0.21197799029925846,
-   "serverPercent": 57.8947269757906,
-   "driverPercent": 7.503610479162967,
-   "steal": [
-    0,
-    1607
-   ]
-  },
-  {
-   "kind": "capacity",
    "round": 3,
    "arm": "static",
    "concurrency": 1,
-   "requests": 90301,
-   "bytesPerRequest": 25524.571045724853,
-   "rps": 22028.223134891243,
-   "p50": 0.044,
-   "p99": 0.059,
-   "cpuMsPerRequest": 0.022681731099323314,
-   "serverPercent": 24.981911687074803,
-   "driverPercent": 22.552162157151372,
+   "requests": 50634,
+   "bytesPerRequest": 26173,
+   "rps": 12351.946308528366,
+   "p50": 0.075,
+   "p99": 0.109,
+   "cpuMsPerRequest": 0.05139905992021349,
+   "serverPercent": 31.743921422165467,
+   "driverPercent": 19.775482140369594,
    "steal": [
     0,
-    1622
+    1671
    ]
   },
   {
    "kind": "capacity",
    "round": 3,
-   "arm": "floor",
+   "arm": "static-aa",
    "concurrency": 16,
-   "requests": 38118,
-   "bytesPerRequest": 25453.755443622435,
-   "rps": 9297.703600390465,
-   "p50": 1.687,
-   "p99": 2.915,
-   "cpuMsPerRequest": 0.2145031218846749,
-   "serverPercent": 99.71932243210685,
-   "driverPercent": 10.588059385489844,
+   "requests": 178098,
+   "bytesPerRequest": 26172.98433446754,
+   "rps": 43445.66803282588,
+   "p50": 0.345,
+   "p99": 0.443,
+   "cpuMsPerRequest": 0.04576204673831257,
+   "serverPercent": 99.40813455476952,
+   "driverPercent": 64.95495480111744,
    "steal": [
     0,
-    1665
+    1634
    ]
   },
   {
    "kind": "capacity",
    "round": 3,
-   "arm": "static",
+   "arm": "cached",
    "concurrency": 64,
-   "requests": 574665,
-   "bytesPerRequest": 25524.64162773094,
-   "rps": 140152.48699846157,
-   "p50": 0.451,
-   "p99": 0.498,
-   "cpuMsPerRequest": 0.014256321509053108,
-   "serverPercent": 99.90294574717268,
-   "driverPercent": 75.6236153398153,
+   "requests": 158398,
+   "bytesPerRequest": 26077.94589578151,
+   "rps": 39548.44296013846,
+   "p50": 1.571,
+   "p99": 1.775,
+   "cpuMsPerRequest": 0.05068575360800052,
+   "serverPercent": 100.22713177288205,
+   "driverPercent": 53.37371952808952,
    "steal": [
     0,
-    1662
+    1620
    ]
   },
   {
    "kind": "capacity",
    "round": 3,
-   "arm": "nette",
-   "concurrency": 64,
-   "requests": 5537,
-   "bytesPerRequest": 25511.996749142134,
-   "rps": 1350.4097446074459,
-   "p50": 46.995,
-   "p99": 53.213,
-   "cpuMsPerRequest": 1.4893648184937636,
-   "serverPercent": 100.56263820847391,
-   "driverPercent": 3.0804438865363357,
+   "arm": "rust-reload",
+   "concurrency": 1,
+   "requests": 13483,
+   "bytesPerRequest": 26081.364384780834,
+   "rps": 3288.7355137579057,
+   "p50": 0.302,
+   "p99": 0.348,
+   "cpuMsPerRequest": 0.306945412741973,
+   "serverPercent": 50.473113983480246,
+   "driverPercent": 5.707759884012467,
    "steal": [
     0,
     1686
@@ -941,37 +1706,73 @@
   {
    "kind": "capacity",
    "round": 3,
-   "arm": "static-aa",
+   "arm": "floor",
    "concurrency": 1,
-   "requests": 90439,
-   "bytesPerRequest": 25524.571191631927,
-   "rps": 22058.701575931653,
-   "p50": 0.044,
-   "p99": 0.059,
-   "cpuMsPerRequest": 0.02259276418359352,
-   "serverPercent": 24.91835214506433,
-   "driverPercent": 22.64333436424673,
+   "requests": 9864,
+   "bytesPerRequest": 26125.74706001622,
+   "rps": 2405.9405071207448,
+   "p50": 0.415,
+   "p99": 0.467,
+   "cpuMsPerRequest": 0.5271238848337318,
+   "serverPercent": 63.4114353396163,
+   "driverPercent": 6.498234570418678,
    "steal": [
     0,
-    1626
+    1658
+   ]
+  },
+  {
+   "kind": "capacity",
+   "round": 3,
+   "arm": "rust-reload",
+   "concurrency": 16,
+   "requests": 21592,
+   "bytesPerRequest": 26080.28316042979,
+   "rps": 5396.55642115734,
+   "p50": 2.964,
+   "p99": 5.831,
+   "cpuMsPerRequest": 0.366468692108192,
+   "serverPercent": 98.88344867747978,
+   "driverPercent": 8.35034128370658,
+   "steal": [
+    0,
+    1643
+   ]
+  },
+  {
+   "kind": "capacity",
+   "round": 3,
+   "arm": "cached",
+   "concurrency": 16,
+   "requests": 160275,
+   "bytesPerRequest": 26077.928497894245,
+   "rps": 39096.46966989675,
+   "p50": 0.326,
+   "p99": 0.542,
+   "cpuMsPerRequest": 0.05126801435033557,
+   "serverPercent": 100.21991840418629,
+   "driverPercent": 52.32121186249438,
+   "steal": [
+    0,
+    1659
    ]
   },
   {
    "kind": "capacity",
    "round": 3,
    "arm": "nette",
-   "concurrency": 1,
-   "requests": 3258,
-   "bytesPerRequest": 25521.532228360957,
-   "rps": 814.0852235785868,
-   "p50": 1.214,
-   "p99": 1.42,
-   "cpuMsPerRequest": 1.2851767955801017,
-   "serverPercent": 52.31217194839194,
-   "driverPercent": 2.158387801414992,
+   "concurrency": 64,
+   "requests": 3115,
+   "bytesPerRequest": 26155.92937399679,
+   "rps": 776.8145665075464,
+   "p50": 81.71,
+   "p99": 95.333,
+   "cpuMsPerRequest": 2.6002430176565228,
+   "serverPercent": 100.99533262875629,
+   "driverPercent": 2.9847260550338888,
    "steal": [
     0,
-    1639
+    1689
    ]
   },
   {
@@ -979,32 +1780,284 @@
    "round": 3,
    "arm": "nette",
    "concurrency": 16,
-   "requests": 5425,
-   "bytesPerRequest": 25502.001843317972,
-   "rps": 1355.0805654719975,
-   "p50": 11.698,
-   "p99": 18.242,
-   "cpuMsPerRequest": 1.4807518894009193,
-   "serverPercent": 100.32690538065631,
-   "driverPercent": 2.952314652454964,
+   "requests": 3087,
+   "bytesPerRequest": 26150.339164237124,
+   "rps": 771.3172909997492,
+   "p50": 20.678,
+   "p99": 32.061,
+   "cpuMsPerRequest": 2.5921298995788677,
+   "serverPercent": 99.9677306031312,
+   "driverPercent": 2.8073125976328956,
    "steal": [
     0,
-    1648
+    1673
    ]
   },
   {
    "kind": "capacity",
    "round": 3,
-   "arm": "floor",
+   "arm": "rust-reload",
    "concurrency": 64,
-   "requests": 41715,
-   "bytesPerRequest": 25454.36073354908,
-   "rps": 10173.809592330583,
-   "p50": 6.237,
-   "p99": 7.357,
-   "cpuMsPerRequest": 0.19594579887330693,
-   "serverPercent": 99.67576240770647,
-   "driverPercent": 12.228180147767215,
+   "requests": 24997,
+   "bytesPerRequest": 26081.545545465455,
+   "rps": 6240.514839353615,
+   "p50": 10.363,
+   "p99": 16.41,
+   "cpuMsPerRequest": 0.32188310597271647,
+   "serverPercent": 100.43581496799847,
+   "driverPercent": 9.856241226343421,
+   "steal": [
+    0,
+    1651
+   ]
+  },
+  {
+   "kind": "capacity",
+   "round": 3,
+   "arm": "elixir-reload",
+   "concurrency": 16,
+   "requests": 9938,
+   "bytesPerRequest": 26156.428456429865,
+   "rps": 2481.8295514026904,
+   "p50": 6.12,
+   "p99": 13.781,
+   "cpuMsPerRequest": 0.8059790702354589,
+   "serverPercent": 100.01513371612131,
+   "driverPercent": 4.534808046541721,
+   "steal": [
+    0,
+    1669
+   ]
+  },
+  {
+   "kind": "capacity",
+   "round": 3,
+   "arm": "rust",
+   "concurrency": 64,
+   "requests": 36851,
+   "bytesPerRequest": 26081.84586578383,
+   "rps": 9196.077511471702,
+   "p50": 6.985,
+   "p99": 11.937,
+   "cpuMsPerRequest": 0.21763721472958528,
+   "serverPercent": 100.07043480170384,
+   "driverPercent": 13.359841108070839,
+   "steal": [
+    0,
+    1631
+   ]
+  },
+  {
+   "kind": "capacity",
+   "round": 3,
+   "arm": "elixir",
+   "concurrency": 1,
+   "requests": 7533,
+   "bytesPerRequest": 26157,
+   "rps": 1837.1468010281972,
+   "p50": 0.544,
+   "p99": 0.611,
+   "cpuMsPerRequest": 0.5853139519447786,
+   "serverPercent": 53.7653827206261,
+   "driverPercent": 3.752969236997546,
+   "steal": [
+    0,
+    1657
+   ]
+  },
+  {
+   "kind": "capacity",
+   "round": 3,
+   "arm": "nette",
+   "concurrency": 1,
+   "requests": 2126,
+   "bytesPerRequest": 26180.371589840077,
+   "rps": 531.3339581380819,
+   "p50": 1.864,
+   "p99": 2.036,
+   "cpuMsPerRequest": 2.0206462841015878,
+   "serverPercent": 53.681899406435186,
+   "driverPercent": 2.3906529209619767,
+   "steal": [
+    0,
+    1666
+   ]
+  },
+  {
+   "kind": "capacity",
+   "round": 3,
+   "arm": "rust",
+   "concurrency": 16,
+   "requests": 30759,
+   "bytesPerRequest": 26081.446015800255,
+   "rps": 7687.499484525904,
+   "p50": 2.075,
+   "p99": 4.751,
+   "cpuMsPerRequest": 0.25610728567248675,
+   "serverPercent": 98.4412313295285,
+   "driverPercent": 12.175048254623444,
+   "steal": [
+    0,
+    1650
+   ]
+  },
+  {
+   "kind": "capacity",
+   "round": 3,
+   "arm": "rust",
+   "concurrency": 1,
+   "requests": 16652,
+   "bytesPerRequest": 26081.65889983185,
+   "rps": 4062.1678539863865,
+   "p50": 0.243,
+   "p99": 0.286,
+   "cpuMsPerRequest": 0.24831269517175164,
+   "serverPercent": 50.43439240317051,
+   "driverPercent": 6.799715755585886,
+   "steal": [
+    0,
+    1670
+   ]
+  },
+  {
+   "kind": "capacity",
+   "round": 3,
+   "arm": "static-aa",
+   "concurrency": 1,
+   "requests": 52184,
+   "bytesPerRequest": 26172.89115437682,
+   "rps": 12729.847863388808,
+   "p50": 0.075,
+   "p99": 0.102,
+   "cpuMsPerRequest": 0.050743503755941034,
+   "serverPercent": 32.2978541434214,
+   "driverPercent": 19.236611631818228,
+   "steal": [
+    0,
+    1665
+   ]
+  },
+  {
+   "kind": "capacity",
+   "round": 3,
+   "arm": "cached",
+   "concurrency": 1,
+   "requests": 48945,
+   "bytesPerRequest": 26078,
+   "rps": 11939.132742568443,
+   "p50": 0.08,
+   "p99": 0.107,
+   "cpuMsPerRequest": 0.055605271222802746,
+   "serverPercent": 33.19393571577815,
+   "driverPercent": 18.51098561205826,
+   "steal": [
+    0,
+    1667
+   ]
+  },
+  {
+   "kind": "capacity",
+   "round": 3,
+   "arm": "static",
+   "concurrency": 16,
+   "requests": 183993,
+   "bytesPerRequest": 26172.937715021766,
+   "rps": 44879.00136520286,
+   "p50": 0.347,
+   "p99": 0.397,
+   "cpuMsPerRequest": 0.04466054143364139,
+   "serverPercent": 100.21602499855453,
+   "driverPercent": 56.854198919594786,
+   "steal": [
+    0,
+    1666
+   ]
+  },
+  {
+   "kind": "capacity",
+   "round": 3,
+   "arm": "elixir-reload",
+   "concurrency": 64,
+   "requests": 10694,
+   "bytesPerRequest": 26155.39723209276,
+   "rps": 2667.3650603611695,
+   "p50": 23.657,
+   "p99": 35.581,
+   "cpuMsPerRequest": 0.7540950065457287,
+   "serverPercent": 100.57233363264521,
+   "driverPercent": 4.9610520802154685,
+   "steal": [
+    0,
+    1668
+   ]
+  },
+  {
+   "kind": "capacity",
+   "round": 3,
+   "arm": "elixir",
+   "concurrency": 64,
+   "requests": 17733,
+   "bytesPerRequest": 26155.392826932835,
+   "rps": 4423.8625636399565,
+   "p50": 14.146,
+   "p99": 23.692,
+   "cpuMsPerRequest": 0.45381108667455916,
+   "serverPercent": 100.37989386521748,
+   "driverPercent": 7.453234236949105,
+   "steal": [
+    0,
+    1659
+   ]
+  },
+  {
+   "kind": "capacity",
+   "round": 4,
+   "arm": "elixir-reload",
+   "concurrency": 1,
+   "requests": 5399,
+   "bytesPerRequest": 26155.94795332469,
+   "rps": 1317.0997556083469,
+   "p50": 0.763,
+   "p99": 0.824,
+   "cpuMsPerRequest": 0.8651770698277335,
+   "serverPercent": 56.97622536140267,
+   "driverPercent": 3.044503285796641,
+   "steal": [
+    0,
+    1667
+   ]
+  },
+  {
+   "kind": "capacity",
+   "round": 4,
+   "arm": "floor",
+   "concurrency": 1,
+   "requests": 9861,
+   "bytesPerRequest": 26125.227664537066,
+   "rps": 2405.496269907366,
+   "p50": 0.415,
+   "p99": 0.465,
+   "cpuMsPerRequest": 0.528027583409386,
+   "serverPercent": 63.50841911497393,
+   "driverPercent": 6.4716899849293945,
+   "steal": [
+    0,
+    1659
+   ]
+  },
+  {
+   "kind": "capacity",
+   "round": 4,
+   "arm": "static-aa",
+   "concurrency": 16,
+   "requests": 180859,
+   "bytesPerRequest": 26172.88925074229,
+   "rps": 44116.38437813751,
+   "p50": 0.338,
+   "p99": 0.442,
+   "cpuMsPerRequest": 0.04542200830481251,
+   "serverPercent": 100.19273888010314,
+   "driverPercent": 58.49057271120917,
    "steal": [
     0,
     1660
@@ -1012,89 +2065,53 @@
   },
   {
    "kind": "capacity",
-   "round": 3,
-   "arm": "cached",
-   "concurrency": 1,
-   "requests": 88812,
-   "bytesPerRequest": 25429.666666666668,
-   "rps": 21665.246906532946,
-   "p50": 0.044,
-   "p99": 0.06,
-   "cpuMsPerRequest": 0.023584425528081876,
-   "serverPercent": 25.548120110731627,
-   "driverPercent": 22.14174475347393,
-   "steal": [
-    0,
-    1632
-   ]
-  },
-  {
-   "kind": "capacity",
-   "round": 3,
-   "arm": "cached",
+   "round": 4,
+   "arm": "rust-reload",
    "concurrency": 64,
-   "requests": 524729,
-   "bytesPerRequest": 25429.63923282304,
-   "rps": 130942.62499625685,
-   "p50": 0.485,
-   "p99": 0.525,
-   "cpuMsPerRequest": 0.015282341932692897,
-   "serverPercent": 100.05549843785886,
-   "driverPercent": 73.0873127177266,
+   "requests": 23840,
+   "bytesPerRequest": 26081.761744966443,
+   "rps": 5950.055968961872,
+   "p50": 10.773,
+   "p99": 17.63,
+   "cpuMsPerRequest": 0.3372789429530176,
+   "serverPercent": 100.34142938613766,
+   "driverPercent": 9.287078969272786,
    "steal": [
     0,
-    1619
+    1647
    ]
   },
   {
    "kind": "capacity",
-   "round": 3,
-   "arm": "static-aa",
+   "round": 4,
+   "arm": "elixir",
    "concurrency": 16,
-   "requests": 569993,
-   "bytesPerRequest": 25524.661613388234,
-   "rps": 139027.73539818884,
-   "p50": 0.111,
-   "p99": 0.133,
-   "cpuMsPerRequest": 0.014398066292042174,
-   "serverPercent": 100.08652753478107,
-   "driverPercent": 74.88872156573481,
+   "requests": 15858,
+   "bytesPerRequest": 26156.277336360195,
+   "rps": 3868.168108468722,
+   "p50": 3.72,
+   "p99": 10.064,
+   "cpuMsPerRequest": 0.5155449615336124,
+   "serverPercent": 99.71072893430268,
+   "driverPercent": 6.340205116821898,
    "steal": [
     0,
-    1654
+    1702
    ]
   },
   {
    "kind": "capacity",
-   "round": 3,
-   "arm": "cached",
+   "round": 4,
+   "arm": "rust",
    "concurrency": 16,
-   "requests": 530024,
-   "bytesPerRequest": 25429.661232321556,
-   "rps": 129277.07872398081,
-   "p50": 0.125,
-   "p99": 0.154,
-   "cpuMsPerRequest": 0.015478061370805797,
-   "serverPercent": 100.04792791641337,
-   "driverPercent": 75.64202066046867,
-   "steal": [
-    0,
-    1632
-   ]
-  },
-  {
-   "kind": "capacity",
-   "round": 3,
-   "arm": "floor",
-   "concurrency": 1,
-   "requests": 22457,
-   "bytesPerRequest": 25473.551364830564,
-   "rps": 5478.0318895270475,
-   "p50": 0.173,
-   "p99": 0.351,
-   "cpuMsPerRequest": 0.2119826780068572,
-   "serverPercent": 58.06239350744538,
-   "driverPercent": 7.420700018173107,
+   "requests": 30697,
+   "bytesPerRequest": 26081.256604879956,
+   "rps": 7673.045331882895,
+   "p50": 2.002,
+   "p99": 4.604,
+   "cpuMsPerRequest": 0.25831628497899145,
+   "serverPercent": 99.1036282303691,
+   "driverPercent": 11.463325257934292,
    "steal": [
     0,
     1653
@@ -1102,56 +2119,56 @@
   },
   {
    "kind": "capacity",
-   "round": 3,
-   "arm": "static-aa",
-   "concurrency": 64,
-   "requests": 576472,
-   "bytesPerRequest": 25524.671663151028,
-   "rps": 140604.12710840214,
-   "p50": 0.45,
-   "p99": 0.489,
-   "cpuMsPerRequest": 0.014201813791476382,
-   "serverPercent": 99.84168157533018,
-   "driverPercent": 75.41997309733122,
+   "round": 4,
+   "arm": "rust",
+   "concurrency": 1,
+   "requests": 16493,
+   "bytesPerRequest": 26081.655611471535,
+   "rps": 4023.0960301045543,
+   "p50": 0.245,
+   "p99": 0.296,
+   "cpuMsPerRequest": 0.24785872794518998,
+   "serverPercent": 49.85797322115293,
+   "driverPercent": 7.3080674869297075,
    "steal": [
     0,
-    1656
+    1686
    ]
   },
   {
    "kind": "capacity",
-   "round": 3,
-   "arm": "static",
-   "concurrency": 16,
-   "requests": 570008,
-   "bytesPerRequest": 25524.666655555713,
-   "rps": 139034.58180570212,
-   "p50": 0.112,
-   "p99": 0.163,
-   "cpuMsPerRequest": 0.014385563009641954,
-   "serverPercent": 100.00453685425737,
-   "driverPercent": 76.67447119426836,
+   "round": 4,
+   "arm": "cached",
+   "concurrency": 64,
+   "requests": 156401,
+   "bytesPerRequest": 26077.890409907865,
+   "rps": 39048.23774732056,
+   "p50": 1.493,
+   "p99": 1.906,
+   "cpuMsPerRequest": 0.051352862193976,
+   "serverPercent": 100.26193859778824,
+   "driverPercent": 52.956948844139596,
    "steal": [
     0,
-    1660
+    1618
    ]
   },
   {
    "kind": "capacity",
    "round": 4,
    "arm": "static",
-   "concurrency": 64,
-   "requests": 561459,
-   "bytesPerRequest": 25524.666666666668,
-   "rps": 140176.0380088306,
-   "p50": 0.453,
-   "p99": 0.499,
-   "cpuMsPerRequest": 0.014272158786304995,
-   "serverPercent": 100.03073362485773,
-   "driverPercent": 76.45069075756767,
+   "concurrency": 16,
+   "requests": 177810,
+   "bytesPerRequest": 26173,
+   "rps": 43372.577047244915,
+   "p50": 0.357,
+   "p99": 0.486,
+   "cpuMsPerRequest": 0.04621082616275767,
+   "serverPercent": 100.2141309080524,
+   "driverPercent": 62.735892203985955,
    "steal": [
     0,
-    1624
+    1639
    ]
   },
   {
@@ -1159,176 +2176,14 @@
    "round": 4,
    "arm": "nette",
    "concurrency": 1,
-   "requests": 3213,
-   "bytesPerRequest": 25521.453470277,
-   "rps": 803.1562315099711,
-   "p50": 1.233,
-   "p99": 1.429,
-   "cpuMsPerRequest": 1.3079934640522888,
-   "serverPercent": 52.526155071395465,
-   "driverPercent": 2.103954363328215,
-   "steal": [
-    0,
-    1641
-   ]
-  },
-  {
-   "kind": "capacity",
-   "round": 4,
-   "arm": "static-aa",
-   "concurrency": 64,
-   "requests": 577609,
-   "bytesPerRequest": 25524.651717684454,
-   "rps": 140892.9586328522,
-   "p50": 0.449,
-   "p99": 0.492,
-   "cpuMsPerRequest": 0.014192524700965494,
-   "serverPercent": 99.98133977944325,
-   "driverPercent": 75.6498147393791,
-   "steal": [
-    0,
-    1652
-   ]
-  },
-  {
-   "kind": "capacity",
-   "round": 4,
-   "arm": "static",
-   "concurrency": 16,
-   "requests": 573266,
-   "bytesPerRequest": 25524.68172890072,
-   "rps": 139825.95477790185,
-   "p50": 0.115,
-   "p99": 0.161,
-   "cpuMsPerRequest": 0.014301741251007331,
-   "serverPercent": 99.98773127043023,
-   "driverPercent": 76.75541616847794,
-   "steal": [
-    0,
-    1662
-   ]
-  },
-  {
-   "kind": "capacity",
-   "round": 4,
-   "arm": "static-aa",
-   "concurrency": 16,
-   "requests": 569415,
-   "bytesPerRequest": 25524.666666666668,
-   "rps": 138898.47676731704,
-   "p50": 0.112,
-   "p99": 0.159,
-   "cpuMsPerRequest": 0.014410454589359176,
-   "serverPercent": 100.07950959932914,
-   "driverPercent": 77.76929165838297,
-   "steal": [
-    0,
-    1641
-   ]
-  },
-  {
-   "kind": "capacity",
-   "round": 4,
-   "arm": "static-aa",
-   "concurrency": 1,
-   "requests": 90114,
-   "bytesPerRequest": 25524.666666666668,
-   "rps": 21978.424004027205,
-   "p50": 0.044,
-   "p99": 0.06,
-   "cpuMsPerRequest": 0.022689537696695326,
-   "serverPercent": 24.934013997666437,
-   "driverPercent": 22.574212606875086,
-   "steal": [
-    0,
-    1615
-   ]
-  },
-  {
-   "kind": "capacity",
-   "round": 4,
-   "arm": "cached",
-   "concurrency": 16,
-   "requests": 531841,
-   "bytesPerRequest": 25429.650431237907,
-   "rps": 129722.18956516903,
-   "p50": 0.12,
-   "p99": 0.161,
-   "cpuMsPerRequest": 0.015412365725846661,
-   "serverPercent": 99.96629141679972,
-   "driverPercent": 75.66024431161578,
-   "steal": [
-    0,
-    1656
-   ]
-  },
-  {
-   "kind": "capacity",
-   "round": 4,
-   "arm": "static",
-   "concurrency": 1,
-   "requests": 89845,
-   "bytesPerRequest": 25524.570560409593,
-   "rps": 21915.23734047149,
-   "p50": 0.044,
-   "p99": 0.06,
-   "cpuMsPerRequest": 0.022717190717346406,
-   "serverPercent": 24.892631313970114,
-   "driverPercent": 22.655725756703298,
-   "steal": [
-    0,
-    1619
-   ]
-  },
-  {
-   "kind": "capacity",
-   "round": 4,
-   "arm": "nette",
-   "concurrency": 64,
-   "requests": 5419,
-   "bytesPerRequest": 25510.952389739803,
-   "rps": 1352.732061946591,
-   "p50": 47.038,
-   "p99": 53.913,
-   "cpuMsPerRequest": 1.4930175309097637,
-   "serverPercent": 100.98263415549864,
-   "driverPercent": 3.1275594631706927,
-   "steal": [
-    0,
-    1656
-   ]
-  },
-  {
-   "kind": "capacity",
-   "round": 4,
-   "arm": "cached",
-   "concurrency": 1,
-   "requests": 89165,
-   "bytesPerRequest": 25429.60213088095,
-   "rps": 21749.539653241623,
-   "p50": 0.044,
-   "p99": 0.06,
-   "cpuMsPerRequest": 0.023490629731397372,
-   "serverPercent": 25.54551914113219,
-   "driverPercent": 22.103608450232183,
-   "steal": [
-    0,
-    1625
-   ]
-  },
-  {
-   "kind": "capacity",
-   "round": 4,
-   "arm": "floor",
-   "concurrency": 16,
-   "requests": 37939,
-   "bytesPerRequest": 25454.23832995071,
-   "rps": 9253.543280967566,
-   "p50": 1.708,
-   "p99": 2.861,
-   "cpuMsPerRequest": 0.21529246949049785,
-   "serverPercent": 99.61090922483554,
-   "driverPercent": 10.566561535123736,
+   "requests": 2119,
+   "bytesPerRequest": 26175.05615856536,
+   "rps": 529.5135721900172,
+   "p50": 1.87,
+   "p99": 2.09,
+   "cpuMsPerRequest": 2.027654082114212,
+   "serverPercent": 53.68351780929833,
+   "driverPercent": 2.4262166942457517,
    "steal": [
     0,
     1663
@@ -1338,36 +2193,18 @@
    "kind": "capacity",
    "round": 4,
    "arm": "floor",
-   "concurrency": 64,
-   "requests": 40227,
-   "bytesPerRequest": 25453.5286001939,
-   "rps": 10044.460602452898,
-   "p50": 6.344,
-   "p99": 7.426,
-   "cpuMsPerRequest": 0.19823141173838393,
-   "serverPercent": 99.55638026874082,
-   "driverPercent": 12.12719987095784,
+   "concurrency": 16,
+   "requests": 16878,
+   "bytesPerRequest": 26104.326638227278,
+   "rps": 4116.563276977538,
+   "p50": 3.817,
+   "p99": 6.499,
+   "cpuMsPerRequest": 0.4859510605521954,
+   "serverPercent": 100.02241451387279,
+   "driverPercent": 8.883305992016858,
    "steal": [
     0,
-    1629
-   ]
-  },
-  {
-   "kind": "capacity",
-   "round": 4,
-   "arm": "cached",
-   "concurrency": 64,
-   "requests": 536243,
-   "bytesPerRequest": 25429.69888278262,
-   "rps": 130806.41714778036,
-   "p50": 0.45,
-   "p99": 0.581,
-   "cpuMsPerRequest": 0.01529660806761113,
-   "serverPercent": 100.04472479190221,
-   "driverPercent": 73.4514757351844,
-   "steal": [
-    0,
-    1661
+    1695
    ]
   },
   {
@@ -1375,143 +2212,305 @@
    "round": 4,
    "arm": "nette",
    "concurrency": 16,
-   "requests": 5438,
-   "bytesPerRequest": 25504.547995586614,
-   "rps": 1358.541209541366,
-   "p50": 11.476,
-   "p99": 19.49,
-   "cpuMsPerRequest": 1.4739814269952196,
-   "serverPercent": 100.12322553357971,
-   "driverPercent": 2.8593819911598413,
+   "requests": 3154,
+   "bytesPerRequest": 26158,
+   "rps": 769.3304020397745,
+   "p50": 20.517,
+   "p99": 33.65,
+   "cpuMsPerRequest": 2.5873535193405317,
+   "serverPercent": 99.52648616266384,
+   "driverPercent": 2.7912375364940227,
    "steal": [
     0,
-    1644
+    1710
    ]
   },
   {
    "kind": "capacity",
    "round": 4,
    "arm": "floor",
+   "concurrency": 64,
+   "requests": 18747,
+   "bytesPerRequest": 26103.129087320638,
+   "rps": 4682.074948164259,
+   "p50": 13.556,
+   "p99": 16.342,
+   "cpuMsPerRequest": 0.4233860884408126,
+   "serverPercent": 99.11626990449929,
+   "driverPercent": 10.089875259553374,
+   "steal": [
+    0,
+    1660
+   ]
+  },
+  {
+   "kind": "capacity",
+   "round": 4,
+   "arm": "rust",
+   "concurrency": 64,
+   "requests": 37155,
+   "bytesPerRequest": 26082.38352846185,
+   "rps": 9276.275728214485,
+   "p50": 6.987,
+   "p99": 11.268,
+   "cpuMsPerRequest": 0.21639833131476083,
+   "serverPercent": 100.36852942006162,
+   "driverPercent": 13.398569773297437,
+   "steal": [
+    0,
+    1626
+   ]
+  },
+  {
+   "kind": "capacity",
+   "round": 4,
+   "arm": "elixir",
+   "concurrency": 64,
+   "requests": 17356,
+   "bytesPerRequest": 26155.845932242453,
+   "rps": 4332.0567959702585,
+   "p50": 14.47,
+   "p99": 24.11,
+   "cpuMsPerRequest": 0.46393039870938474,
+   "serverPercent": 100.4886418293091,
+   "driverPercent": 7.073912287081612,
+   "steal": [
+    0,
+    1658
+   ]
+  },
+  {
+   "kind": "capacity",
+   "round": 4,
+   "arm": "elixir-reload",
+   "concurrency": 64,
+   "requests": 10833,
+   "bytesPerRequest": 26154.626696206036,
+   "rps": 2704.093132831555,
+   "p50": 23.249,
+   "p99": 34.926,
+   "cpuMsPerRequest": 0.7443133019477591,
+   "serverPercent": 100.63462442360576,
+   "driverPercent": 5.0575627616446175,
+   "steal": [
+    0,
+    1666
+   ]
+  },
+  {
+   "kind": "capacity",
+   "round": 4,
+   "arm": "static-aa",
    "concurrency": 1,
-   "requests": 22701,
-   "bytesPerRequest": 25473.25844676446,
-   "rps": 5537.20201652599,
-   "p50": 0.171,
-   "p99": 0.344,
-   "cpuMsPerRequest": 0.21119179771816202,
-   "serverPercent": 58.47058240993779,
-   "driverPercent": 7.481979274702483,
+   "requests": 52301,
+   "bytesPerRequest": 26172.891397870022,
+   "rps": 12757.956433997377,
+   "p50": 0.075,
+   "p99": 0.102,
+   "cpuMsPerRequest": 0.050856866981510256,
+   "serverPercent": 32.44148466598538,
+   "driverPercent": 19.03459242767571,
    "steal": [
     0,
-    1649
+    1668
+   ]
+  },
+  {
+   "kind": "capacity",
+   "round": 4,
+   "arm": "cached",
+   "concurrency": 1,
+   "requests": 48131,
+   "bytesPerRequest": 26077.881988739067,
+   "rps": 12032.340900409385,
+   "p50": 0.079,
+   "p99": 0.106,
+   "cpuMsPerRequest": 0.05571421744821531,
+   "serverPercent": 33.51862286682316,
+   "driverPercent": 18.036386762850054,
+   "steal": [
+    0,
+    1627
+   ]
+  },
+  {
+   "kind": "capacity",
+   "round": 4,
+   "arm": "elixir",
+   "concurrency": 1,
+   "requests": 7385,
+   "bytesPerRequest": 26156.23087339201,
+   "rps": 1846.1738453288801,
+   "p50": 0.543,
+   "p99": 0.605,
+   "cpuMsPerRequest": 0.5828220717671052,
+   "serverPercent": 53.79954326884106,
+   "driverPercent": 3.6861229474281574,
+   "steal": [
+    0,
+    1618
+   ]
+  },
+  {
+   "kind": "capacity",
+   "round": 4,
+   "arm": "static-aa",
+   "concurrency": 64,
+   "requests": 177049,
+   "bytesPerRequest": 26173.112567707245,
+   "rps": 44183.79063378206,
+   "p50": 1.41,
+   "p99": 1.633,
+   "cpuMsPerRequest": 0.045355969251449954,
+   "serverPercent": 100.19993246991609,
+   "driverPercent": 58.0772443333749,
+   "steal": [
+    0,
+    1628
+   ]
+  },
+  {
+   "kind": "capacity",
+   "round": 4,
+   "arm": "elixir-reload",
+   "concurrency": 16,
+   "requests": 9840,
+   "bytesPerRequest": 26155.268292682926,
+   "rps": 2458.540241731472,
+   "p50": 6.161,
+   "p99": 14.197,
+   "cpuMsPerRequest": 0.8132652439024368,
+   "serverPercent": 99.97226646678509,
+   "driverPercent": 4.821387301289922,
+   "steal": [
+    0,
+    1672
+   ]
+  },
+  {
+   "kind": "capacity",
+   "round": 4,
+   "arm": "nette",
+   "concurrency": 64,
+   "requests": 3119,
+   "bytesPerRequest": 26148.692529656942,
+   "rps": 778.2860439513275,
+   "p50": 81.369,
+   "p99": 95.094,
+   "cpuMsPerRequest": 2.5995610772683495,
+   "serverPercent": 101.16010534185176,
+   "driverPercent": 3.002152950300445,
+   "steal": [
+    0,
+    1690
+   ]
+  },
+  {
+   "kind": "capacity",
+   "round": 4,
+   "arm": "static",
+   "concurrency": 1,
+   "requests": 52274,
+   "bytesPerRequest": 26172.891341776027,
+   "rps": 12750.88190713424,
+   "p50": 0.075,
+   "p99": 0.102,
+   "cpuMsPerRequest": 0.05083058499445171,
+   "serverPercent": 32.40673932674017,
+   "driverPercent": 19.12463978526855,
+   "steal": [
+    0,
+    1664
+   ]
+  },
+  {
+   "kind": "capacity",
+   "round": 4,
+   "arm": "rust-reload",
+   "concurrency": 1,
+   "requests": 13554,
+   "bytesPerRequest": 26082,
+   "rps": 3306.1818575648854,
+   "p50": 0.3,
+   "p99": 0.346,
+   "cpuMsPerRequest": 0.30548701490335123,
+   "serverPercent": 50.49978131975568,
+   "driverPercent": 5.716030835256184,
+   "steal": [
+    0,
+    1681
+   ]
+  },
+  {
+   "kind": "capacity",
+   "round": 4,
+   "arm": "cached",
+   "concurrency": 16,
+   "requests": 160768,
+   "bytesPerRequest": 26077.946693371814,
+   "rps": 39213.33323576831,
+   "p50": 0.399,
+   "p99": 0.442,
+   "cpuMsPerRequest": 0.05113067899084346,
+   "serverPercent": 100.25021769195213,
+   "driverPercent": 48.978530817131514,
+   "steal": [
+    0,
+    1669
+   ]
+  },
+  {
+   "kind": "capacity",
+   "round": 4,
+   "arm": "static",
+   "concurrency": 64,
+   "requests": 178528,
+   "bytesPerRequest": 26172.951996325508,
+   "rps": 44572.629257828565,
+   "p50": 1.267,
+   "p99": 1.731,
+   "cpuMsPerRequest": 0.0449875145635417,
+   "serverPercent": 100.26059039359538,
+   "driverPercent": 58.05453386089743,
+   "steal": [
+    0,
+    1628
+   ]
+  },
+  {
+   "kind": "capacity",
+   "round": 4,
+   "arm": "rust-reload",
+   "concurrency": 16,
+   "requests": 22396,
+   "bytesPerRequest": 26080.981068047866,
+   "rps": 5597.4047396492,
+   "p50": 2.91,
+   "p99": 5.491,
+   "cpuMsPerRequest": 0.353796168958744,
+   "serverPercent": 99.01701764997013,
+   "driverPercent": 8.751255892070741,
+   "steal": [
+    0,
+    1643
    ]
   },
   {
    "kind": "latency",
    "round": 0,
    "arm": "cached",
-   "load": 0.5,
-   "rate": 678,
-   "requests": 3390,
-   "rps": 677.8271818595404,
-   "p50": 0.085002,
-   "p99": 0.40256,
-   "cpuMsPerRequest": 0.05839292035397834,
-   "serverPercent": 1.9790154322042866,
-   "driverPercent": 2.0940461040994665,
-   "steal": [
-    0,
-    2042
-   ]
-  },
-  {
-   "kind": "latency",
-   "round": 0,
-   "arm": "static",
-   "load": 0.25,
-   "rate": 339,
-   "requests": 1695,
-   "rps": 338.8853556941623,
-   "p50": 0.254645,
-   "p99": 0.549244,
-   "cpuMsPerRequest": 0.08480589970499387,
-   "serverPercent": 1.4369738743245153,
-   "driverPercent": 1.8823931897721136,
-   "steal": [
-    0,
-    2047
-   ]
-  },
-  {
-   "kind": "latency",
-   "round": 0,
-   "arm": "static",
    "load": 0.75,
-   "rate": 1016,
-   "requests": 5079,
-   "rps": 1015.5151581532897,
-   "p50": 0.066657,
-   "p99": 0.291418,
-   "cpuMsPerRequest": 0.03730379996062976,
-   "serverPercent": 1.8941287158368805,
-   "driverPercent": 2.6230942482942945,
+   "rate": 578,
+   "requests": 2890,
+   "rps": 577.7566355011729,
+   "p50": 0.107723,
+   "p99": 0.215777,
+   "cpuMsPerRequest": 0.07821141868509371,
+   "serverPercent": 2.2593583058636657,
+   "driverPercent": 3.408074439978452,
    "steal": [
     0,
-    2034
-   ]
-  },
-  {
-   "kind": "latency",
-   "round": 0,
-   "arm": "floor",
-   "load": 0.5,
-   "rate": 678,
-   "requests": 3390,
-   "rps": 677.7985617919879,
-   "p50": 0.228743,
-   "p99": 0.401973,
-   "cpuMsPerRequest": 0.26448613569321966,
-   "serverPercent": 8.963416119339243,
-   "driverPercent": 2.4907697561803004,
-   "steal": [
-    0,
-    2019
-   ]
-  },
-  {
-   "kind": "latency",
-   "round": 0,
-   "arm": "cached",
-   "load": 0.75,
-   "rate": 1016,
-   "requests": 5080,
-   "rps": 1015.7395345206065,
-   "p50": 0.067681,
-   "p99": 0.292888,
-   "cpuMsPerRequest": 0.0383269685039388,
-   "serverPercent": 1.9465108573888372,
-   "driverPercent": 2.6746741349164562,
-   "steal": [
-    0,
-    2035
-   ]
-  },
-  {
-   "kind": "latency",
-   "round": 0,
-   "arm": "nette",
-   "load": 0.25,
-   "rate": 339,
-   "requests": 1695,
-   "rps": 338.8777700415726,
-   "p50": 1.2748519999999999,
-   "p99": 1.5062630000000001,
-   "cpuMsPerRequest": 1.3509817109144269,
-   "serverPercent": 22.890883478081474,
-   "driverPercent": 1.8019600503086857,
-   "steal": [
-    0,
-    2034
+    2064
    ]
   },
   {
@@ -1519,53 +2518,35 @@
    "round": 0,
    "arm": "static",
    "load": 0.5,
-   "rate": 678,
-   "requests": 3390,
-   "rps": 677.7459127861981,
-   "p50": 0.085701,
-   "p99": 0.37747200000000003,
-   "cpuMsPerRequest": 0.05495162241887773,
-   "serverPercent": 1.8621618747682398,
-   "driverPercent": 2.0769713426128464,
+   "rate": 386,
+   "requests": 1930,
+   "rps": 385.84546333575935,
+   "p50": 0.109777,
+   "p99": 0.24958,
+   "cpuMsPerRequest": 0.08384766839379229,
+   "serverPercent": 1.6176121230512943,
+   "driverPercent": 2.6919318425330916,
    "steal": [
     0,
-    2052
+    2071
    ]
   },
   {
    "kind": "latency",
    "round": 0,
-   "arm": "nette",
-   "load": 0.5,
-   "rate": 678,
-   "requests": 3390,
-   "rps": 677.7529118920128,
-   "p50": 1.301226,
-   "p99": 2.424708,
-   "cpuMsPerRequest": 1.3127471976401404,
-   "serverPercent": 44.48591178893423,
-   "driverPercent": 2.6189851976139717,
+   "arm": "elixir-reload",
+   "load": 0.75,
+   "rate": 578,
+   "requests": 2890,
+   "rps": 577.8362004255637,
+   "p50": 1.165606,
+   "p99": 1.934315,
+   "cpuMsPerRequest": 1.2132916955017137,
+   "serverPercent": 35.054193166830004,
+   "driverPercent": 3.2550972756219716,
    "steal": [
     0,
-    2035
-   ]
-  },
-  {
-   "kind": "latency",
-   "round": 0,
-   "arm": "floor",
-   "load": 0.25,
-   "rate": 339,
-   "requests": 1695,
-   "rps": 338.90767178966354,
-   "p50": 0.28136300000000003,
-   "p99": 0.565206,
-   "cpuMsPerRequest": 0.30130206489676986,
-   "serverPercent": 5.105679065979119,
-   "driverPercent": 2.149814328662381,
-   "steal": [
-    0,
-    2045
+    2024
    ]
   },
   {
@@ -1573,14 +2554,14 @@
    "round": 0,
    "arm": "nette",
    "load": 0.75,
-   "rate": 1016,
-   "requests": 5079,
-   "rps": 1015.596120500644,
-   "p50": 1.587619,
-   "p99": 4.065122,
-   "cpuMsPerRequest": 1.4161449104154302,
-   "serverPercent": 71.91156385423216,
-   "driverPercent": 3.352017087262381,
+   "rate": 578,
+   "requests": 2889,
+   "rps": 577.6339272422214,
+   "p50": 2.323318,
+   "p99": 4.810693,
+   "cpuMsPerRequest": 2.2638106611283932,
+   "serverPercent": 65.38269213602018,
+   "driverPercent": 4.331524664135172,
    "steal": [
     0,
     2009
@@ -1589,16 +2570,16 @@
   {
    "kind": "latency",
    "round": 0,
-   "arm": "cached",
-   "load": 0.25,
-   "rate": 339,
-   "requests": 1695,
-   "rps": 338.86236508644254,
-   "p50": 0.256521,
-   "p99": 0.5465859999999999,
-   "cpuMsPerRequest": 0.0874188790560693,
-   "serverPercent": 1.4811484055072661,
-   "driverPercent": 1.9510075639401077,
+   "arm": "floor",
+   "load": 0.75,
+   "rate": 578,
+   "requests": 2890,
+   "rps": 577.8319193267752,
+   "p50": 0.441613,
+   "p99": 0.755543,
+   "cpuMsPerRequest": 0.5487435986159178,
+   "serverPercent": 15.854078340325865,
+   "driverPercent": 4.636171423038587,
    "steal": [
     0,
     2043
@@ -1607,70 +2588,52 @@
   {
    "kind": "latency",
    "round": 0,
-   "arm": "floor",
-   "load": 0.75,
-   "rate": 1016,
-   "requests": 5080,
-   "rps": 1015.6860388508844,
-   "p50": 0.237389,
-   "p99": 0.402389,
-   "cpuMsPerRequest": 0.26055236220473244,
-   "serverPercent": 13.231969834048277,
-   "driverPercent": 3.2907527875079188,
-   "steal": [
-    0,
-    2013
-   ]
-  },
-  {
-   "kind": "latency",
-   "round": 1,
-   "arm": "static",
+   "arm": "rust",
    "load": 0.25,
-   "rate": 339,
-   "requests": 1695,
-   "rps": 338.88399634810287,
-   "p50": 0.24586999999999998,
-   "p99": 0.5160250000000001,
-   "cpuMsPerRequest": 0.08325722713864205,
-   "serverPercent": 1.4107270928802373,
-   "driverPercent": 1.9523117026190246,
+   "rate": 193,
+   "requests": 965,
+   "rps": 192.941418663406,
+   "p50": 0.323319,
+   "p99": 0.605951,
+   "cpuMsPerRequest": 0.341166839378303,
+   "serverPercent": 3.291260699528008,
+   "driverPercent": 1.9071809371466253,
    "steal": [
     0,
-    2045
+    2069
    ]
   },
   {
    "kind": "latency",
-   "round": 1,
-   "arm": "nette",
+   "round": 0,
+   "arm": "rust",
    "load": 0.5,
-   "rate": 678,
-   "requests": 3389,
-   "rps": 677.6288451839123,
-   "p50": 1.329536,
-   "p99": 2.500973,
-   "cpuMsPerRequest": 1.3467388610209337,
-   "serverPercent": 45.62945495789563,
-   "driverPercent": 2.620198192960727,
+   "rate": 386,
+   "requests": 1930,
+   "rps": 385.818574988209,
+   "p50": 0.287161,
+   "p99": 0.47735,
+   "cpuMsPerRequest": 0.2971222797927998,
+   "serverPercent": 5.731764729345297,
+   "driverPercent": 2.656960606785912,
    "steal": [
     0,
-    2034
+    2058
    ]
   },
   {
    "kind": "latency",
-   "round": 1,
-   "arm": "floor",
-   "load": 0.25,
-   "rate": 339,
-   "requests": 1695,
-   "rps": 338.874992133052,
-   "p50": 0.292128,
-   "p99": 0.593492,
-   "cpuMsPerRequest": 0.3148041297935081,
-   "serverPercent": 5.333962350361367,
-   "driverPercent": 2.146468187632936,
+   "round": 0,
+   "arm": "elixir",
+   "load": 0.75,
+   "rate": 578,
+   "requests": 2890,
+   "rps": 577.8040479264969,
+   "p50": 0.9415950000000001,
+   "p99": 1.651532,
+   "cpuMsPerRequest": 0.9289245674740713,
+   "serverPercent": 26.836818765244434,
+   "driverPercent": 3.31420604534982,
    "steal": [
     0,
     2039
@@ -1678,17 +2641,503 @@
   },
   {
    "kind": "latency",
-   "round": 1,
+   "round": 0,
+   "arm": "rust",
+   "load": 0.75,
+   "rate": 578,
+   "requests": 2890,
+   "rps": 577.743322969639,
+   "p50": 0.279346,
+   "p99": 0.500073,
+   "cpuMsPerRequest": 0.2819460207611823,
+   "serverPercent": 8.144621546631614,
+   "driverPercent": 3.3842864454624006,
+   "steal": [
+    0,
+    2058
+   ]
+  },
+  {
+   "kind": "latency",
+   "round": 0,
+   "arm": "elixir",
+   "load": 0.25,
+   "rate": 193,
+   "requests": 965,
+   "rps": 192.94571217699558,
+   "p50": 0.9898350000000001,
+   "p99": 1.304157,
+   "cpuMsPerRequest": 1.0681305699480914,
+   "serverPercent": 10.304560675832736,
+   "driverPercent": 1.8192781220857213,
+   "steal": [
+    0,
+    2062
+   ]
+  },
+  {
+   "kind": "latency",
+   "round": 0,
+   "arm": "floor",
+   "load": 0.25,
+   "rate": 193,
+   "requests": 965,
+   "rps": 192.9255811178503,
+   "p50": 0.45482500000000003,
+   "p99": 0.6159009999999999,
+   "cpuMsPerRequest": 0.5926891191711312,
+   "serverPercent": 5.717244636915866,
+   "driverPercent": 2.223652251049129,
+   "steal": [
+    0,
+    2059
+   ]
+  },
+  {
+   "kind": "latency",
+   "round": 0,
+   "arm": "elixir",
+   "load": 0.5,
+   "rate": 386,
+   "requests": 1930,
+   "rps": 385.8865425648828,
+   "p50": 0.946443,
+   "p99": 1.2552660000000002,
+   "cpuMsPerRequest": 0.9667704663212332,
+   "serverPercent": 18.65318563512701,
+   "driverPercent": 2.5257273916940006,
+   "steal": [
+    0,
+    2046
+   ]
+  },
+  {
+   "kind": "latency",
+   "round": 0,
+   "arm": "cached",
+   "load": 0.25,
+   "rate": 193,
+   "requests": 965,
+   "rps": 192.9354671378872,
+   "p50": 0.13318100000000002,
+   "p99": 0.295266,
+   "cpuMsPerRequest": 0.11905803108802407,
+   "serverPercent": 1.148525842224251,
+   "driverPercent": 1.8936366183174909,
+   "steal": [
+    0,
+    2073
+   ]
+  },
+  {
+   "kind": "latency",
+   "round": 0,
+   "arm": "static",
+   "load": 0.25,
+   "rate": 193,
+   "requests": 965,
+   "rps": 192.94664164816407,
+   "p50": 0.12312200000000001,
+   "p99": 0.279617,
+   "cpuMsPerRequest": 0.11155854922270603,
+   "serverPercent": 1.0762423709831266,
+   "driverPercent": 1.9116513431438922,
+   "steal": [
+    0,
+    2073
+   ]
+  },
+  {
+   "kind": "latency",
+   "round": 0,
+   "arm": "nette",
+   "load": 0.5,
+   "rate": 386,
+   "requests": 1930,
+   "rps": 385.89065957952704,
+   "p50": 1.938533,
+   "p99": 2.762245,
+   "cpuMsPerRequest": 2.0790046632124275,
+   "serverPercent": 40.113424037797806,
+   "driverPercent": 3.5570321305967987,
+   "steal": [
+    0,
+    2038
+   ]
+  },
+  {
+   "kind": "latency",
+   "round": 0,
+   "arm": "rust-reload",
+   "load": 0.75,
+   "rate": 578,
+   "requests": 2890,
+   "rps": 577.7379991682576,
+   "p50": 0.342325,
+   "p99": 0.5833499999999999,
+   "cpuMsPerRequest": 0.34187993079587775,
+   "serverPercent": 9.87585135868964,
+   "driverPercent": 3.3583869909783064,
+   "steal": [
+    0,
+    2049
+   ]
+  },
+  {
+   "kind": "latency",
+   "round": 0,
+   "arm": "rust-reload",
+   "load": 0.25,
+   "rate": 193,
+   "requests": 965,
+   "rps": 192.89603571095464,
+   "p50": 0.384354,
+   "p99": 0.648522,
+   "cpuMsPerRequest": 0.4100093264248946,
+   "serverPercent": 3.954458683594046,
+   "driverPercent": 1.9314690050351495,
+   "steal": [
+    0,
+    2069
+   ]
+  },
+  {
+   "kind": "latency",
+   "round": 0,
+   "arm": "rust-reload",
+   "load": 0.5,
+   "rate": 386,
+   "requests": 1930,
+   "rps": 385.8191321576911,
+   "p50": 0.346263,
+   "p99": 0.5283650000000001,
+   "cpuMsPerRequest": 0.35578445595858255,
+   "serverPercent": 6.86342250165683,
+   "driverPercent": 2.6290875121685375,
+   "steal": [
+    0,
+    2062
+   ]
+  },
+  {
+   "kind": "latency",
+   "round": 0,
+   "arm": "nette",
+   "load": 0.25,
+   "rate": 193,
+   "requests": 965,
+   "rps": 192.94649558946935,
+   "p50": 1.934105,
+   "p99": 2.2897149999999997,
+   "cpuMsPerRequest": 2.0998715025904664,
+   "serverPercent": 20.258142380651194,
+   "driverPercent": 2.1494339580943977,
+   "steal": [
+    0,
+    2060
+   ]
+  },
+  {
+   "kind": "latency",
+   "round": 0,
+   "arm": "cached",
+   "load": 0.5,
+   "rate": 386,
+   "requests": 1930,
+   "rps": 385.8693298275381,
+   "p50": 0.11552799999999999,
+   "p99": 0.248147,
+   "cpuMsPerRequest": 0.08889119170984429,
+   "serverPercent": 1.7150192286324413,
+   "driverPercent": 2.6774633081094263,
+   "steal": [
+    0,
+    2069
+   ]
+  },
+  {
+   "kind": "latency",
+   "round": 0,
+   "arm": "floor",
+   "load": 0.5,
+   "rate": 386,
+   "requests": 1930,
+   "rps": 385.83246945826585,
+   "p50": 0.43618900000000005,
+   "p99": 0.5664990000000001,
+   "cpuMsPerRequest": 0.5525466321243556,
+   "serverPercent": 10.659521578169405,
+   "driverPercent": 3.607293693598789,
+   "steal": [
+    0,
+    2025
+   ]
+  },
+  {
+   "kind": "latency",
+   "round": 0,
+   "arm": "elixir-reload",
+   "load": 0.25,
+   "rate": 193,
+   "requests": 965,
+   "rps": 192.93712507087054,
+   "p50": 1.22576,
+   "p99": 1.5824529999999999,
+   "cpuMsPerRequest": 1.3717316062175935,
+   "serverPercent": 13.232897623623499,
+   "driverPercent": 1.8190572001823435,
+   "steal": [
+    0,
+    2056
+   ]
+  },
+  {
+   "kind": "latency",
+   "round": 0,
    "arm": "static",
    "load": 0.75,
-   "rate": 1016,
-   "requests": 5080,
-   "rps": 1015.6542938259071,
-   "p50": 0.066611,
-   "p99": 0.296511,
-   "cpuMsPerRequest": 0.03732381889762106,
-   "serverPercent": 1.8954048462674682,
-   "driverPercent": 2.6216076629514515,
+   "rate": 578,
+   "requests": 2890,
+   "rps": 577.7533703745147,
+   "p50": 0.103515,
+   "p99": 0.221347,
+   "cpuMsPerRequest": 0.07312941176472447,
+   "serverPercent": 2.1125382060287623,
+   "driverPercent": 3.4107640232859087,
+   "steal": [
+    0,
+    2070
+   ]
+  },
+  {
+   "kind": "latency",
+   "round": 0,
+   "arm": "elixir-reload",
+   "load": 0.5,
+   "rate": 386,
+   "requests": 1930,
+   "rps": 385.8833138252057,
+   "p50": 1.2169329999999998,
+   "p99": 1.510179,
+   "cpuMsPerRequest": 1.311437823834249,
+   "serverPercent": 25.303098666843816,
+   "driverPercent": 2.5682933809558786,
+   "steal": [
+    0,
+    2051
+   ]
+  },
+  {
+   "kind": "latency",
+   "round": 1,
+   "arm": "nette",
+   "load": 0.75,
+   "rate": 578,
+   "requests": 2889,
+   "rps": 577.5259537704791,
+   "p50": 2.327125,
+   "p99": 4.590551,
+   "cpuMsPerRequest": 2.2615351332640805,
+   "serverPercent": 65.30476174118928,
+   "driverPercent": 4.3828802461843575,
+   "steal": [
+    0,
+    2009
+   ]
+  },
+  {
+   "kind": "latency",
+   "round": 1,
+   "arm": "rust",
+   "load": 0.25,
+   "rate": 193,
+   "requests": 965,
+   "rps": 192.91613167949689,
+   "p50": 0.32477199999999995,
+   "p99": 0.5370820000000001,
+   "cpuMsPerRequest": 0.344927461140009,
+   "serverPercent": 3.3271035756580263,
+   "driverPercent": 1.9095298513742882,
+   "steal": [
+    0,
+    2069
+   ]
+  },
+  {
+   "kind": "latency",
+   "round": 1,
+   "arm": "rust",
+   "load": 0.75,
+   "rate": 578,
+   "requests": 2890,
+   "rps": 577.8206343054684,
+   "p50": 0.278594,
+   "p99": 0.515081,
+   "cpuMsPerRequest": 0.2809259515570878,
+   "serverPercent": 8.116240576079187,
+   "driverPercent": 3.386278839449633,
+   "steal": [
+    0,
+    2056
+   ]
+  },
+  {
+   "kind": "latency",
+   "round": 1,
+   "arm": "elixir",
+   "load": 0.25,
+   "rate": 193,
+   "requests": 965,
+   "rps": 192.90479762427645,
+   "p50": 1.0189489999999999,
+   "p99": 1.355705,
+   "cpuMsPerRequest": 1.1169523316062067,
+   "serverPercent": 10.77327317422295,
+   "driverPercent": 1.8128453245754679,
+   "steal": [
+    0,
+    2069
+   ]
+  },
+  {
+   "kind": "latency",
+   "round": 1,
+   "arm": "rust-reload",
+   "load": 0.5,
+   "rate": 386,
+   "requests": 1930,
+   "rps": 385.83906860801454,
+   "p50": 0.349398,
+   "p99": 0.508539,
+   "cpuMsPerRequest": 0.3592393782382526,
+   "serverPercent": 6.9304293553384815,
+   "driverPercent": 2.7016631508886246,
+   "steal": [
+    0,
+    2065
+   ]
+  },
+  {
+   "kind": "latency",
+   "round": 1,
+   "arm": "elixir-reload",
+   "load": 0.25,
+   "rate": 193,
+   "requests": 965,
+   "rps": 192.93554872233602,
+   "p50": 1.2987369999999998,
+   "p99": 1.589666,
+   "cpuMsPerRequest": 1.4501668393781064,
+   "serverPercent": 13.989436744717535,
+   "driverPercent": 1.838845722553224,
+   "steal": [
+    0,
+    2060
+   ]
+  },
+  {
+   "kind": "latency",
+   "round": 1,
+   "arm": "rust",
+   "load": 0.5,
+   "rate": 386,
+   "requests": 1930,
+   "rps": 385.84648881368514,
+   "p50": 0.284416,
+   "p99": 0.447804,
+   "cpuMsPerRequest": 0.2923207253885841,
+   "serverPercent": 5.639546274932732,
+   "driverPercent": 2.632912481025116,
+   "steal": [
+    0,
+    2058
+   ]
+  },
+  {
+   "kind": "latency",
+   "round": 1,
+   "arm": "elixir",
+   "load": 0.75,
+   "rate": 578,
+   "requests": 2890,
+   "rps": 577.7619279977113,
+   "p50": 0.972102,
+   "p99": 1.514186,
+   "cpuMsPerRequest": 0.9790387543252672,
+   "serverPercent": 28.282565914172196,
+   "driverPercent": 3.3029389942610328,
+   "steal": [
+    0,
+    2036
+   ]
+  },
+  {
+   "kind": "latency",
+   "round": 1,
+   "arm": "nette",
+   "load": 0.25,
+   "rate": 193,
+   "requests": 965,
+   "rps": 192.92666394479465,
+   "p50": 1.956607,
+   "p99": 2.3351800000000003,
+   "cpuMsPerRequest": 2.123693264248672,
+   "serverPercent": 20.48585283567638,
+   "driverPercent": 2.184049790257322,
+   "steal": [
+    0,
+    2054
+   ]
+  },
+  {
+   "kind": "latency",
+   "round": 1,
+   "arm": "elixir-reload",
+   "load": 0.5,
+   "rate": 386,
+   "requests": 1930,
+   "rps": 385.84486867830975,
+   "p50": 1.2169329999999998,
+   "p99": 1.5526330000000002,
+   "cpuMsPerRequest": 1.3148673575130059,
+   "serverPercent": 25.366741144450096,
+   "driverPercent": 2.5561822710695274,
+   "steal": [
+    0,
+    2041
+   ]
+  },
+  {
+   "kind": "latency",
+   "round": 1,
+   "arm": "nette",
+   "load": 0.5,
+   "rate": 386,
+   "requests": 1930,
+   "rps": 385.89165088583087,
+   "p50": 1.936316,
+   "p99": 3.282397,
+   "cpuMsPerRequest": 2.0733626943005588,
+   "serverPercent": 40.00466764943685,
+   "driverPercent": 3.599259414338703,
+   "steal": [
+    0,
+    2040
+   ]
+  },
+  {
+   "kind": "latency",
+   "round": 1,
+   "arm": "floor",
+   "load": 0.5,
+   "rate": 386,
+   "requests": 1930,
+   "rps": 385.8845459678613,
+   "p50": 0.438153,
+   "p99": 0.587507,
+   "cpuMsPerRequest": 0.5573409326424614,
+   "serverPercent": 10.75346263710203,
+   "driverPercent": 3.6144785725896087,
    "steal": [
     0,
     2036
@@ -1698,159 +3147,87 @@
    "kind": "latency",
    "round": 1,
    "arm": "cached",
+   "load": 0.25,
+   "rate": 193,
+   "requests": 965,
+   "rps": 192.92145943597467,
+   "p50": 0.130767,
+   "p99": 0.300437,
+   "cpuMsPerRequest": 0.11769740932638478,
+   "serverPercent": 1.1353177989539724,
+   "driverPercent": 1.9237968000068366,
+   "steal": [
+    0,
+    2075
+   ]
+  },
+  {
+   "kind": "latency",
+   "round": 1,
+   "arm": "elixir",
    "load": 0.5,
-   "rate": 678,
-   "requests": 3390,
-   "rps": 677.7371754210359,
-   "p50": 0.086641,
-   "p99": 0.38298,
-   "cpuMsPerRequest": 0.05878495575222471,
-   "serverPercent": 1.9920374934381677,
-   "driverPercent": 2.124426153486066,
-   "steal": [
-    1,
-    2037
-   ]
-  },
-  {
-   "kind": "latency",
-   "round": 1,
-   "arm": "floor",
-   "load": 0.75,
-   "rate": 1016,
-   "requests": 5080,
-   "rps": 1015.687503628896,
-   "p50": 0.23327699999999998,
-   "p99": 0.40123,
-   "cpuMsPerRequest": 0.25744881889764876,
-   "serverPercent": 13.07437740891803,
-   "driverPercent": 3.3204483983055875,
+   "rate": 386,
+   "requests": 1930,
+   "rps": 385.83662828317904,
+   "p50": 0.9795260000000001,
+   "p99": 1.251358,
+   "cpuMsPerRequest": 1.0168316062176244,
+   "serverPercent": 19.61654392373887,
+   "driverPercent": 2.543962830170495,
    "steal": [
     0,
-    2013
-   ]
-  },
-  {
-   "kind": "latency",
-   "round": 1,
-   "arm": "cached",
-   "load": 0.75,
-   "rate": 1016,
-   "requests": 5079,
-   "rps": 1015.5057618768228,
-   "p50": 0.067495,
-   "p99": 0.277165,
-   "cpuMsPerRequest": 0.038995274660378526,
-   "serverPercent": 1.979996305179183,
-   "driverPercent": 2.666117504717286,
-   "steal": [
-    0,
-    2066
-   ]
-  },
-  {
-   "kind": "latency",
-   "round": 1,
-   "arm": "nette",
-   "load": 0.75,
-   "rate": 1016,
-   "requests": 5079,
-   "rps": 1015.5380772936873,
-   "p50": 1.5672780000000002,
-   "p99": 3.86488,
-   "cpuMsPerRequest": 1.4124689899586613,
-   "serverPercent": 71.72080211497878,
-   "driverPercent": 3.3561144070815536,
-   "steal": [
-    0,
-    2016
-   ]
-  },
-  {
-   "kind": "latency",
-   "round": 1,
-   "arm": "nette",
-   "load": 0.25,
-   "rate": 339,
-   "requests": 1695,
-   "rps": 338.8687554532754,
-   "p50": 1.293278,
-   "p99": 1.490232,
-   "cpuMsPerRequest": 1.368660766961659,
-   "serverPercent": 23.18981853690114,
-   "driverPercent": 1.8341096456659933,
-   "steal": [
-    0,
-    2035
-   ]
-  },
-  {
-   "kind": "latency",
-   "round": 1,
-   "arm": "cached",
-   "load": 0.25,
-   "rate": 339,
-   "requests": 1695,
-   "rps": 338.84448285184794,
-   "p50": 0.250894,
-   "p99": 0.5046989999999999,
-   "cpuMsPerRequest": 0.08715339233033809,
-   "serverPercent": 1.4765723076478812,
-   "driverPercent": 1.9597605420304147,
-   "steal": [
-    0,
-    2048
+    2050
    ]
   },
   {
    "kind": "latency",
    "round": 1,
    "arm": "static",
-   "load": 0.5,
-   "rate": 678,
-   "requests": 3390,
-   "rps": 677.8058963187877,
-   "p50": 0.077892,
-   "p99": 0.356333,
-   "cpuMsPerRequest": 0.053043657817095795,
-   "serverPercent": 1.7976652015371841,
-   "driverPercent": 2.087012341023791,
+   "load": 0.25,
+   "rate": 193,
+   "requests": 965,
+   "rps": 192.9500656421222,
+   "p50": 0.12262100000000001,
+   "p99": 0.271392,
+   "cpuMsPerRequest": 0.11316891191694632,
+   "serverPercent": 1.0917974491511169,
+   "driverPercent": 1.8981487701075594,
    "steal": [
     0,
-    2037
+    2075
    ]
   },
   {
    "kind": "latency",
    "round": 1,
    "arm": "floor",
-   "load": 0.5,
-   "rate": 678,
-   "requests": 3390,
-   "rps": 677.8036160270675,
-   "p50": 0.237647,
-   "p99": 0.434363,
-   "cpuMsPerRequest": 0.2756961651917465,
-   "serverPercent": 9.343392884588075,
-   "driverPercent": 2.5653867156275116,
+   "load": 0.25,
+   "rate": 193,
+   "requests": 965,
+   "rps": 192.91748417616327,
+   "p50": 0.454959,
+   "p99": 0.707453,
+   "cpuMsPerRequest": 0.5957139896372374,
+   "serverPercent": 5.746182208468042,
+   "driverPercent": 2.194741252103014,
    "steal": [
     0,
-    2047
+    2061
    ]
   },
   {
    "kind": "latency",
-   "round": 2,
-   "arm": "nette",
+   "round": 1,
+   "arm": "elixir-reload",
    "load": 0.75,
-   "rate": 1016,
-   "requests": 5079,
-   "rps": 1015.621428971624,
-   "p50": 1.597551,
-   "p99": 4.1041669999999995,
-   "cpuMsPerRequest": 1.414145697972047,
-   "serverPercent": 71.81183372742225,
-   "driverPercent": 3.357789618654928,
+   "rate": 578,
+   "requests": 2890,
+   "rps": 577.8214726953029,
+   "p50": 1.213476,
+   "p99": 1.9558560000000003,
+   "cpuMsPerRequest": 1.2675117647059089,
+   "serverPercent": 36.61977572704952,
+   "driverPercent": 3.2690799647858224,
    "steal": [
     0,
     2027
@@ -1858,38 +3235,128 @@
   },
   {
    "kind": "latency",
-   "round": 2,
-   "arm": "static",
-   "load": 0.5,
-   "rate": 678,
-   "requests": 3390,
-   "rps": 677.7885089737564,
-   "p50": 0.07954,
-   "p99": 0.389444,
-   "cpuMsPerRequest": 0.05495929203541108,
-   "serverPercent": 1.862538830146726,
-   "driverPercent": 2.0904477155086947,
+   "round": 1,
+   "arm": "rust-reload",
+   "load": 0.25,
+   "rate": 193,
+   "requests": 965,
+   "rps": 192.91878073030745,
+   "p50": 0.400655,
+   "p99": 0.6161909999999999,
+   "cpuMsPerRequest": 0.41359689119162985,
+   "serverPercent": 3.9895303981267434,
+   "driverPercent": 1.9265189309064832,
    "steal": [
     0,
-    2041
+    2074
    ]
   },
   {
    "kind": "latency",
-   "round": 2,
+   "round": 1,
+   "arm": "static",
+   "load": 0.75,
+   "rate": 578,
+   "requests": 2890,
+   "rps": 577.8192559410285,
+   "p50": 0.10063,
+   "p99": 0.198625,
+   "cpuMsPerRequest": 0.07108477508653271,
+   "serverPercent": 2.0537075924617842,
+   "driverPercent": 3.3626381540073074,
+   "steal": [
+    0,
+    2063
+   ]
+  },
+  {
+   "kind": "latency",
+   "round": 1,
    "arm": "floor",
    "load": 0.75,
-   "rate": 1016,
-   "requests": 5079,
-   "rps": 1015.431062822686,
-   "p50": 0.23225500000000002,
-   "p99": 0.426551,
-   "cpuMsPerRequest": 0.2641114392596901,
-   "serverPercent": 13.40934797355482,
-   "driverPercent": 3.3697156791805294,
+   "rate": 578,
+   "requests": 2890,
+   "rps": 577.8344648716759,
+   "p50": 0.43169399999999997,
+   "p99": 0.754071,
+   "cpuMsPerRequest": 0.5307339100345982,
+   "serverPercent": 15.333817244704711,
+   "driverPercent": 4.818769542995069,
    "steal": [
     0,
-    2059
+    2045
+   ]
+  },
+  {
+   "kind": "latency",
+   "round": 1,
+   "arm": "cached",
+   "load": 0.5,
+   "rate": 386,
+   "requests": 1930,
+   "rps": 385.8542378510091,
+   "p50": 0.11462599999999999,
+   "p99": 0.243919,
+   "cpuMsPerRequest": 0.08878031088075526,
+   "serverPercent": 1.7128129595534736,
+   "driverPercent": 2.6534376246664277,
+   "steal": [
+    0,
+    2069
+   ]
+  },
+  {
+   "kind": "latency",
+   "round": 1,
+   "arm": "static",
+   "load": 0.5,
+   "rate": 386,
+   "requests": 1930,
+   "rps": 385.8573015581946,
+   "p50": 0.10847499999999999,
+   "p99": 0.252917,
+   "cpuMsPerRequest": 0.08362538860107724,
+   "serverPercent": 1.6133733393683534,
+   "driverPercent": 2.6677434103300928,
+   "steal": [
+    0,
+    2069
+   ]
+  },
+  {
+   "kind": "latency",
+   "round": 1,
+   "arm": "cached",
+   "load": 0.75,
+   "rate": 578,
+   "requests": 2890,
+   "rps": 577.8328002655468,
+   "p50": 0.10845400000000001,
+   "p99": 0.22291999999999998,
+   "cpuMsPerRequest": 0.07715501730104217,
+   "serverPercent": 2.2291349850798956,
+   "driverPercent": 3.4140821128075047,
+   "steal": [
+    0,
+    2062
+   ]
+  },
+  {
+   "kind": "latency",
+   "round": 1,
+   "arm": "rust-reload",
+   "load": 0.75,
+   "rate": 578,
+   "requests": 2890,
+   "rps": 577.750928454888,
+   "p50": 0.343217,
+   "p99": 0.585251,
+   "cpuMsPerRequest": 0.3432211072663843,
+   "serverPercent": 9.914815669423412,
+   "driverPercent": 3.3832014835709705,
+   "steal": [
+    0,
+    2052
    ]
   },
   {
@@ -1897,17 +3364,179 @@
    "round": 2,
    "arm": "static",
    "load": 0.75,
-   "rate": 1016,
-   "requests": 5079,
-   "rps": 1015.4446378377872,
-   "p50": 0.068014,
-   "p99": 0.31524199999999997,
-   "cpuMsPerRequest": 0.03919669226225257,
-   "serverPercent": 1.990103548934113,
-   "driverPercent": 2.6855601688826622,
+   "rate": 578,
+   "requests": 2890,
+   "rps": 577.7635170014886,
+   "p50": 0.101351,
+   "p99": 0.196019,
+   "cpuMsPerRequest": 0.0718737024221479,
+   "serverPercent": 2.076300154566929,
+   "driverPercent": 3.3991287107854395,
    "steal": [
     0,
-    2042
+    2062
+   ]
+  },
+  {
+   "kind": "latency",
+   "round": 2,
+   "arm": "rust",
+   "load": 0.25,
+   "rate": 193,
+   "requests": 965,
+   "rps": 192.93408152431732,
+   "p50": 0.330302,
+   "p99": 0.542092,
+   "cpuMsPerRequest": 0.34869222797918914,
+   "serverPercent": 3.363730736991636,
+   "driverPercent": 1.9129164268523755,
+   "steal": [
+    0,
+    2068
+   ]
+  },
+  {
+   "kind": "latency",
+   "round": 2,
+   "arm": "rust",
+   "load": 0.5,
+   "rate": 386,
+   "requests": 1930,
+   "rps": 385.8728585974716,
+   "p50": 0.28745099999999996,
+   "p99": 0.46262099999999995,
+   "cpuMsPerRequest": 0.29173834196883386,
+   "serverPercent": 5.628695398900032,
+   "driverPercent": 2.6776777308933246,
+   "steal": [
+    0,
+    2058
+   ]
+  },
+  {
+   "kind": "latency",
+   "round": 2,
+   "arm": "rust-reload",
+   "load": 0.25,
+   "rate": 193,
+   "requests": 965,
+   "rps": 192.94213514872024,
+   "p50": 0.39838999999999997,
+   "p99": 0.608466,
+   "cpuMsPerRequest": 0.4154362694299224,
+   "serverPercent": 4.007758042101412,
+   "driverPercent": 1.9095773028720964,
+   "steal": [
+    0,
+    2069
+   ]
+  },
+  {
+   "kind": "latency",
+   "round": 2,
+   "arm": "nette",
+   "load": 0.5,
+   "rate": 386,
+   "requests": 1930,
+   "rps": 385.8968902032428,
+   "p50": 1.941028,
+   "p99": 3.066528,
+   "cpuMsPerRequest": 2.0805362694299467,
+   "serverPercent": 40.143623816403625,
+   "driverPercent": 3.592600074504768,
+   "steal": [
+    0,
+    2039
+   ]
+  },
+  {
+   "kind": "latency",
+   "round": 2,
+   "arm": "rust-reload",
+   "load": 0.5,
+   "rate": 386,
+   "requests": 1930,
+   "rps": 385.8806926356895,
+   "p50": 0.346393,
+   "p99": 0.505803,
+   "cpuMsPerRequest": 0.35953886010360614,
+   "serverPercent": 6.93695521831129,
+   "driverPercent": 2.6396538665382865,
+   "steal": [
+    0,
+    2061
+   ]
+  },
+  {
+   "kind": "latency",
+   "round": 2,
+   "arm": "elixir-reload",
+   "load": 0.25,
+   "rate": 193,
+   "requests": 965,
+   "rps": 192.94298365043304,
+   "p50": 1.214218,
+   "p99": 1.571521,
+   "cpuMsPerRequest": 1.356001036269303,
+   "serverPercent": 13.08154428854392,
+   "driverPercent": 1.802037482065952,
+   "steal": [
+    0,
+    2057
+   ]
+  },
+  {
+   "kind": "latency",
+   "round": 2,
+   "arm": "elixir-reload",
+   "load": 0.75,
+   "rate": 578,
+   "requests": 2890,
+   "rps": 577.8486051678524,
+   "p50": 1.162431,
+   "p99": 2.043388,
+   "cpuMsPerRequest": 1.2106809688581763,
+   "serverPercent": 34.97951545789807,
+   "driverPercent": 3.28738871270443,
+   "steal": [
+    0,
+    2031
+   ]
+  },
+  {
+   "kind": "latency",
+   "round": 2,
+   "arm": "elixir",
+   "load": 0.75,
+   "rate": 578,
+   "requests": 2890,
+   "rps": 577.8030706151395,
+   "p50": 0.946974,
+   "p99": 1.601007,
+   "cpuMsPerRequest": 0.9323529411764133,
+   "serverPercent": 26.935819615439407,
+   "driverPercent": 3.2965564531248117,
+   "steal": [
+    0,
+    2031
+   ]
+  },
+  {
+   "kind": "latency",
+   "round": 2,
+   "arm": "cached",
+   "load": 0.75,
+   "rate": 578,
+   "requests": 2890,
+   "rps": 577.7466672148237,
+   "p50": 0.109566,
+   "p99": 0.22783899999999999,
+   "cpuMsPerRequest": 0.07789826989620957,
+   "serverPercent": 2.2502732907167955,
+   "driverPercent": 3.4171816198512164,
+   "steal": [
+    0,
+    2064
    ]
   },
   {
@@ -1915,32 +3544,32 @@
    "round": 2,
    "arm": "cached",
    "load": 0.5,
-   "rate": 678,
-   "requests": 3390,
-   "rps": 677.7894757421186,
-   "p50": 0.08494499999999999,
-   "p99": 0.396149,
-   "cpuMsPerRequest": 0.058510914454277245,
-   "serverPercent": 1.9829041016578262,
-   "driverPercent": 2.1446438646080863,
+   "rate": 386,
+   "requests": 1930,
+   "rps": 385.820740430566,
+   "p50": 0.116439,
+   "p99": 0.24519199999999997,
+   "cpuMsPerRequest": 0.08938808290165443,
+   "serverPercent": 1.7243888165392562,
+   "driverPercent": 2.685472279092348,
    "steal": [
     0,
-    2038
+    2071
    ]
   },
   {
    "kind": "latency",
    "round": 2,
-   "arm": "static",
-   "load": 0.25,
-   "rate": 339,
-   "requests": 1695,
-   "rps": 338.8916784261446,
-   "p50": 0.242566,
-   "p99": 0.5233829999999999,
-   "cpuMsPerRequest": 0.08291563421827858,
-   "serverPercent": 1.4049709224000346,
-   "driverPercent": 1.9069304786578236,
+   "arm": "floor",
+   "load": 0.75,
+   "rate": 578,
+   "requests": 2890,
+   "rps": 577.8288904198245,
+   "p50": 0.443924,
+   "p99": 0.774367,
+   "cpuMsPerRequest": 0.5546474048442556,
+   "serverPercent": 16.024564725769565,
+   "driverPercent": 4.7264303858019305,
    "steal": [
     0,
     2045
@@ -1949,73 +3578,127 @@
   {
    "kind": "latency",
    "round": 2,
+   "arm": "elixir",
+   "load": 0.5,
+   "rate": 386,
+   "requests": 1930,
+   "rps": 385.8809647519886,
+   "p50": 0.945141,
+   "p99": 1.2551269999999999,
+   "cpuMsPerRequest": 0.9666005181346626,
+   "serverPercent": 18.64963702337878,
+   "driverPercent": 2.54543479292939,
+   "steal": [
+    0,
+    2044
+   ]
+  },
+  {
+   "kind": "latency",
+   "round": 2,
+   "arm": "static",
+   "load": 0.5,
+   "rate": 386,
+   "requests": 1930,
+   "rps": 385.8504202228853,
+   "p50": 0.113113,
+   "p99": 0.259569,
+   "cpuMsPerRequest": 0.08378082901554598,
+   "serverPercent": 1.616343404113506,
+   "driverPercent": 2.661398275424658,
+   "steal": [
+    0,
+    2070
+   ]
+  },
+  {
+   "kind": "latency",
+   "round": 2,
    "arm": "floor",
    "load": 0.5,
-   "rate": 678,
-   "requests": 3390,
-   "rps": 677.7261381870009,
-   "p50": 0.234803,
-   "p99": 0.414556,
-   "cpuMsPerRequest": 0.270885545722692,
-   "serverPercent": 9.179310739665917,
-   "driverPercent": 2.5550075490435655,
+   "rate": 386,
+   "requests": 1930,
+   "rps": 385.8517255934221,
+   "p50": 0.441559,
+   "p99": 0.589321,
+   "cpuMsPerRequest": 0.5604715025906373,
+   "serverPercent": 10.812944821026777,
+   "driverPercent": 3.5479565976248963,
    "steal": [
     0,
-    2022
+    2029
    ]
   },
   {
    "kind": "latency",
    "round": 2,
-   "arm": "nette",
-   "load": 0.5,
-   "rate": 678,
-   "requests": 3390,
-   "rps": 677.821627578466,
-   "p50": 1.312723,
-   "p99": 2.467119,
-   "cpuMsPerRequest": 1.3265356932153594,
-   "serverPercent": 44.95772913080817,
-   "driverPercent": 2.6249792225425996,
+   "arm": "elixir",
+   "load": 0.25,
+   "rate": 193,
+   "requests": 965,
+   "rps": 192.94474444549675,
+   "p50": 1.002109,
+   "p99": 1.332771,
+   "cpuMsPerRequest": 1.072917098445786,
+   "serverPercent": 10.350685768541302,
+   "driverPercent": 1.8350444795949998,
    "steal": [
     0,
-    2046
+    2067
    ]
   },
   {
    "kind": "latency",
    "round": 2,
-   "arm": "cached",
+   "arm": "static",
+   "load": 0.25,
+   "rate": 193,
+   "requests": 965,
+   "rps": 192.9425316038997,
+   "p50": 0.12217,
+   "p99": 0.266943,
+   "cpuMsPerRequest": 0.11142797927461354,
+   "serverPercent": 1.0749598206375401,
+   "driverPercent": 1.8865680811693306,
+   "steal": [
+    0,
+    2072
+   ]
+  },
+  {
+   "kind": "latency",
+   "round": 2,
+   "arm": "rust",
    "load": 0.75,
-   "rate": 1016,
-   "requests": 5080,
-   "rps": 1015.7120295913608,
-   "p50": 0.06860999999999999,
-   "p99": 0.300041,
-   "cpuMsPerRequest": 0.03905314960630268,
-   "serverPercent": 1.9833376924276374,
-   "driverPercent": 2.6782106849551357,
+   "rate": 578,
+   "requests": 2890,
+   "rps": 577.7546872086263,
+   "p50": 0.28028800000000004,
+   "p99": 0.461843,
+   "cpuMsPerRequest": 0.28065813148793045,
+   "serverPercent": 8.107577548518337,
+   "driverPercent": 3.3688296057297493,
    "steal": [
     0,
-    2037
+    2051
    ]
   },
   {
    "kind": "latency",
    "round": 2,
-   "arm": "cached",
-   "load": 0.25,
-   "rate": 339,
-   "requests": 1695,
-   "rps": 338.90296110178065,
-   "p50": 0.252568,
-   "p99": 0.550711,
-   "cpuMsPerRequest": 0.08747138643063508,
-   "serverPercent": 1.482215593651017,
-   "driverPercent": 1.8825409675267333,
+   "arm": "rust-reload",
+   "load": 0.75,
+   "rate": 578,
+   "requests": 2890,
+   "rps": 577.8203321992138,
+   "p50": 0.342095,
+   "p99": 0.702935,
+   "cpuMsPerRequest": 0.3468318339100324,
+   "serverPercent": 10.020324274357874,
+   "driverPercent": 3.3506181567798277,
    "steal": [
     0,
-    2043
+    2058
    ]
   },
   {
@@ -2023,17 +3706,71 @@
    "round": 2,
    "arm": "floor",
    "load": 0.25,
-   "rate": 339,
-   "requests": 1695,
-   "rps": 338.8588638599951,
-   "p50": 0.2817,
-   "p99": 0.533245,
-   "cpuMsPerRequest": 0.3006525073746762,
-   "serverPercent": 5.093938353282079,
-   "driverPercent": 2.1651382108415,
+   "rate": 193,
+   "requests": 965,
+   "rps": 192.91127524315152,
+   "p50": 0.449637,
+   "p99": 0.606664,
+   "cpuMsPerRequest": 0.5879440414507696,
+   "serverPercent": 5.671051740394016,
+   "driverPercent": 2.195430266295854,
    "steal": [
     0,
-    2041
+    2062
+   ]
+  },
+  {
+   "kind": "latency",
+   "round": 2,
+   "arm": "nette",
+   "load": 0.75,
+   "rate": 578,
+   "requests": 2890,
+   "rps": 577.781419164647,
+   "p50": 2.3075959999999998,
+   "p99": 4.629574,
+   "cpuMsPerRequest": 2.2647124567474526,
+   "serverPercent": 65.42543886296987,
+   "driverPercent": 4.401594830018888,
+   "steal": [
+    0,
+    2062
+   ]
+  },
+  {
+   "kind": "latency",
+   "round": 2,
+   "arm": "cached",
+   "load": 0.25,
+   "rate": 193,
+   "requests": 965,
+   "rps": 192.91530975460404,
+   "p50": 0.13181900000000002,
+   "p99": 0.296769,
+   "cpuMsPerRequest": 0.1189544041450449,
+   "serverPercent": 1.1474062861157845,
+   "driverPercent": 1.9047038308281188,
+   "steal": [
+    0,
+    2073
+   ]
+  },
+  {
+   "kind": "latency",
+   "round": 2,
+   "arm": "elixir-reload",
+   "load": 0.5,
+   "rate": 386,
+   "requests": 1930,
+   "rps": 385.89377548349523,
+   "p50": 1.158493,
+   "p99": 1.4762499999999998,
+   "cpuMsPerRequest": 1.2457155440414411,
+   "serverPercent": 24.0356937234314,
+   "driverPercent": 2.531343200195003,
+   "steal": [
+    0,
+    2044
    ]
   },
   {
@@ -2041,17 +3778,17 @@
    "round": 2,
    "arm": "nette",
    "load": 0.25,
-   "rate": 339,
-   "requests": 1695,
-   "rps": 338.908656457749,
-   "p50": 1.311955,
-   "p99": 1.561344,
-   "cpuMsPerRequest": 1.3874029498525478,
-   "serverPercent": 23.51014348500223,
-   "driverPercent": 1.8106819802849048,
+   "rate": 193,
+   "requests": 965,
+   "rps": 192.94146981595276,
+   "p50": 1.943052,
+   "p99": 2.327063,
+   "cpuMsPerRequest": 2.1108994818652738,
+   "serverPercent": 20.36400243324095,
+   "driverPercent": 2.1806284906466,
    "steal": [
     0,
-    2039
+    2058
    ]
   }
  ]

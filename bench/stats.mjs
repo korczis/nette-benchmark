@@ -1,4 +1,4 @@
-// The statistics of the report. Pure functions; tests/stats.test.mjs covers them.
+// The statistics of the report. Pure functions; tests/bench.test.mjs covers them.
 
 /** A seeded generator (mulberry32), so an order or an interval can be reproduced. */
 export function rng(seed) {

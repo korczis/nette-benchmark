@@ -77,6 +77,8 @@ the choices behind it.
 - **The driver's limit counts in the verdicts.** A reviewer noticed that a ratio could be called refuted although
   the driver had limited its numerator. Such a verdict is now undecided. The rule was added on 2026-12-25, before
   any result with the Rust and Elixir arms existed, and changes no earlier verdict.
+- **Ten machines instead of five, decided after the first results.** A review asked for more machines when H2 was
+  already known to be undecided. The second measurement supports H2; the paper says that it was the second attempt.
 - **The front page is not measured.** It shows the results, so it would change with each measurement. The replica
   of the hub moved to `/hub` and is measured there.
 - **Two steps of the argument are proved in Lean**: that a slow generator can only shrink a ratio, and how often
