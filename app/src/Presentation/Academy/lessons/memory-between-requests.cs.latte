@@ -1,0 +1,15 @@
+{import '../../@parts.latte'}
+<p>PHP začíná každý požadavek s prázdnou pamětí. Nette proto pro každou stránku znovu otevře soubor s katalogem a rozebere ho. Server v Rustu nebo Elixiru běží dál a soubor může přečíst jen jednou. Když je rychlejší, může za to jazyk, nebo paměť?</p>
+<h2 id="look">Čeho si všimnout</h2>
+<ul>
+<li>Posuňte jezdec na 1. Oba servery pak čtou soubor při každém požadavku, stejně jako PHP. Co z jejich náskoku zbude, paměť nevysvětluje.</li>
+<li>Teď jím pomalu posouvejte doprava. Většinu zisku přinese prvních pár kroků: na hodnotě 10 platí za čtení už jen jeden požadavek z deseti.</li>
+</ul>
+<h2 id="measured">Co se měřilo</h2>
+<p>Jen oba konce: čtení pokaždé a žádné další čtení. Když Rust čte pokaždé, zachová si {include est, $results['headline']['runtimes']['rustKept'], "\u{a0}%", 100.0} propustnosti, Elixir {include est, $results['headline']['runtimes']['elixirKept'], "\u{a0}%", 100.0}. Body mezi nimi jsou dopočítané: časy požadavků se sčítají.</p>
+<h2 id="price">Co paměť stojí</h2>
+<p>Zapamatovaný údaj může být zastaralý. Dlouho běžící server potřebuje pravidlo, kdy číst znovu, a PHP ho má zadarmo. Stejný obchod uzavírá i běžná cache před serverem.</p>
+<details>
+<summary>Mohlo by si katalog pamatovat i PHP?</summary>
+<p>Ano, třeba v APCu nebo jako soubor PHP, který drží opcache. Tento experiment to neměřil, takže část rozdílu se možná dá získat i bez odchodu od PHP.</p>
+</details>

@@ -86,6 +86,25 @@
         }),
       };
     },
+    memory(value) {
+      const ids = ['rust', 'elixir'];
+      const at = (id, n) => mixed(1 - 1 / n, capacity[id], capacity[`${id}-reload`]);
+      const name = (id) => data.arms.find((a) => a.id === id).name;
+      return {
+        shown: num(value),
+        said: Object.fromEntries(ids.map((id) => [id, num(rough(at(id, value) / capacity.nette))])),
+        option: () => ({
+          legend: { data: [...ids, 'nette'].map(name) },
+          xAxis: below(texts.x, { type: 'value', min: 1, max: 50 }),
+          yAxis: axis(texts.y, { type: 'log' }),
+          color: [colours()[0], colours()[3], ink()],
+          series: [
+            ...ids.map((id) => ({ name: name(id), type: 'line', showSymbol: false, data: Array.from({ length: 50 }, (_, i) => [i + 1, at(id, i + 1)]), markPoint: { symbol: 'circle', symbolSize: 14, label: { show: false }, data: [{ coord: [value, at(id, value)] }] } })),
+            { name: name('nette'), type: 'line', showSymbol: false, lineStyle: { type: 'dashed' }, data: [[1, capacity.nette], [50, capacity.nette]] },
+          ],
+        }),
+      };
+    },
   };
 
   let chart = null;

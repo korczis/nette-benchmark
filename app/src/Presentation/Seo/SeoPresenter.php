@@ -79,7 +79,8 @@ final class SeoPresenter extends BasePresenter
             '# Nette benchmark',
             '',
             '> A representative subset of korczis.github.io, reimplemented on the Nette PHP framework and',
-            '> measured against bare PHP, a response cache and static files. Source and reproducible method are public.',
+            '> measured against bare PHP, a response cache, static files, and the same pages rendered in Rust and',
+            '> Elixir. The source, the raw data and a reproducible method are public.',
             '',
         ];
         foreach (Translator::Languages as $code => $name) {

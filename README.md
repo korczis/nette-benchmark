@@ -1,8 +1,9 @@
 # nette-benchmark
 
-What does rendering a page on every request cost, and does an ordinary cache remove that cost?
-This repository answers that for a subset of [korczis.github.io](https://korczis.github.io)
-reimplemented in the [Nette](https://nette.org) framework. It exists to replace an argument
+What does rendering a page on every request cost, does an ordinary cache remove that cost,
+and how much would another runtime change? This repository answers that for a subset of [korczis.github.io](https://korczis.github.io)
+reimplemented in the [Nette](https://nette.org) framework, with the same pages also rendered in Rust
+and Elixir. It exists to replace an argument
 about PHP with a measurement that could have proved its author wrong.
 
 **[Paper](https://korczis.github.io/nette-benchmark/paper)** ·
@@ -45,6 +46,7 @@ Short lessons on the method, with demos that run on the measured numbers, in Eng
 | [Why a closed loop hides waiting](https://korczis.github.io/nette-benchmark/academy/open-and-closed-loop) ([česky](https://korczis.github.io/nette-benchmark/cs/academy/open-and-closed-loop)) | Stop a server for a moment and compare what two kinds of load generator report about it. |
 | [What an interval from a few machines means](https://korczis.github.io/nette-benchmark/academy/few-machines) ([česky](https://korczis.github.io/nette-benchmark/cs/academy/few-machines)) | Repeat the same survey forty times and count how often its interval misses the truth. |
 | [How many hits a cache needs](https://korczis.github.io/nette-benchmark/academy/cache-hits) ([česky](https://korczis.github.io/nette-benchmark/cs/academy/cache-hits)) | See why a cache that answers nine requests in ten is still far from a static file. |
+| [What a server may remember](https://korczis.github.io/nette-benchmark/academy/memory-between-requests) ([česky](https://korczis.github.io/nette-benchmark/cs/academy/memory-between-requests)) | Let a Rust and an Elixir server read their data less and less often and see what that is worth. |
 | [Repeat the experiment yourself](https://korczis.github.io/nette-benchmark/academy/reproduce) ([česky](https://korczis.github.io/nette-benchmark/cs/academy/reproduce)) | Check the setup, measure one machine, and derive every published number from raw data. |
 <!-- lessons:end -->
 
@@ -111,7 +113,7 @@ deployed only when they pass, and is then tested again in a browser at its publi
 app/      the Nette application; app/assets builds the CSS and vendor scripts
 bench/    benchmark.mjs (protocol), stats.mjs, report.mjs, server/ (nginx and the image), driver/ (load generators),
           arms/ (the Rust and Elixir arms, and port.mjs, which writes their templates from the Latte ones)
-data/     projects.json (extracted from the hub by bench/extract-data.py), academy.json, commands.json
+data/     projects.json (extracted from the hub by bench/extract-data.mjs), academy.json, commands.json
 deploy/   deploy.sh, for the live app on a private host
 docker/   the application image
 docs/     DECISIONS.md, DATA.md, SECURITY.md, screenshots

@@ -1,0 +1,15 @@
+{import '../../@parts.latte'}
+<p>PHP starts every request with empty memory. Nette therefore opens the catalogue file and parses it again for every page. A server written in Rust or Elixir keeps running and can read the file once. When it is faster, is that the language, or the memory?</p>
+<h2 id="look">What to look for</h2>
+<ul>
+<li>Move the slider to 1. Both servers then read the file for every request, just as PHP does. What is left of their lead is not explained by memory.</li>
+<li>Now move it slowly to the right. The first few steps bring most of the gain: at 10 only one request in ten still pays for the read.</li>
+</ul>
+<h2 id="measured">What was measured</h2>
+<p>Only the two ends: reading every time and never reading again. Rust keeps {include est, $results['headline']['runtimes']['rustKept'], "\u{a0}%", 100.0} of its throughput when it reads every time, Elixir {include est, $results['headline']['runtimes']['elixirKept'], "\u{a0}%", 100.0}. The points between them are computed: the times of the requests add up.</p>
+<h2 id="price">What memory costs</h2>
+<p>Something remembered can be out of date. A long-running server needs a rule for when to read again, and PHP gets that rule for free. An ordinary cache in front of the server makes the same trade.</p>
+<details>
+<summary>Could PHP remember the catalogue too?</summary>
+<p>Yes, for example in APCu or as a PHP file kept by opcache. This experiment did not measure that, so part of the difference may be recoverable without leaving PHP.</p>
+</details>

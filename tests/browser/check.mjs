@@ -60,6 +60,13 @@ for (const vp of widths) {
     const states = await Promise.all(links.map(async (url) => (await page.request.get(url)).status()));
     return links.length === 6 && states.every((s) => s === 200);
   });
+  await step('the picture has one bar per arm, as long as its measured share', async () => {
+    const { headline, capacity } = await (await page.request.get(base + '/api/results.json')).json();
+    const rps = capacity.filter((c) => c.concurrency === headline.concurrency).map((c) => c.rps.value);
+    const drawn = await page.locator('[data-bars] svg').evaluateAll((all) => all.map((svg) =>
+      svg.querySelector('rect').getBoundingClientRect().width / svg.getBoundingClientRect().width));
+    return drawn.length === rps.length && drawn.every((share, i) => Math.abs(share - rps[i] / Math.max(...rps)) < 0.01);
+  });
   await step('the front page answers every hypothesis', async () => {
     const verdicts = await page.locator('section[aria-labelledby=questions] tbody tr').count();
     return verdicts === (await (await page.request.get(base + '/api/results.json')).json()).hypotheses.length;
@@ -215,7 +222,7 @@ for (const vp of widths) {
       await chart.scrollIntoViewIfNeeded();
       const drawn = () => page.evaluate(() => {
         const instance = window.echarts?.getInstanceByDom(document.getElementById('demo-chart'));
-        return instance && JSON.stringify(instance.getOption().series.map((s) => s.data));
+        return instance && JSON.stringify(instance.getOption().series.map((s) => [s.data, s.markPoint?.data]));
       });
       await page.waitForFunction(() => window.echarts?.getInstanceByDom(document.getElementById('demo-chart')));
       const before = [await page.locator('#demo-result').textContent(), await drawn()];
@@ -227,7 +234,7 @@ for (const vp of widths) {
         && new URL(page.url()).searchParams.get('value') === lowest;
     });
   }
-  await step('academy: all demos were tried', async () => demos.size === 4);
+  await step('academy: all demos were tried', async () => demos.size === 5);
   await page.goto(base + '/academy/few-machines?value=nonsense', { waitUntil: 'networkidle' });
   await step('academy: an invalid value falls back', async () => await page.locator('#demo-slider').inputValue() === '5');
   await page.setViewportSize({ width: 1024, height: 768 });

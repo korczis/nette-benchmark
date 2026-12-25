@@ -49,7 +49,7 @@
   "Nette req/s": "Nette, pož./s",
   "Static ÷ Nette": "Soubor ÷ Nette",
   "Cached ÷ static": "Cache ÷ soubor",
-  "What rendering a page with Nette costs, against the same page sent as a file, by PHP alone and from the nginx cache. Throughput, CPU time and latency with intervals.": "Kolik stojí vykreslit stránku v Nette proti téže stránce poslané jako soubor, samotným PHP a z cache nginx. Propustnost, čas procesoru a latence s intervaly.",
+  "What rendering a page with Nette costs, against the same page sent as a file, by PHP alone, from the nginx cache, and rendered in Rust and Elixir. Throughput, CPU time and latency with intervals.": "Kolik stojí vykreslit stránku v Nette proti téže stránce poslané jako soubor, samotným PHP, z cache nginx a vykreslené v Rustu a Elixiru. Propustnost, čas procesoru a latence s intervaly.",
   "Benchmark results": "Výsledky benchmarku",
   "Method and limits": "Metoda a její meze",
   "This deployment has no results; see the README.": "Toto nasazení neobsahuje výsledky; jsou v README.",
@@ -183,5 +183,8 @@
   "Catalogue in memory": "Katalog v paměti",
   "Catalogue read every time": "Katalog se čte pokaždé",
   "Throughput kept": "Zachovaná propustnost",
-  "Memory after the test": "Paměť po testu"
+  "Memory after the test": "Paměť po testu",
+  "Requests per one read of the catalogue": "Požadavků na jedno čtení katalogu",
+  "Rust answers {rust} times and Elixir {elixir} times as many requests as Nette.": "Rust odpoví na {rust}krát a Elixir na {elixir}krát tolik požadavků co Nette.",
+  "requests/s": "požadavků/s"
 }
