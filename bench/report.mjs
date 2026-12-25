@@ -99,6 +99,13 @@ export function summarise(all) {
     if (side === 'above') return e.low > bound ? 'supported' : e.high < bound ? 'refuted' : 'undecided';
     return e.high < bound ? 'supported' : e.low > bound ? 'refuted' : 'undecided';
   };
+  // Where the driver set the limit, the true ratio may be higher (a's cell) or lower (b's), so a
+  // verdict that this could turn over is left undecided.
+  const limited = (arm) => capacity.find((c) => c.arm === arm && c.concurrency === top).lowerBound;
+  const judgeRatio = (e, bound, a, b) => {
+    const verdict = judge(e, bound, 'above');
+    return (verdict === 'supported' && limited(b)) || (verdict === 'refuted' && limited(a)) ? 'undecided' : verdict;
+  };
   return {
     schema: 'nette-benchmark/results/v2',
     generatedAt: raws.map((r) => r.generatedAt).sort().at(-1),
@@ -125,15 +132,15 @@ export function summarise(all) {
     latency,
     headline: { concurrency: top, slowdown, cachedShare, frameworkShare, aa, ...(runtimes && { runtimes }) },
     hypotheses: [
-      { id: 'H1', claim: 'Static serves more than 10 times as many requests per second as Nette.', unit: '×', estimate: slowdown, verdict: judge(slowdown, 10, 'above') },
-      { id: 'H2', claim: 'Behind nginx fastcgi_cache, Nette reaches more than 90 % of static throughput.', unit: '×', estimate: cachedShare, verdict: judge(cachedShare, 0.9, 'above') },
+      { id: 'H1', claim: 'Static serves more than 10 times as many requests per second as Nette.', unit: '×', estimate: slowdown, verdict: judgeRatio(slowdown, 10, 'static', 'nette') },
+      { id: 'H2', claim: 'Behind nginx fastcgi_cache, Nette reaches more than 90 % of static throughput.', unit: '×', estimate: cachedShare, verdict: judgeRatio(cachedShare, 0.9, 'cached', 'static') },
       { id: 'H3', claim: 'More than half of the CPU time of a Nette request is spent above the PHP floor.', unit: 'share', estimate: frameworkShare, verdict: judge(frameworkShare, 0.5, 'above') },
       { id: 'H4', claim: 'At half of its own capacity, Nette answers 99 % of requests within 50 ms.', unit: 'ms', estimate: p99Half, verdict: judge(p99Half, 50, 'below') },
       ...(runtimes ? [
-        { id: 'H5', claim: 'Rust serves more than 5 times as many requests per second as Nette.', unit: '×', estimate: runtimes.rust, verdict: judge(runtimes.rust, 5, 'above') },
-        { id: 'H6', claim: 'Elixir serves more than 2 times as many requests per second as Nette.', unit: '×', estimate: runtimes.elixir, verdict: judge(runtimes.elixir, 2, 'above') },
-        { id: 'H7', claim: 'Rust keeps more than half of its throughput when it reads the catalogue for every request.', unit: 'share', estimate: runtimes.rustKept, verdict: judge(runtimes.rustKept, 0.5, 'above') },
-        { id: 'H8', claim: 'Elixir still serves more than 2 times as many requests per second as Nette when it reads the catalogue for every request.', unit: '×', estimate: runtimes.elixirReading, verdict: judge(runtimes.elixirReading, 2, 'above') },
+        { id: 'H5', claim: 'Rust serves more than 5 times as many requests per second as Nette.', unit: '×', estimate: runtimes.rust, verdict: judgeRatio(runtimes.rust, 5, 'rust', 'nette') },
+        { id: 'H6', claim: 'Elixir serves more than 2 times as many requests per second as Nette.', unit: '×', estimate: runtimes.elixir, verdict: judgeRatio(runtimes.elixir, 2, 'elixir', 'nette') },
+        { id: 'H7', claim: 'Rust keeps more than half of its throughput when it reads the catalogue for every request.', unit: 'share', estimate: runtimes.rustKept, verdict: judgeRatio(runtimes.rustKept, 0.5, 'rust-reload', 'rust') },
+        { id: 'H8', claim: 'Elixir still serves more than 2 times as many requests per second as Nette when it reads the catalogue for every request.', unit: '×', estimate: runtimes.elixirReading, verdict: judgeRatio(runtimes.elixirReading, 2, 'elixir-reload', 'nette') },
       ] : []),
     ],
   };

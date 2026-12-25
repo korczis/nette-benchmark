@@ -71,6 +71,23 @@ test('a saturated driver marks the result as a lower bound', () => {
   assert.ok(bounds(48).every(([concurrency, bound]) => bound === (concurrency === 1)));
 });
 
+test('a verdict that a saturated driver could turn over is left undecided', () => {
+  const verdict = (limited, rps) => {
+    const raws = five();
+    for (const r of raws.flatMap((x) => x.rounds)) {
+      if (rps[r.arm]) r.rps = rps[r.arm];
+      if (r.arm === limited) r.driverPercent = 95;
+    }
+    return summarise(raws).hypotheses.slice(0, 2).map((h) => h.verdict);
+  };
+  const close = { static: 100, nette: 20 };
+  assert.equal(verdict('', close)[0], 'refuted');
+  assert.equal(verdict('static', close)[0], 'undecided', 'static may be faster than measured');
+  assert.equal(verdict('static', {})[0], 'supported', 'a faster static only strengthens it');
+  assert.equal(verdict('', {})[1], 'supported');
+  assert.equal(verdict('static', {})[1], 'undecided', 'the share of a faster static would be smaller');
+});
+
 test('refuses too few runners, quick runs and mixed commits', () => {
   assert.throws(() => summarise(five().slice(1)), /at least 5/);
   assert.throws(() => summarise([...five(), raw({ quick: true })]), /--quick/);

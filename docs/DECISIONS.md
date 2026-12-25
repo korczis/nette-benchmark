@@ -67,6 +67,16 @@ the choices behind it.
   pattern compiled anew for each value and asked one process for every file; that was our mistake and not a
   property of Elixir, and fixing it made the page several times faster. Rust uses mimalloc because the
   allocator of musl is slow, and the schedulers of the BEAM do not spin because they share the CPUs with nginx.
+- **PHP-FPM gets a new connection for each request, on purpose.** Rust and Elixir are reached over kept
+  connections, which looked unfair to PHP. A pilot on 2026-12-25 (two pinned CPUs of a busy machine, three
+  rounds of 2 s) compared both ways: with `fastcgi_keep_conn on` Nette fell from about 750 to about 180
+  requests/s, with a median near 44 ms, which looks like delayed acknowledgements; the PHP floor did not change
+  consistently. So Nette keeps the faster way. What the connections cost is part of the PHP floor arm.
+- **The other arms idle beside the measured one.** In the same pilot the whole container used about 4 ms of CPU
+  per second with no load, 0.2 % of its two CPUs.
+- **The driver's limit counts in the verdicts.** A reviewer noticed that a ratio could be called refuted although
+  the driver had limited its numerator. Such a verdict is now undecided. The rule was added on 2026-12-25, before
+  any result with the Rust and Elixir arms existed, and changes no earlier verdict.
 - **The front page is not measured.** It shows the results, so it would change with each measurement. The replica
   of the hub moved to `/hub` and is measured there.
 - **Two steps of the argument are proved in Lean**: that a slow generator can only shrink a ratio, and how often
