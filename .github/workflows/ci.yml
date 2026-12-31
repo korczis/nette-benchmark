@@ -26,6 +26,8 @@ jobs:
         run: |
           npm audit --prefix app/assets
           npm audit --prefix tests/browser
+      - name: Known vulnerabilities (Rust and Elixir)
+        run: node bench/osv-check.mjs bench/arms/rust/Cargo.lock bench/arms/elixir/mix.lock
       - name: Known vulnerabilities (Composer) and PHPStan
         run: |
           docker run --rm -v "$PWD/app:/app" composer:2@sha256:e9b7acaf51666397cca0df2e570b7e1bf01a3bb8154737244025b6e215baaa0e sh -c \
@@ -132,7 +134,9 @@ jobs:
              mix format --check-formatted && mix compile --warnings-as-errors && mix test'
       - name: The proofs hold
         run: |
-          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/v4.1.2/elan-init.sh | sh -s -- -y --default-toolchain none
+          curl -sSfLo "$RUNNER_TEMP/elan-init.sh" https://raw.githubusercontent.com/leanprover/elan/v4.1.2/elan-init.sh
+          echo "4bacca9502cb89736fe63d2685abc2947cfbf34dc87673504f1bb4c43eda9264  $RUNNER_TEMP/elan-init.sh" | sha256sum --check
+          sh "$RUNNER_TEMP/elan-init.sh" -y --default-toolchain none
           ~/.elan/bin/lean +leanprover/lean4:v4.36.0 proofs/Method.lean
           if grep -nE '\b(sorry|axiom|native_decide)\b' proofs/Method.lean; then exit 1; fi
 

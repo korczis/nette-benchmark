@@ -95,6 +95,9 @@ the choices behind it.
 
 - **CI runs once per change** and gates the deployment: on `main` the Pages workflow calls it.
 - **Base images and actions are pinned** by digest and commit, and lockfiles are installed strictly.
+- **Known vulnerabilities stop a change in every language.** npm and Composer audit their own
+  lockfiles; `bench/osv-check.mjs` asks the OSV database about the Rust and Elixir ones. A failed
+  or incomplete answer fails the check, because an unanswered question is not a pass.
 - **GitHub Pages** publishes a static snapshot of the Nette output (links rewritten for the
   repository subpath). The dynamic app runs only on the author's own hardware.
 - **Lockfile hygiene (NDA).** `app/assets/package-lock.json` must resolve every package from
