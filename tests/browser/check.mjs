@@ -209,6 +209,11 @@ for (const vp of widths) {
 
   // The academy: every lesson of the sitemap loads, and every demo answers its slider.
   const lessonPaths = [...(await (await page.request.get(base + '/sitemap.xml')).text()).matchAll(/<loc>[^<]*?((?:\/cs)?\/academy[^<]*)</g)].map((m) => m[1]);
+  await step('academy: every lesson is a target of at least 44 px', async () => {
+    await page.goto(base + '/academy', { waitUntil: 'load' });
+    const heights = await page.locator('main h2 a').evaluateAll((all) => all.map((a) => a.getBoundingClientRect().height));
+    return heights.length > 0 && heights.every((h) => h >= 44);
+  });
   await step('academy: the sitemap lists lessons in both languages', async () => lessonPaths.some((p) => p.startsWith('/cs/')) && lessonPaths.some((p) => p.startsWith('/academy/')));
   const demos = new Set();
   for (const path of lessonPaths) {
@@ -244,13 +249,16 @@ for (const vp of widths) {
   await page.setViewportSize({ width: vp.w, height: vp.h });
 
   // Search engines cut a longer description; the sitemap names every page.
-  await step('every page has a description of 50 to 170 characters', async () => {
+  await step('every page has a title of 10 to 65 and a description of 50 to 170 characters', async () => {
     const paths = [...(await (await page.request.get(base + '/sitemap.xml')).text()).matchAll(/<loc>https?:\/\/[^/]+(?:\/nette-benchmark)?([^<]*)</g)].map((m) => m[1]);
     const lengths = await Promise.all(paths.map(async (path) => {
       const html = await (await page.request.get(base + path)).text();
-      return [path, await page.evaluate((h) => new DOMParser().parseFromString(h, 'text/html').querySelector('meta[name=description]').content.length, html)];
+      return [path, ...await page.evaluate((h) => {
+        const doc = new DOMParser().parseFromString(h, 'text/html');
+        return [doc.title.length, doc.querySelector('meta[name=description]').content.length];
+      }, html)];
     }));
-    const wrong = lengths.filter(([, n]) => n < 50 || n > 170);
+    const wrong = lengths.filter(([, title, n]) => title < 10 || title > 65 || n < 50 || n > 170);
     if (wrong.length) console.log(wrong);
     return paths.length > 0 && wrong.length === 0;
   });
